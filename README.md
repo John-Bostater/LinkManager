@@ -1,4 +1,12 @@
-Make a program to manage links in batch scripts (i.e. a UI where a user can create a new batch script or edit an exisitng one that will allow them to insert links into a batch script)
+# Game plan
+This Application will allow a user to manage website links by saving them to 'Folders' in which they can open either one link or all of them quickly
+(this will use the user's default browser [Windows OS only])
 
+The idea (for now) is to do this via batch scripts? (or allow a user to save links to batch scripts & manage them), therefore the user would have to run the batch scripts themselves [Allows auditing]
 
-This program will be able to 
+But you could also have a UI in the application that allows a user to save links, remove them, and run the "Link Folders" per se?
+
+<br>
+Programming Language I might use:
+
+	C#
