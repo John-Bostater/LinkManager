@@ -1,0 +1,23 @@
+/*
+[Author]: John Bostater
+
+[Creation Date]: 7/4/26
+
+
+[Description]:
+	Cascading Style Sheet for the entire Application.
+*/
+
+.root{
+	-fx-background-color: red;
+}
+
+
+.helloWorld{
+
+	-fx-font-size: 55px;
+	-fx-text-fill: white;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+
+}

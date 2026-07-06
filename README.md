@@ -7,6 +7,8 @@ The idea (for now) is to do this via batch scripts? (or allow a user to save lin
 But you could also have a UI in the application that allows a user to save links, remove them, and run the "Link Folders" per se?
 
 <br>
-Programming Language I might use:
 
-	C#
+
+[IDEA]
+
+	Link this program to a chrome extension that will collect saved links and add them to the user's application/link folders
