@@ -4,7 +4,33 @@
 [Creation Date]: 7/4/26
 
 [Description]:
-	Welcome/Landing Page for new users.
+	Display a list of the user's saved: LinkFolders
+		Allow users to either open a single link, remove it, or set a date/time that it will go off
+
+	The LinkFolders will have a dropdown button which will allow a user to see all of their saved links
+		-	a user can use checkboxes on these links should they like to select certain links to be opened, also have a button to open a link individually
+
+
+[Save Data & JSON files in]: C:\Users\<userName>\AppData\Local\LinkManager\LinkFolders
+
+
+[User Preferences can be saved in]: C:\Users\<userName>\AppData\Roaming\LinkManager
+	(Should you need or like to do such)
+
+
+[Links are opened via an Exe]:
+
+	WindowlessRun.exe 	(this takes args which specify which links to open & from which folder)
+
+[TO DO]:
+
+	- Open to the "ManageFolders" page everytime the user
+
+	- Function that will quit/exit the program once a link is opened ()
+
+	- Allow the user to uninstall the entire program/application from the App
+
+	- Allow the user to access Tutorial Videos from the MainPage
 
 */
 
@@ -26,10 +52,7 @@ import java.util.*;
 //-------------------------------------
 
 
-public class LandingPortal {
-
-	//This object contains: 
-	//	[WelcomePage] 
+public class MainPage{
 
 
 	//[Stage & Page to Be Displayed]
@@ -45,32 +68,37 @@ public class LandingPortal {
 
 	//Constructor of the Portals Object/Class
 	//------------------------------------------------------------------------------------------------------------------
-	  public LandingPortal(Stage primaryStage){
+	  public MainPage(Stage primaryStage){
 
-
-		//Welcome Page Scene          
+       
+		//[Welcome Page Scene Creation]        
 		  //The 'Welcome Page' is the "Portal to the Portals", so to speak.
           //i.e.  We will navigate to the other portals from here {Patient, Nurse Doctor}
         
-		  //Header(s)/Label(s): 
-	      //==========================================================================================================================
-	        Label header0 = new Label("Welcome");
-	        //header0.setStyle("-fx-font-size: 55px; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Times New Roman';");
-	        header0.getStyleClass().add("helloWorld");
-	         
+		//[Labels]
+		//==========================================================================================================================
 
-	        Label header1 = new Label("Select Login");
-	        header1.setStyle("-fx-font-size: 32px; -fx-text-fill: white; -fx-font-family: 'Times New Roman';");
-	      //==========================================================================================================================
-	        
-	         
-	      //Navigation buttons for Main Page:
-	      //=============================================================================================
-	        //Create buttons for navigating TO the portals {Patient, Nurse, Doctor} & exiting the program
-	          Button staffLogin = new Button("HELLO");
-	          Button exitProg = new Button("Exit");
-	      //=============================================================================================
-	       
+		  //Welcome Label
+			Label header0 = new Label("Welcome"); 
+			  //Set the CSS for the Label
+				header0.getStyleClass().add("welcomeHeader");
+			
+		  //Sub-message
+			Label header1 = new Label("How would you like to proceed?");
+			  //Set the CSS for the Label
+				header1.getStyleClass().add("subHeader");
+		//==========================================================================================================================
+		
+			
+		//[Buttons]
+		//=============================================================================================
+
+		//Create buttons for navigating TO the portals {Patient, Nurse, Doctor} & exiting the program
+			Button continueButton = new Button("Continue");
+			Button tutorialButton = new Button("Tutorial");
+			Button exitButton = new Button("Exit");
+		//=============================================================================================
+		
                
           //Load Logo onto Main Page:
           //=============================================================================================
@@ -98,46 +126,54 @@ public class LandingPortal {
           //Vertically align the elements 
 	      //=============================================================================================================  
 
-           	//Vertical Box
-           	  VBox buttonsSection = new VBox(20, staffLogin, exitProg);
-            
-            //Set the dimensions of the Buttons
-	          //[Width x Height]
-           	    staffLogin.setPrefSize(100, 50);  
-           	    staffLogin.setMaxSize(100, 50);
-           	    staffLogin.setMinSize(100, 50);
-           	  //[Width x Height]
-				exitProg.setPrefSize(80, 45);  
-				exitProg.setMaxSize(80, 45);
-				exitProg.setMinSize(80, 45);          
-		          
-              //Set text Size within buttons
-				staffLogin.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-font-family: 'Times New Roman';");
-				exitProg.setStyle("-fx-font-size: 24px; -fx-font-family: 'Times New Roman';");
-              
-              //Set padding
-              	buttonsSection.setAlignment(Pos.CENTER);
-              	buttonsSection.setPadding(new Insets(10, 0, 10, 0));
+           	//Vertical Box to align headers & buttons
+           	  VBox buttonsSection = new VBox(20, continueButton, exitButton);
+    
+
+			//[Set text within Buttons]
+			  continueButton.getStyleClass().add("continueButton");
+			  exitButton.getStyleClass().add("exitButton");
+			
+			//Set Padding & Alignment
+			  buttonsSection.setAlignment(Pos.CENTER);
+			  buttonsSection.setPadding(new Insets(10, 0, 10, 0));
                     
             //Set up the main layout of the GUI 
 			  VBox mainLayout = new VBox(20, header0, header1, buttonsSection);
 			  mainLayout.setPadding(new Insets(10));
 	        //Set all of the relevant Labels, Photos, and Buttons into center alignment
 	      	  mainLayout.setAlignment(Pos.CENTER);
-			//Set the background color of the Welcome page to a dark gray
-//			  mainLayout.setStyle("-fx-background-color: #3A3A3A;");
+
 	      //=============================================================================================================  
 	              
 	         
 	      //Action Event Handling  {Welcome Page}
 	      //================================================================================================================
 		        
-			//Load the scene for the 
-	          staffLogin.setOnAction(e -> { helloWorldPageLoad(); });        
+			//Load the scene for the LinkFolder Manager
+	          continueButton.setOnAction(e -> {
+
+				//Place Holder, we will load the scene from the object we created
+				  loadLinkFolderManager(); 
+
+
+				/*[Example of loading a new scene from an object]
+				//	We will do that for from [here] to [ManageFolders] & from [ManageFolders] to [LinkFolder]
+
+
+				//Load Nurse Portal Object/Class to display / use the portal
+				  doctorView = new DoctorPortal(primeStage, welcomePage);
+
+				//Call upon the object method for displaying/using the main page for the Doctor
+				  doctorView.displayPortal();
+
+				//*/
+
+			  }); 
 		        
 		        
 	        //End the program (More of a debug thing but why not keep it)
-	          exitProg.setOnAction(e -> {
+	          exitButton.setOnAction(e -> {
 
 				//Clear the Welcome Page Object/Scene
 	        	  welcomePage = null;
@@ -147,24 +183,16 @@ public class LandingPortal {
 	        //Create the welcomePage Scene	//[4x3] aspect ratio
 	          welcomePage = new Scene(mainLayout, 1024, 768);
 
-//*
-			welcomePage.getStylesheets().add(
-				getClass().getResource("Styles.css").toExternalForm()
-			);
-//*/
-
-System.out.println(getClass());
-System.out.println(getClass().getResourceAsStream("/Styles.css"));
-
 	      //================================================================================================================
 
+		
+		//[Connect the CSS to the Scene]
+		  welcomePage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 	        
-	  	
-		//[Set the Stage Variable]
-		//----------------------------
-			primeStage = primaryStage;
-		//----------------------------
-	}
+
+		//[Set/Use the Stage for this Object]
+		  primeStage = primaryStage;
+	  }
 	//------------------------------------------------------------------------------------------------------------------
 
 
@@ -181,8 +209,10 @@ System.out.println(getClass().getResourceAsStream("/Styles.css"));
 		}
 
 
-	  //{Page Load}: Hello World Example
-	  	private void helloWorldPageLoad(){
+//[EXAMPLE OF A PAGE LOAD]
+///*
+	  //{Page Load}: Load the FolderManager page (user can open a 'LinkFolder', create a new one, or delete any previous ones)
+	  	private void loadLinkFolderManager(){
 
 		  //Buttons && Labels
 		  //============================================================================================
@@ -201,15 +231,17 @@ System.out.println(getClass().getResourceAsStream("/Styles.css"));
 		  		  goBack.setMaxSize(125, 40);
 	            //Set the Font of the Button's text
 		          goBack.setStyle("-fx-font-size: 24px; -fx-font-family: 'Times New Roman';");
-		  //=====================================================================
+		  //============================================================================================
 
 
 		  //Action-Event Handling
 		  //======================================================================================
 	
+
 			//Go Back (Set all of the global variables to 'null' and go back)
 			  goBack.setOnAction(e -> {
-				//Run the main page again
+
+				//Load the Welcome Page
 				  loadWelcomePage();
 			  });
 		  //======================================================================================
@@ -220,12 +252,10 @@ System.out.println(getClass().getResourceAsStream("/Styles.css"));
 
 			//[VBox for ordering buttons, text, etc.]
 			  VBox buttonBox = new VBox(20, header0, goBack);
-			  	//Align the vbox elements to be in the middle???
+			  	//Align the vbox elements to be in the center
 				  buttonBox.setAlignment(Pos.CENTER);
-			  	//Set the Background color of the page
-				  buttonBox.setStyle("-fx-background-color: #3A3A3A;");
-
-			//Scene for the 
+			  	
+			//Set Scene & it's dimensions
 			  Scene staffPage = new Scene(buttonBox, 1024, 768);
 		  //============================================================================
 
@@ -234,5 +264,6 @@ System.out.println(getClass().getResourceAsStream("/Styles.css"));
 			primeStage.setScene(staffPage);
 			primeStage.show();
 		}
+//*/
 
 }

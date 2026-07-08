@@ -9,15 +9,52 @@
 */
 
 .root{
-	-fx-background-color: red;
+	-fx-background-color: #3A3A3A;
 }
 
 
-.helloWorld{
+.welcomeHeader{
 
 	-fx-font-size: 55px;
 	-fx-text-fill: white;
 	-fx-font-weight: bold;
 	-fx-font-family: 'Times New Roman';
+	-fx-pref-width: 300px;
+	-fx-pref-height: 200px;
+	-fx-alignment: center;
+
+}
+
+
+.subHeader{
+
+	-fx-font-size: 16px;
+	-fx-text-fill: gray;
+	-fx-font-family: 'Times New Roman';
+
+}
+
+
+.defaultButton{
+
+
+}
+
+
+.continueButton{
+
+	-fx-font-size: 28px;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+
+}
+
+
+.exitButton{
+
+	-fx-font-size: 24px;
+	-fx-font-family: 'Times New Roman';
+	-fx-pref-width: 80px;
+	-fx-pref-height: 45px;
 
 }

@@ -1,3 +1,7 @@
-LinkManager.exe
-run.bat
-compileApp.bat
+src/Test.cs
+*.bat
+*.exe
+*.txt
+*.json
+src/CreateShortcut.cs
+bin/*

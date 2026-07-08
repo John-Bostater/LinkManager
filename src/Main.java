@@ -24,7 +24,7 @@ public class Main extends Application{
 
 
   //Start the Application
-  //   (pass the primaryStage to other Objects to display that objects content)
+  //  Pass the primaryStage to other Objects via constructors to display scenes that the objects correlate to/create
     public void start(Stage primaryStage) {
 
       //Program Loop: 
@@ -34,8 +34,24 @@ public class Main extends Application{
           primaryStage.setTitle("Link Manager");
       
         //[Load the Landing Portal Page]
-          LandingPortal driver = new LandingPortal(primaryStage);
+          MainPage driver = new MainPage(primaryStage);
           
+
+//[NEW!!]
+
+        //Run the welcome page for the users first time running the program
+        //  (include a tutorial in this?)
+
+
+        //Every other time load the ManagerLinks 
+
+
+
+//[NEW!!]
+        //Create Data folders within:  C:\\Users\\<username>\\AppData\\Local\\LinkManager\\LinkFolders
+
+
+
         //[Run the program/load the welcome page]
           driver.loadWelcomePage();
       //---------------------------------------------------------
