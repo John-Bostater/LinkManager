@@ -1,7 +1,9 @@
 src/Test.cs
+src/Uninstall.cs
 *.bat
+!Uninstall.bat
 *.exe
 *.txt
 *.json
-src/CreateShortcut.cs
+*.zip
 bin/*

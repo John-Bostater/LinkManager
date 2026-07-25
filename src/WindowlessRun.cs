@@ -36,18 +36,15 @@ public class WindowlessRun{
 	  //
 	  //	arg #1:	One of three chars  "A" == Open all Links	"S" = Open some links   "O": Open 1 link
 	  //
-	  //	arg #2-n: Number corresponding to the saved link the user would like to 
+	  //	arg #2-n: Number corresponding to the saved link the user would like to open/run  ONLY PROCESS IF   "S"   is given
 
 
-	  //Load the JSON folder given in arg[0]
-		//Code here
+	  //Load the JSON data of the 'LinkFolder' name given in:  arg[0]
+		//Code here...
 
-	  //
-		//OpenLink(args[0]);
+	  //Iterate & open either All Links, SOME Links, or ONE link	This is based on the state of arg #1 either:  A  S  O
+		//Code here...
 
-
-	  //[]
-				
 	}
   //-------------------------------------------------------------------------------------------------------------------------
 
@@ -55,7 +52,7 @@ public class WindowlessRun{
   //[Functions]
   //-------------------------------------------------------------------------------------------------------------------------
 
-	//[Open the given Link]
+	//[Opens a Single Given Link]
 	  private static void OpenLink(String givenLink){
 
 		//[Open the Link given]
