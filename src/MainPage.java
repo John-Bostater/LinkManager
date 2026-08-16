@@ -54,216 +54,419 @@ import java.util.*;
 
 public class MainPage{
 
+  //[Elements]
+  //----------------------------------------------
 
-	//[Stage & Page to Be Displayed]
-	//----------------------------------------------
-
-	  //Primary Stage 
-		private Stage primeStage;
+	//Primary Stage 
+	  private Stage primeStage;
 		
-	  //Welcome Page (First Page/Scene of Program)
-		private Scene welcomePage;
-	//----------------------------------------------
+	//Welcome Page (First Page/Scene of Program)
+	  private Scene welcomePage;
+
+	//Create a New/Enter Name for a LinkFolder Page
+	  private Scene newLinkFolderNamePage;
+
+	//Track the number of the latest linkFolder
+	  private short lastLinkFolderNum = 0;
+
+  //----------------------------------------------
 
 
-	//Constructor of the Portals Object/Class
-	//------------------------------------------------------------------------------------------------------------------
-	  public MainPage(Stage primaryStage){
+  //Constructor of the Portals Object/Class
+  //------------------------------------------------------------------------------------------------------------------
+	public MainPage(Stage primaryStage){
 
-       
-		//[Welcome Page Scene Creation]        
-		  //The 'Welcome Page' is the "Portal to the Portals", so to speak.
-          //i.e.  We will navigate to the other portals from here {Patient, Nurse Doctor}
-        
-		//[Labels]
-		//==========================================================================================================================
 
-		  //Welcome Label
-			Label header0 = new Label("Welcome"); 
-			  //Set the CSS for the Label
-				header0.getStyleClass().add("welcomeHeader");
+	  //[Welcome Page Scene Creation]        
+	  //The 'Welcome Page' is the "Portal to the Portals", so to speak.
+	  //i.e.  We will navigate to the other portals from here {Patient, Nurse Doctor}
+
+	  //[Labels]
+	  //==========================================================================================================================
+
+		//Welcome Label
+		  Label header0 = new Label("Welcome"); 
+			//Set the CSS for the Label
+			  header0.getStyleClass().add("welcomeHeader");
+		
+		//Sub-message
+		  Label header1 = new Label("How would you like to proceed?");
+			//Set the CSS for the Label
+			  header1.getStyleClass().add("subHeader");
+
+	  //==========================================================================================================================
+
+		
+	  //[Buttons]
+	  //=============================================================================================
+  
+		//3 pathways of navigation
+		  Button continueBtn = new Button("Continue");
+		  Button tutorialBtn = new Button("Tutorial");
+		  Button exitBtn = new Button("Exit");
+	  //=============================================================================================
+
 			
-		  //Sub-message
-			Label header1 = new Label("How would you like to proceed?");
-			  //Set the CSS for the Label
-				header1.getStyleClass().add("subHeader");
-		//==========================================================================================================================
+	  //Load Logo onto Main Page:
+	  //=============================================================================================
+	  /*
+
+		//Load the image
+		Image logoImg = new Image(getClass().getResourceAsStream("linkManagerLogo.png"));
 		
-			
-		//[Buttons]
-		//=============================================================================================
-
-		//Create buttons for navigating TO the portals {Patient, Nurse, Doctor} & exiting the program
-			Button continueButton = new Button("Continue");
-			Button tutorialButton = new Button("Tutorial");
-			Button exitButton = new Button("Exit");
-		//=============================================================================================
+		//Create an ImageView to display the image
+		ImageView imageView = new ImageView(logoImg);
 		
-               
-          //Load Logo onto Main Page:
-          //=============================================================================================
-			/*
-
-            //Load the image
-           	  Image logoImg = new Image(getClass().getResourceAsStream("azMedical.png"));
-	           
-           	//Create an ImageView to display the image
-           	  ImageView imageView = new ImageView(logoImg);
-	           
-           	//Adjust the size of the ImageView
-           	  imageView.setFitWidth(500);
-           	  imageView.setFitHeight(500);
-           	  imageView.setPreserveRatio(true);
-	           
-           	//Add the image into a StackPane ("Picture Frame")
-           	  StackPane azMedLogo = new StackPane();
-           	  azMedLogo.getChildren().add(imageView);
-			
-			//*/
-          //=============================================================================================  
-			
-          
-          //Vertically align the elements 
-	      //=============================================================================================================  
-
-           	//Vertical Box to align headers & buttons
-           	  VBox buttonsSection = new VBox(20, continueButton, exitButton);
-    
-
-			//[Set text within Buttons]
-			  continueButton.getStyleClass().add("continueButton");
-			  exitButton.getStyleClass().add("exitButton");
-			
-			//Set Padding & Alignment
-			  buttonsSection.setAlignment(Pos.CENTER);
-			  buttonsSection.setPadding(new Insets(10, 0, 10, 0));
-                    
-            //Set up the main layout of the GUI 
-			  VBox mainLayout = new VBox(20, header0, header1, buttonsSection);
-			  mainLayout.setPadding(new Insets(10));
-	        //Set all of the relevant Labels, Photos, and Buttons into center alignment
-	      	  mainLayout.setAlignment(Pos.CENTER);
-
-	      //=============================================================================================================  
-	              
-	         
-	      //Action Event Handling  {Welcome Page}
-	      //================================================================================================================
-		        
-			//Load the scene for the LinkFolder Manager
-	          continueButton.setOnAction(e -> {
-
-				//Place Holder, we will load the scene from the object we created
-				  loadLinkFolderManager(); 
-
-
-				/*[Example of loading a new scene from an object]
-				//	We will do that for from [here] to [ManageFolders] & from [ManageFolders] to [LinkFolder]
-
-
-				//Load Nurse Portal Object/Class to display / use the portal
-				  doctorView = new DoctorPortal(primeStage, welcomePage);
-
-				//Call upon the object method for displaying/using the main page for the Doctor
-				  doctorView.displayPortal();
-
-				//*/
-
-			  }); 
-		        
-		        
-	        //End the program (More of a debug thing but why not keep it)
-	          exitButton.setOnAction(e -> {
-
-				//Clear the Welcome Page Object/Scene
-	        	  welcomePage = null;
-	        	  primeStage.close();	        	 
-	          });
+		//Adjust the size of the ImageView
+		imageView.setFitWidth(500);
+		imageView.setFitHeight(500);
+		imageView.setPreserveRatio(true);
 		
-	        //Create the welcomePage Scene	//[4x3] aspect ratio
-	          welcomePage = new Scene(mainLayout, 1024, 768);
-
-	      //================================================================================================================
-
+		//Add the image into a StackPane ("Picture Frame")
+		StackPane azMedLogo = new StackPane();
+		azMedLogo.getChildren().add(imageView);
 		
-		//[Connect the CSS to the Scene]
-		  welcomePage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
-	        
-
-		//[Set/Use the Stage for this Object]
-		  primeStage = primaryStage;
-	  }
-	//------------------------------------------------------------------------------------------------------------------
-
-
-
-	//Method(s) of the Portals Object/Class
-	//------------------------------------------------------------------------------------------------------------------
-
-	  //Starts the Program at the Welcome Page
-	    public void loadWelcomePage() {
+	  //*/
+	  //=============================================================================================  
 		
-		  //Set the Scene of the Stage & Display it
-			primeStage.setScene(welcomePage);
-			primeStage.show();
-		}
-
-
-//[EXAMPLE OF A PAGE LOAD]
-///*
-	  //{Page Load}: Load the FolderManager page (user can open a 'LinkFolder', create a new one, or delete any previous ones)
-	  	private void loadLinkFolderManager(){
-
-		  //Buttons && Labels
-		  //============================================================================================
-			//Label
-			  Label header0 = new Label("Select User");
-				//Set the Font of the Label
-		          header0.setStyle("-fx-font-size: 42px; -fx-font-weight: bold; -fx-text-fill: white");
-
-		
-			//Go Back	[Main Page]
-			  Button goBack = new Button("Go Back");
-				//Set the dimensions of the Buttons
-		        //[Width x Height]
-			  	  goBack.setPrefSize(125, 40);  
-		  		  goBack.setMinSize(125, 40);
-		  		  goBack.setMaxSize(125, 40);
-	            //Set the Font of the Button's text
-		          goBack.setStyle("-fx-font-size: 24px; -fx-font-family: 'Times New Roman';");
-		  //============================================================================================
-
-
-		  //Action-Event Handling
-		  //======================================================================================
 	
+	  //Vertically align the elements 
+	  //=============================================================================================================  
 
-			//Go Back (Set all of the global variables to 'null' and go back)
-			  goBack.setOnAction(e -> {
-
-				//Load the Welcome Page
-				  loadWelcomePage();
-			  });
-		  //======================================================================================
+	    //Vertical Box to align headers & buttons
+		  VBox buttonsSection = new VBox(20, continueBtn, tutorialBtn, exitBtn);
 
 
-		  //Scene & Alignments
-		  //============================================================================
+	    //[Set text within Buttons]
+		  continueBtn.getStyleClass().add("continueButton");
+		  exitBtn.getStyleClass().add("exitButton");
+	
+	    //Set Padding & Alignment
+		  buttonsSection.setAlignment(Pos.CENTER);
+		  buttonsSection.setPadding(new Insets(10, 0, 10, 0));
+			
+	    //Set up the main layout of the GUI 
+		  VBox mainLayout = new VBox(20, header0, header1, buttonsSection);
+		    //Set all of the relevant Labels, Photos, and Buttons into center alignment
+			  mainLayout.setPadding(new Insets(10));
+			mainLayout.setAlignment(Pos.CENTER);
 
-			//[VBox for ordering buttons, text, etc.]
-			  VBox buttonBox = new VBox(20, header0, goBack);
-			  	//Align the vbox elements to be in the center
-				  buttonBox.setAlignment(Pos.CENTER);
-			  	
-			//Set Scene & it's dimensions
-			  Scene staffPage = new Scene(buttonBox, 1024, 768);
-		  //============================================================================
+	  //=============================================================================================================  
+			
+	  	
+	  //Action Event Handling  {Welcome Page}
+	  //================================================================================================================
+	  	
+	    //Load the scene for the LinkFolder Manager
+	  	  continueBtn.setOnAction(e -> {
+  
+	  	    //Place Holder, we will load the scene from the object we created
+	  		  loadMainPage(); 
+  
+  
+	  	    /*[Example of loading a new scene from an object]
+	  	    //	We will do that for from [here] to [ManageFolders] & from [ManageFolders] to [LinkFolder]
+  
+  
+	  	    //Load Nurse Portal Object/Class to display / use the portal
+	  		doctorView = new DoctorPortal(primeStage, welcomePage);
+  
+	  	    //Call upon the object method for displaying/using the main page for the Doctor
+	  		doctorView.displayPortal();
+  
+	  	    //*/
+  
+	  	  }); 
+	  	
+	  	
+	    //End the program (More of a debug thing but why not keep it)
+	  	  exitBtn.setOnAction(e -> {
+  
+	  	    //Clear & Delete all allocated Objects
+	  		  welcomePage = null;
+  
+	  	    //Close the Stage/GUI
+	  		  primeStage.close();
+	  	  });
+  
+	  //================================================================================================================
+  
+
+	  //Define/Create the welcomePage Scene	//[4x3] aspect ratio
+		welcomePage = new Scene(mainLayout, 1024, 768);
 
 
-		  //Set the Scene & display it
-			primeStage.setScene(staffPage);
-			primeStage.show();
-		}
+	  //Create the 'Enter name for New LinkFolder' Scene/Page
+
+	  //[Labels]
+	  //===============================================================
+
+		//Instruction/Main Header Label
+		  header0 = new Label("Enter the Name of the New LinkFolder"); 
+			//Set the CSS for the Label
+			  header0.getStyleClass().add("newLinkFolderHeader");			
+	  //===============================================================
+
+
+	  //[TextAreas]
+	  //===============================================================
+
+		//Count all of the LinkFolders the user has created previously (helps with default naming)
+
+
+		//Enter the name for the new LinkFolder
+		  TextArea linkFolderNameTxtBox = new TextArea("LinkFolder" + lastLinkFolderNum); 
+			//Set Fields of the the TextArea
+			  linkFolderNameTxtBox.setFocusTraversable(false);
+			  linkFolderNameTxtBox.setMinSize(200, 40);
+			  linkFolderNameTxtBox.setMaxSize(200, 40);
+			  linkFolderNameTxtBox.setStyle("-fx-font-size: 18px;");
+
+		/* [Example]
+
+		//First Name
+		TextArea firstNameTxt = new TextArea();
+			//Set the dimensions of the text box
+			//[Width x Height]
+			firstNameTxt.setPrefSize(310, 40);  
+			firstNameTxt.setMaxSize(310, 40);
+			firstNameTxt.setMinSize(310, 40);
+			//Set the size of the text
+			firstNameTxt.setStyle("-fx-font-size: 18px;");
+		*/
+
+	  //===============================================================
+		
+
+	  //[Buttons]
+	  //=============================================================================================
+  
+		//Accept Text & Navigate Page
+		  Button acceptTxtBtn = new Button("Continue");
+		  Button declineTxtBtn = new Button("Exit");
+	  //=============================================================================================
+
+	
+	  //Vertically align the elements 
+	  //=============================================================================================================  
+
+		//Horizontal Box to align Buttons
+		  HBox buttonAlign = new HBox(20, declineTxtBtn, acceptTxtBtn);
+			//Set the Positioning, etc.
+			  buttonAlign.setAlignment(Pos.CENTER);
+
+
+	    //Vertical Box to align Headers & Buttons
+		  //buttonsSection = new VBox(20, linkFolderNameTxtBox, acceptTxtBtn, declineTxtBtn);
+		  buttonsSection = new VBox(20, linkFolderNameTxtBox, buttonAlign);
+
+
+	    //[Set text within Buttons]
+		  acceptTxtBtn.getStyleClass().add("continueButton");
+		  declineTxtBtn.getStyleClass().add("exitButton");
+	
+	    //Set Padding & Alignment
+		  buttonsSection.setAlignment(Pos.CENTER);
+		  buttonsSection.setPadding(new Insets(10, 0, 10, 0));
+			
+	    //Set up the main layout of the GUI 
+		  mainLayout = new VBox(20, header0, buttonsSection);
+		    //Set all of the relevant Labels, Photos, and Buttons into center alignment
+			  mainLayout.setPadding(new Insets(10));
+			  mainLayout.setAlignment(Pos.CENTER);
+
+	  //=============================================================================================================  
+			
+	  	
+	  //Action Event Handling  {Enter New LinkFolder Name Scene}
+	  //================================================================================================================
+
+		//Clear the TextArea when the user interacts with it initially
+		  linkFolderNameTxtBox.setOnMouseClicked(e -> {
+
+
+//[TO DO]
+//	Catch the name of the default LinkFolder Naming Convention (i.e.  LinkFolder0 - LinkFolderN  should be preserved)
+
+
+			//If the TextArea contains the default text, clear it
+			  if(linkFolderNameTxtBox.getText().contains("LinkFolder" + lastLinkFolderNum)){ linkFolderNameTxtBox.clear(); }
+
+
+			//[DEBUG!!]
+			  //System.out.println(linkFolderNameTxtBox.getText());			  
+
+
+		  });
+
+
+	    //Load the scene for the LinkFolder Manager
+	  	  acceptTxtBtn.setOnAction(e -> {
+
+			//Create the .JSON with the name the user has entered
+
+
+	  	    /*[Example of loading a new scene from an object]
+	  	    //	We will do that for from [here] to [ManageFolders] & from [ManageFolders] to [LinkFolder]
+  
+  
+	  	    //Load Nurse Portal Object/Class to display / use the portal
+	  		  doctorView = new DoctorPortal(primeStage, welcomePage);
+  
+	  	    //Call upon the object method for displaying/using the main page for the Doctor
+	  		  doctorView.displayPortal();
+  
+	  	    //*/
+  
+	  	  }); 
+	  	
+	  	
+	    //End the program (More of a debug thing but why not keep it)
+	  	  declineTxtBtn.setOnAction(e -> {
+  
+	  	    //Clear & Delete all allocated Objects
+	  		  welcomePage = null;
+  
+	  	    //Close the Stage/GUI
+	  		  primeStage.close();
+	  	  });
+  
+	  //================================================================================================================
+  
+
+
+	  //Create the Scene layout
+		newLinkFolderNamePage = new Scene(mainLayout, 1024, 768);
+
+
+	  //[Connect the CSS to the Scenes we created]
+		welcomePage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+		newLinkFolderNamePage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+
+
+	  //[Set/Use the Stage for this Object]
+		primeStage = primaryStage;
+	}
+  //------------------------------------------------------------------------------------------------------------------
+
+
+
+  //Method(s) of the Portals Object/Class
+  //------------------------------------------------------------------------------------------------------------------
+
+	//[Welcome Page Load]
+	  public void loadWelcomePage() {
+
+		//Set the Scene of the Stage & Display it
+		primeStage.setScene(welcomePage);
+		primeStage.show();
+	  }
+
+
+	//[Main Page Load]
+	  private void loadMainPage(){
+
+		/*[TO DO/Program Note]
+
+		From here the user will decide whether they would like to create a new LinkFolder, manage LinkFolders, 
+		or quickly do so via the QuickView Panel @ the bottom, also have a settings option
+		*/
+
+
+		//[Labels]
+		//============================================================================================
+
+		  //[Main Header Label]
+			Label mainHeaderLbl = new Label("Main Page");
+			//Set the Font of the Label
+			  mainHeaderLbl.getStyleClass().add("welcomeHeader");
+		//============================================================================================
+
+
+		//[Buttons]
+		//============================================================================================
+
+		  //[Button for Creating a new Link Folder]
+			Button createLinkFolderBtn = new Button("Create a new Link Folder");
+
+		  //[Button For Directing to Link Folder Manager Page]
+			Button manageLinkFoldersBtn = new Button("Manage & edit Link Folder(s)");
+
+		  //[Button For More Tutorials/More Information]
+			Button moreInfoBtn = new Button("More Information/Tutorials");
+
+		  //[Button for Settings]
+		  //	Always start program on a certain page, dark/light mode, stuff like that
+			Button settingsBtn = new Button("Settings");
+
+		  //[Button to go Back to Main Page]
+			Button goBack = new Button("Go Back");
+			  //Set the dimensions of the Buttons
+			  //[Width x Height]
+				goBack.setPrefSize(125, 40);  
+				goBack.setMinSize(125, 40);
+				goBack.setMaxSize(125, 40);
+			  //Set the Font of the Button's text
+				goBack.setStyle("-fx-font-size: 24px; -fx-font-family: 'Times New Roman';");
+		//============================================================================================
+
+
+		//[Action-Event Handling]
+		//======================================================================================
+
+		  //[Create a New Link Folder]
+		  //	this will open the object related to the linkfolder UI
+			createLinkFolderBtn.setOnAction(e -> {
+
+			  //Display a scene where it contains a text box for the user to enter the LinkFolder's name (it will contain a default name)
+			  //	then have two buttons:		
+			  //
+			  //	[Accept]: Create a .JSON with the name entered in the textbox scene shown & continue to the DisplayLinkFolder Method Below
+			  //	[Decline]: return the user to the previous page/welcome page
+				
+
+			  //Set the Scene of the Page and display it 
+				primeStage.setScene(newLinkFolderNamePage);
+				primeStage.show();
+
+			});
+
+
+		  //[Manage or Edit a Link Folder]
+			//Code here...
+
+			//Call the Method:  OpenLinkFolder(String linkFolderPath)
+
+
+		  //Go Back (Set all of the global Objects to 'null' and go back)
+			goBack.setOnAction(e -> {
+
+			  //Load the Welcome Page
+				loadWelcomePage();
+			});
+		//======================================================================================
+
+
+		//[Scene & Alignments]
+		//============================================================================
+
+		  //[VBox for ordering buttons, text, etc.]
+			VBox buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, moreInfoBtn, settingsBtn, goBack);
+			  //Align the vbox elements to be in the center
+				buttonBox.setAlignment(Pos.CENTER);
+				
+		  //Set Scene & it's dimensions
+			Scene mainPage = new Scene(buttonBox, 1024, 768);
+			mainPage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+		//============================================================================
+
+
+		//Set the Scene & display it
+		  primeStage.setScene(mainPage);
+		  primeStage.show();
+	  }
+
+	//------------------------------------------------------------------------------------------------------------------
 //*/
 
 }

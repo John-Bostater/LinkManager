@@ -15,8 +15,11 @@
 
 	THE  .exe  OF THIS PROGRAM WILL BE PACKAGED AS SUCH:
 
-	- Install.exe
-	- LinkManager.zip
+
+	- Files Within LinkManager.zip the user has installed from GitHub
+
+		Install.exe
+		LinkManager.zip
 
 */
 
@@ -50,6 +53,7 @@ public class InstallLinkManager{
 		  //[DEBUG TEST]
 			//ZipFile.ExtractToDirectory(@"..\LinkManager.zip", zipDestinationPath);
 
+
 		  //Create a Shortcut for the Application on the Desktop via:  CreateShortcut.exe 
 		  //	{this can create the main .exe(s) shorcut as well as the LinkFolder shortcuts to open All links within a folder on a double-click}
 		  
@@ -60,14 +64,18 @@ public class InstallLinkManager{
 		  //[Create the Shortcut on the user's Desktop]
 			dynamic programShortcut = shell.CreateShortcut($@"C:\Users\{Environment.UserName}\OneDrive\Desktop\LinkManager.lnk");
 
-		  //[Target Executable: LinkManager.exe]
-			programShortcut.TargetPath =  $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\executables\LinkManager.exe";
 
-		  //[DEBUG TEST]
-			//programShortcut.TargetPath =  $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\executables\Test.exe";
+		  ///*[Target Executable: LinkManager.exe]
+			programShortcut.TargetPath =  $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\executables\LinkManager.exe";
+			programShortcut.WorkingDirectory = $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\executables";
+		  //*/
+
+
+		  /*[DEBUG TEST]
+			programShortcut.TargetPath =  $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\executables\Test.exe";
 			programShortcut.WorkingDirectory = $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\executables";
 			programShortcut.Arguments = "HelloThereM8ie";
-
+		  //*/
 
 		  //[Save the Shortcut]
 			programShortcut.Save();

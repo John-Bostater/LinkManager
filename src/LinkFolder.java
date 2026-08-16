@@ -9,7 +9,7 @@
 
   Here users can add links, remove them, or schedule times/days that certain links will open when opening All links within a folder
 
-  "LinkFolder(s)"  are just .JSON files containing links that are indexed: 0-n   as well as scheuled days of the week for links to run (should they have it)
+  "LinkFolder(s)"  are just .JSON files containing links that are indexed: 0-n   as well as scheduled days of the week for links to run (should they have it)
 
   A user can rename LinkFolders
 
@@ -40,9 +40,12 @@ public class LinkFolder{
   //-------------------------------------------------------------------------------------------------------
 
     //Create the Scene & Action-Event Handlers for buttons, textfield inputs, etc.
-      public LinkFolder(Stage primaryStage, String linkFolderFilePath){
+      public LinkFolder(Stage primaryStage){
 
-        //primaryStage is for displaying the Scene created for displaying the LinkFolder(s) contents
+        //primaryStage is for displaying any other pages or scenes specific to this object
+        //
+        //linkFolderFilePath is the file path of the 'LinkFolder'/.JSON file the user will save their data too & reference
+
 
         //[Create the LinkFolder Scene]
         //  Labels, Buttons, TextBox(s), etc.
@@ -51,8 +54,6 @@ public class LinkFolder{
 
         //[Populate Fields with information from the 'linkFolderFilePath']
           //Code here...
-
-        System.out.println("Hello, World!");
 
       }
 
@@ -63,8 +64,17 @@ public class LinkFolder{
   //[Functions]
   //-----------------------------------------------------------------------------
 
-    //Populate the fields with the given, loaded, or new LinkFolder's Information
-      private static void PopulateFields(){
+    //"Open" the link folder via the given link
+      public static void OpenLinkFolder(String linkFolderFilePath){
+
+
+      }
+
+
+
+
+    //Populate the fields with the given, loaded, or update with new LinkFolder field Information
+      private static void PopulateFields(String linkFolderFilePath){
 
         //Description here..
           //Code here...
@@ -72,22 +82,40 @@ public class LinkFolder{
       }      
 
 
+    //[Name/Rename the LinkFolder]
+    //  User can also do this using: f5 on the selected folder?
+
+
     //[Add a Link to the LinkFolder]
+    //  Have a GUI TextBox next to a "submit" button where the user will insert/copy past/type their links
+    //  Check the validity of the links the user has added. For every listed link have either a checkbox next to the link to be marked for deletion
+    //    (should the user want to)
+      //Code here..
 
 
     //[Remove a Link from the LinkFolder]
+      //Code here..
 
 
     //[Set a Time Schedule / Day(s) for a link to activate]
+      //Code here..
+
+
+    //[Create a Desktop Shortcut for the LinkFolder]
+    //  This will make the 
+      //Code here..
 
 
     //[Open All Links]
+      //Code here..
 
 
     //[Open Select Links]
+      //Code here..
 
 
     //[Open One Link]
+      //Code here..
 
 
   //-----------------------------------------------------------------------------

@@ -26,6 +26,18 @@
 }
 
 
+.newLinkFolderHeader{
+
+	-fx-font-size: 42px;
+	-fx-text-fill: white;
+	-fx-font-family: 'Times New Roman';
+	-fx-pref-width: 800px;
+	-fx-pref-height: 50px;
+	-fx-alignment: center;
+
+}
+
+
 .subHeader{
 
 	-fx-font-size: 16px;
@@ -35,17 +47,15 @@
 }
 
 
-.defaultButton{
-
-
-}
-
-
 .continueButton{
 
-	-fx-font-size: 28px;
+	-fx-font-size: 24px;
 	-fx-font-weight: bold;
+	-fx-pref-width: 130px;
+	-fx-pref-height: 35px;
 	-fx-font-family: 'Times New Roman';
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: #008000;
 
 }
 
@@ -53,8 +63,11 @@
 .exitButton{
 
 	-fx-font-size: 24px;
+	-fx-font-weight: bold;
 	-fx-font-family: 'Times New Roman';
 	-fx-pref-width: 80px;
-	-fx-pref-height: 45px;
+	-fx-pref-height: 35px;
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: #780606;
 
 }

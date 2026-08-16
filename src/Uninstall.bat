@@ -20,5 +20,5 @@ REM			we also want to be able to call this script from the LinkManager.exe (Main
 
 
 	REM Delete this batch script
-	del "%~f0"
+	REM del "%~f0"
 )
