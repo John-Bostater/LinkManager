@@ -48,7 +48,7 @@ public class InstallLinkManager{
 		if(!Directory.Exists(zipDestinationPath+@"\LinkManager")){
 
 		  //Unzip the Program's Folder and move it to AppData\Local\
-			ZipFile.ExtractToDirectory("LinkManager.zip", zipDestinationPath);
+			ZipFile.ExtractToDirectory("..\\LinkManager.zip", zipDestinationPath);
 			
 		  //[DEBUG TEST]
 			//ZipFile.ExtractToDirectory(@"..\LinkManager.zip", zipDestinationPath);

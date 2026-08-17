@@ -47,7 +47,8 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
 //File I/O
-import java.io.*;	
+import java.io.File;
+import java.io.IOException;
 import java.util.*;
 //-------------------------------------
 
@@ -67,7 +68,10 @@ public class MainPage{
 	  private Scene newLinkFolderNamePage;
 
 	//Track the number of the latest linkFolder
-	  private short lastLinkFolderNum = 0;
+	  private short lastLinkFolderNum = -1;
+
+	//String containing the name of the LinkFolder the user has created or wanted to enter
+	  private String linkFolderName = "";
 
   //----------------------------------------------
 
@@ -198,6 +202,26 @@ public class MainPage{
 
 	  //Create the 'Enter name for New LinkFolder' Scene/Page
 
+
+	  //Count all of the LinkFolders the user has created previously (helps with default naming)
+
+	  //Folder we want to access
+		File linkFolder = new File( String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders", System.getProperty("user.name")) );
+		  
+
+	  //[DEBUG!!]
+		//System.out.println(String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders", System.getProperty("user.name")));
+		//System.out.println( linkFolder.exists() );
+
+
+	  //Get the number of LinkFolders in the Directory
+		lastLinkFolderNum = (short) linkFolder.listFiles().length;
+		
+
+	  //[DEBUG!!]
+		//System.out.println(lastLinkFolderNum);
+
+
 	  //[Labels]
 	  //===============================================================
 
@@ -209,10 +233,7 @@ public class MainPage{
 
 
 	  //[TextAreas]
-	  //===============================================================
-
-		//Count all of the LinkFolders the user has created previously (helps with default naming)
-
+	  //==================================================================================
 
 		//Enter the name for the new LinkFolder
 		  TextArea linkFolderNameTxtBox = new TextArea("LinkFolder" + lastLinkFolderNum); 
@@ -222,20 +243,7 @@ public class MainPage{
 			  linkFolderNameTxtBox.setMaxSize(200, 40);
 			  linkFolderNameTxtBox.setStyle("-fx-font-size: 18px;");
 
-		/* [Example]
-
-		//First Name
-		TextArea firstNameTxt = new TextArea();
-			//Set the dimensions of the text box
-			//[Width x Height]
-			firstNameTxt.setPrefSize(310, 40);  
-			firstNameTxt.setMaxSize(310, 40);
-			firstNameTxt.setMinSize(310, 40);
-			//Set the size of the text
-			firstNameTxt.setStyle("-fx-font-size: 18px;");
-		*/
-
-	  //===============================================================
+	  //==================================================================================
 		
 
 	  //[Buttons]
@@ -284,10 +292,8 @@ public class MainPage{
 		//Clear the TextArea when the user interacts with it initially
 		  linkFolderNameTxtBox.setOnMouseClicked(e -> {
 
-
-//[TO DO]
-//	Catch the name of the default LinkFolder Naming Convention (i.e.  LinkFolder0 - LinkFolderN  should be preserved)
-
+			//[TO DO]
+			//	Catch the name of the default LinkFolder Naming Convention (i.e.  LinkFolder0 - LinkFolderN  should be preserved)
 
 			//If the TextArea contains the default text, clear it
 			  if(linkFolderNameTxtBox.getText().contains("LinkFolder" + lastLinkFolderNum)){ linkFolderNameTxtBox.clear(); }
@@ -296,14 +302,30 @@ public class MainPage{
 			//[DEBUG!!]
 			  //System.out.println(linkFolderNameTxtBox.getText());			  
 
-
 		  });
 
 
 	    //Load the scene for the LinkFolder Manager
 	  	  acceptTxtBtn.setOnAction(e -> {
 
+			//Collect the name of the folder that the user has created (in case they don't use the normal naming conventions)
+			  linkFolderName = linkFolderNameTxtBox.getText();
+
+
 			//Create the .JSON with the name the user has entered
+			  try{
+
+				//Create the File using the name entered
+				  File newLinkFolderJSON = new File( String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.json", System.getProperty("user.name"), linkFolderName) );
+				  newLinkFolderJSON.createNewFile();
+			  }
+
+			//Catch Errors with IO
+			  catch(IOException ioError){}
+
+
+			//[DEBUG!!]
+			  System.out.println(linkFolderName);
 
 
 	  	    /*[Example of loading a new scene from an object]
