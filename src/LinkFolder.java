@@ -13,6 +13,19 @@
 
   A user can rename LinkFolders
 
+
+[IMPORTANT]:
+
+  Either create a button that allows a user to save their changes or automatically save the user's changes everytime they make a change to a field
+  
+
+[Data Entry Fields]: 
+  - LinkFolder Name
+
+  - Links
+
+  - Time/Days of the week we perform Execution for a specific Link
+
 */
 
 
@@ -36,15 +49,22 @@ import java.util.*;
 //[Object that loads the LinkFolder Page/Scene as well as data & manager]
 public class LinkFolder{
 
+  //[Elements]
+  //-------------------------------------------------
+
+    //Stage for displaying relevant Scene(s)
+      Stage primeStage; 
+  //-------------------------------------------------
+
+
   //[Constructor]
   //-------------------------------------------------------------------------------------------------------
 
     //Create the Scene & Action-Event Handlers for buttons, textfield inputs, etc.
       public LinkFolder(Stage primaryStage){
 
-        //primaryStage is for displaying any other pages or scenes specific to this object
-        //
-        //linkFolderFilePath is the file path of the 'LinkFolder'/.JSON file the user will save their data too & reference
+        //Set the primaryStage is for displaying any other pages or scenes specific to this object
+          primeStage = primaryStage;
 
 
         //[Create the LinkFolder Scene]
@@ -52,8 +72,16 @@ public class LinkFolder{
           //Code here..
 
 
-        //[Populate Fields with information from the 'linkFolderFilePath']
+        //[Main Title] - The LinkFolder's name
+          Label mainTitle = new Label("<LinkFolder Name>");
+
+
+        //[Action-Event Handling for Buttons, text boxes, etc.]
+
+
+        //Align the Items with HBox(s) & VBox(s)
           //Code here...
+
 
       }
 
@@ -64,13 +92,40 @@ public class LinkFolder{
   //[Functions]
   //-----------------------------------------------------------------------------
 
-    //"Open" the link folder via the given link
+    //Open the LinkFolder via the given 'LinkFolder' file path
+    //  This is the main function for loading the view/scene of a certain LinkFolder
       public static void OpenLinkFolder(String linkFolderFilePath){
 
 
+        //[DEBUG!!]
+          System.out.println("LinkFolder we want to Access!!  " + linkFolderFilePath);
+
+        //Gather the LinkFolder
+          File linkFolderFile = new File(linkFolderFilePath);
+
+
+        //If the LinkFolder file we want to open is empty, leave all of the Text Fields empty
+          if(linkFolderFile.length() == 0 && linkFolderFile.exists()){ 
+
+            //Call the primary stage to display the scene we created in the constructor
+              System.out.println("File IS empty");
+          }
+
+        //Else, use the function/method Populate Fields to populate all of the text fields with the loaded data
+          else{
+
+            //[DEBUG!!]
+              System.out.println("File is NOT empty");
+
+
+            //Load the JSON file data from the Executable "LinkFolderJsonParser.exe"
+
+            //[DEBUG!!]
+              //System.out.println(linkFolderJSON.get("name").asText());
+
+          }
+
       }
-
-
 
 
     //Populate the fields with the given, loaded, or update with new LinkFolder field Information
@@ -83,7 +138,7 @@ public class LinkFolder{
 
 
     //[Name/Rename the LinkFolder]
-    //  User can also do this using: f5 on the selected folder?
+    //  User can also do this using: f2 on the selected folder?
 
 
     //[Add a Link to the LinkFolder]

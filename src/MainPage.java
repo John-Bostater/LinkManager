@@ -67,6 +67,15 @@ public class MainPage{
 	//Create a New/Enter Name for a LinkFolder Page
 	  private Scene newLinkFolderNamePage;
 
+	//Object for the LinkFolder
+	//	(This object will be reassigned everytime the user loads or creates a new LinkFolder to Manage, make sure to garbage collect unused/old allocations)
+	  LinkFolder linkFolder = null;
+
+
+	//Object for the Settings Page
+	  //Code here...
+
+
 	//Track the number of the latest linkFolder
 	  private short lastLinkFolderNum = -1;
 
@@ -206,7 +215,7 @@ public class MainPage{
 	  //Count all of the LinkFolders the user has created previously (helps with default naming)
 
 	  //Folder we want to access
-		File linkFolder = new File( String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders", System.getProperty("user.name")) );
+		File linkFolderFile = new File( String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders", System.getProperty("user.name")) );
 		  
 
 	  //[DEBUG!!]
@@ -215,7 +224,7 @@ public class MainPage{
 
 
 	  //Get the number of LinkFolders in the Directory
-		lastLinkFolderNum = (short) linkFolder.listFiles().length;
+		lastLinkFolderNum = (short) linkFolderFile.listFiles().length;
 		
 
 	  //[DEBUG!!]
@@ -308,6 +317,11 @@ public class MainPage{
 	    //Load the scene for the LinkFolder Manager
 	  	  acceptTxtBtn.setOnAction(e -> {
 
+//[TO DO!!!]
+//	Make sure the user does not enter the name of a linkfolder that already exists
+//		(otherwise it will rewrite all of the file data for the specified LinkFolder)
+
+
 			//Collect the name of the folder that the user has created (in case they don't use the normal naming conventions)
 			  linkFolderName = linkFolderNameTxtBox.getText();
 
@@ -315,9 +329,20 @@ public class MainPage{
 			//Create the .JSON with the name the user has entered
 			  try{
 
+				//Save the path to the JSON the user wants to view
+				  String linkFolderPath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.json", System.getProperty("user.name"), linkFolderName);
+
 				//Create the File using the name entered
-				  File newLinkFolderJSON = new File( String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.json", System.getProperty("user.name"), linkFolderName) );
+				  File newLinkFolderJSON = new File( linkFolderPath );
 				  newLinkFolderJSON.createNewFile();
+
+				//Create the LinkFolder Object if it does not already exist	
+				  if(linkFolder == null){ linkFolder = new LinkFolder(primeStage); }
+
+				//Call the LinkFolder method for loading the information relevant to the "LinkFolder" the user is going to open
+				//	This method will also display the linkFolder we are going to open
+				  linkFolder.OpenLinkFolder(linkFolderPath);
+
 			  }
 
 			//Catch Errors with IO
