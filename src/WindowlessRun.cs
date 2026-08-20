@@ -20,7 +20,6 @@
 using System;
 using System.IO;
 using System.Diagnostics;
-using System.Text.Json;
 //------------------------
 
 
@@ -41,12 +40,12 @@ public class WindowlessRun{
 
 
 	  //Load the JSON data of the 'LinkFolder' name given in:  arg[0]
-		JsonDocument linkFolderJSON = JsonDocument.Parse( File.ReadAllText(args[0]) );
-
+		//JsonDocument linkFolderJSON = JsonDocument.Parse( File.ReadAllText(args[0]) );
 
 
 	  //[DEBUG!!]
-		Console.WriteLine($"JSON DATA: {linkFolderJSON.RootElement.GetProperty("name").GetString()}");
+		//Console.WriteLine($"JSON DATA: {linkFolderJSON.RootElement.GetProperty("name").GetString()}");
+
 
 	  //Iterate & open either All Links, SOME Links, or ONE link	
 	  //  This is based on the state of arg #1 either:  A  S  O:	arg[1]

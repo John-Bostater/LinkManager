@@ -9,7 +9,7 @@
 
   Here users can add links, remove them, or schedule times/days that certain links will open when opening All links within a folder
 
-  "LinkFolder(s)"  are just .JSON files containing links that are indexed: 0-n   as well as scheduled days of the week for links to run (should they have it)
+  "LinkFolder(s)"  are just .TXT files containing links that are indexed: 0-n   as well as scheduled days of the week for links to run (should they have it)
 
   A user can rename LinkFolders
 
@@ -25,6 +25,8 @@
   - Links
 
   - Time/Days of the week we perform Execution for a specific Link
+
+  - If the user would like to have a link run everytime a user opens all links at once or to have certain ones execute on certain days of the week
 
 */
 
@@ -54,6 +56,11 @@ public class LinkFolder{
 
     //Stage for displaying relevant Scene(s)
       Stage primeStage; 
+
+
+    //LinkFolder Scene
+      Scene linkFolderScene;
+
   //-------------------------------------------------
 
 
@@ -69,22 +76,104 @@ public class LinkFolder{
 
         //[Create the LinkFolder Scene]
         //  Labels, Buttons, TextBox(s), etc.
-          //Code here..
+   
+
+        //[Labels]
+        //============================================================
+
+          //[Main Title] - The LinkFolder's name
+            Label mainTitle = new Label("");
+
+          //[Organizational / Descriptive Items]
+          //   The Link Name is optional, we will place a Default name in place (Link1 - LinkN)
+            Label linkNameLabel = new Label("Link Name");
+              //Set the CSS
+
+            Label urlNameLabel = new Label("URL");
+              //CSS HERE
+
+            Label dayNameLabel = new Label("Days");
+              //CSS HERE
+
+            Label removeLinkLabel = new Label("Remove");
+              //CSS HERE
+
+        //============================================================
 
 
-        //[Main Title] - The LinkFolder's name
-          Label mainTitle = new Label("<LinkFolder Name>");
+        //[TextBox(s)]
+        //============================================================
+
+          //Description here...
+            //Code here...
+
+        //============================================================
+
+
+        //[Buttons]
+        //============================================================
+
+          //Description here...
+            //Code here...
+
+        //============================================================
+
+
+        //Table or "Spreadsheet" to display the Links & their information to the user
+        //============================================================
+
+          //TableView<String[]> tableView = new TableView<>();
+
+        //============================================================
 
 
         //[Action-Event Handling for Buttons, text boxes, etc.]
+        //============================================================
+
+          //Description here...
+            //Code here...
+
+        //============================================================
 
 
         //Align the Items with HBox(s) & VBox(s)
-          //Code here...
+        //============================================================
 
+          //Description here...
+            //Code here...
+
+        //============================================================
+
+
+        //Define & set the scene
+        //============================================================
+
+          //Description here
+            //Code here..
+
+        //============================================================
+
+
+        /*[Example of Setting the Alignment & Scene]
+
+          //[VBox for ordering buttons, text, etc.]
+              VBox buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, moreInfoBtn, settingsBtn, goBack);
+                //Align the vbox elements to be in the center
+                buttonBox.setAlignment(Pos.CENTER);
+                
+              //Set Scene & it's dimensions
+              Scene mainPage = new Scene(buttonBox, 1024, 768);
+              mainPage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+            //============================================================================
+
+
+          //Set the Scene & display it
+            primeStage.setScene(mainPage);
+            primeStage.show();
+
+        */
 
       }
-
 
   //-------------------------------------------------------------------------------------------------------
 
@@ -117,21 +206,19 @@ public class LinkFolder{
             //[DEBUG!!]
               System.out.println("File is NOT empty");
 
-
-            //Load the JSON file data from the Executable "LinkFolderJsonParser.exe"
-
-            //[DEBUG!!]
-              //System.out.println(linkFolderJSON.get("name").asText());
+            //Access the .TXT file containing the Data of the LinkFolder
+              //Code here..
 
           }
 
       }
 
 
-    //Populate the fields with the given, loaded, or update with new LinkFolder field Information
+    //Populate the text fields with any newly given or loaded from a pre-exisitng LinkFolder
+    //  THIS METHOD ALSO TECHNICALLY UPDATES ALL OF THE FIELDS TOO (if there are any changes to the data)
       private static void PopulateFields(String linkFolderFilePath){
 
-        //Description here..
+        //Update the Title  (if the Label is empty or has updated/changed)
           //Code here...
 
       }      

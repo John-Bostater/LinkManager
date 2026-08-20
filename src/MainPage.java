@@ -11,7 +11,7 @@
 		-	a user can use checkboxes on these links should they like to select certain links to be opened, also have a button to open a link individually
 
 
-[Save Data & JSON files in]: C:\Users\<userName>\AppData\Local\LinkManager\LinkFolders
+[Save Data & Txt files in]: C:\Users\<userName>\AppData\Local\LinkManager\LinkFolders
 
 
 [User Preferences can be saved in]: C:\Users\<userName>\AppData\Roaming\LinkManager
@@ -326,15 +326,15 @@ public class MainPage{
 			  linkFolderName = linkFolderNameTxtBox.getText();
 
 
-			//Create the .JSON with the name the user has entered
+			//Create the .Txt with the name the user has entered
 			  try{
 
-				//Save the path to the JSON the user wants to view
-				  String linkFolderPath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.json", System.getProperty("user.name"), linkFolderName);
+				//Save the path to the Txt the user wants to view
+				  String linkFolderPath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.Txt", System.getProperty("user.name"), linkFolderName);
 
 				//Create the File using the name entered
-				  File newLinkFolderJSON = new File( linkFolderPath );
-				  newLinkFolderJSON.createNewFile();
+				  File newLinkFolderTxt = new File( linkFolderPath );
+				  newLinkFolderTxt.createNewFile();
 
 				//Create the LinkFolder Object if it does not already exist	
 				  if(linkFolder == null){ linkFolder = new LinkFolder(primeStage); }
@@ -350,21 +350,8 @@ public class MainPage{
 
 
 			//[DEBUG!!]
-			  System.out.println(linkFolderName);
+			  System.out.println(linkFolderName);  
 
-
-	  	    /*[Example of loading a new scene from an object]
-	  	    //	We will do that for from [here] to [ManageFolders] & from [ManageFolders] to [LinkFolder]
-  
-  
-	  	    //Load Nurse Portal Object/Class to display / use the portal
-	  		  doctorView = new DoctorPortal(primeStage, welcomePage);
-  
-	  	    //Call upon the object method for displaying/using the main page for the Doctor
-	  		  doctorView.displayPortal();
-  
-	  	    //*/
-  
 	  	  }); 
 	  	
 	  	
@@ -468,7 +455,7 @@ public class MainPage{
 			  //Display a scene where it contains a text box for the user to enter the LinkFolder's name (it will contain a default name)
 			  //	then have two buttons:		
 			  //
-			  //	[Accept]: Create a .JSON with the name entered in the textbox scene shown & continue to the DisplayLinkFolder Method Below
+			  //	[Accept]: Create a .Txt with the name entered in the textbox scene shown & continue to the DisplayLinkFolder Method Below
 			  //	[Decline]: return the user to the previous page/welcome page
 				
 
