@@ -57,9 +57,12 @@ public class LinkFolder{
     //Stage for displaying relevant Scene(s)
       Stage primeStage; 
 
-
     //LinkFolder Scene
       Scene linkFolderScene;
+
+    //Labels
+      Label mainTitle, linkNameLabel, urlNameLabel, dayNameLabel, removeLinkLabel;
+
 
   //-------------------------------------------------
 
@@ -82,20 +85,21 @@ public class LinkFolder{
         //============================================================
 
           //[Main Title] - The LinkFolder's name
-            Label mainTitle = new Label("");
+             mainTitle = new Label("<LinkFolder Name>");
+              mainTitle.getStyleClass().add("welcomeHeader");
 
           //[Organizational / Descriptive Items]
           //   The Link Name is optional, we will place a Default name in place (Link1 - LinkN)
-            Label linkNameLabel = new Label("Link Name");
+             linkNameLabel = new Label("Link Name");
               //Set the CSS
 
-            Label urlNameLabel = new Label("URL");
+             urlNameLabel = new Label("URL");
               //CSS HERE
 
-            Label dayNameLabel = new Label("Days");
+             dayNameLabel = new Label("Days");
               //CSS HERE
 
-            Label removeLinkLabel = new Label("Remove");
+             removeLinkLabel = new Label("Remove");
               //CSS HERE
 
         //============================================================
@@ -115,6 +119,12 @@ public class LinkFolder{
 
           //Description here...
             //Code here...
+
+          //[Undo Changes]
+            Button undoButton = new Button("Undo");
+
+          //[Save Changes]
+            Button saveButton = new Button("Save");
 
         //============================================================
 
@@ -139,8 +149,11 @@ public class LinkFolder{
         //Align the Items with HBox(s) & VBox(s)
         //============================================================
 
-          //Description here...
-            //Code here...
+          //HBox to align the TableView/Spreadsheet
+            //Code here..
+
+          //HBOX for Aligning the Bottom buttons
+            HBox bottomButtonAlign = new HBox(20, undoButton, saveButton);
 
         //============================================================
 
@@ -148,8 +161,14 @@ public class LinkFolder{
         //Define & set the scene
         //============================================================
 
-          //Description here
-            //Code here..
+          //[VBox for ordering all of the Scene Items/Objects]
+            VBox finalAlignment = new VBox(20, mainTitle, bottomButtonAlign);
+              //Align the vbox elements to be in the center
+                finalAlignment.setAlignment(Pos.CENTER);
+                
+          //Set Scene & it's dimensions
+            linkFolderScene = new Scene(finalAlignment, 1024, 768);
+            linkFolderScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 
         //============================================================
 
@@ -171,7 +190,7 @@ public class LinkFolder{
             primeStage.setScene(mainPage);
             primeStage.show();
 
-        */
+        //*/
 
       }
 
@@ -183,7 +202,7 @@ public class LinkFolder{
 
     //Open the LinkFolder via the given 'LinkFolder' file path
     //  This is the main function for loading the view/scene of a certain LinkFolder
-      public static void OpenLinkFolder(String linkFolderFilePath){
+      public void OpenLinkFolder(String linkFolderFilePath){
 
 
         //[DEBUG!!]
@@ -198,6 +217,9 @@ public class LinkFolder{
 
             //Call the primary stage to display the scene we created in the constructor
               System.out.println("File IS empty");
+
+            //[DEBUG!!]
+              mainTitle.setText("No Name");
           }
 
         //Else, use the function/method Populate Fields to populate all of the text fields with the loaded data
@@ -207,18 +229,28 @@ public class LinkFolder{
               System.out.println("File is NOT empty");
 
             //Access the .TXT file containing the Data of the LinkFolder
-              //Code here..
+
+            //Update the Main Title to that of the LinkFolder
+              //mainTitle.setText("IT WORKS!!");
+
+            //[DEBUG!!]
+              mainTitle.setText("IT WORKS!!");
 
           }
+
+
+        //Display the scene to the user
+          primeStage.setScene(linkFolderScene);
+          primeStage.show();
 
       }
 
 
-    //Populate the text fields with any newly given or loaded from a pre-exisitng LinkFolder
-    //  THIS METHOD ALSO TECHNICALLY UPDATES ALL OF THE FIELDS TOO (if there are any changes to the data)
-      private static void PopulateFields(String linkFolderFilePath){
+    //Update the content fields that have changed or been updated
+    //  i.e. Main Title Renamed, etc. (or maybe just do this all in the action-event handler for SAVE)
+      private void UpdateFields(){
 
-        //Update the Title  (if the Label is empty or has updated/changed)
+        //Description here
           //Code here...
 
       }      
