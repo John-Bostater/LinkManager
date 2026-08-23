@@ -50,6 +50,8 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 //-------------------------------------
 
 
@@ -136,8 +138,8 @@ public class MainPage{
 		imageView.setPreserveRatio(true);
 		
 		//Add the image into a StackPane ("Picture Frame")
-		StackPane azMedLogo = new StackPane();
-		azMedLogo.getChildren().add(imageView);
+		StackPane linkManagerLogo = new StackPane();
+		linkManagerLogo.getChildren().add(imageView);
 		
 	  //*/
 	  //=============================================================================================  
@@ -162,7 +164,7 @@ public class MainPage{
 		  VBox mainLayout = new VBox(20, header0, header1, buttonsSection);
 		    //Set all of the relevant Labels, Photos, and Buttons into center alignment
 			  mainLayout.setPadding(new Insets(10));
-			mainLayout.setAlignment(Pos.CENTER);
+			  mainLayout.setAlignment(Pos.CENTER);
 
 	  //=============================================================================================================  
 			
@@ -338,6 +340,12 @@ public class MainPage{
 
 				//Create the LinkFolder Object if it does not already exist	
 				  if(linkFolder == null){ linkFolder = new LinkFolder(primeStage); }
+
+
+				//Write the name of the LinkFolder into the New LinkFolder File
+				//	This will be the first line of the .txt
+				  Files.writeString(Path.of(linkFolderPath), linkFolderName);
+				  
 
 				//Call the LinkFolder method for loading the information relevant to the "LinkFolder" the user is going to open
 				//	This method will also display the linkFolder we are going to open

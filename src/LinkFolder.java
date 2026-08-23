@@ -28,6 +28,22 @@
 
   - If the user would like to have a link run everytime a user opens all links at once or to have certain ones execute on certain days of the week
 
+
+[Example of .TXT]
+
+Line 0: LinkFolderName
+Line 1: https://linkhere.com  A N
+
+...
+
+Line n: https://linthere.com  S M/W
+
+
+
+<https://Link>  A|S DaysOfWeek
+
+^ These are seperated by /t   (tab delimeters)
+
 */
 
 
@@ -45,6 +61,8 @@ import javafx.stage.Stage;
 //File I/O
 import java.io.*;	
 import java.util.*;
+import java.nio.file.Path;
+import java.nio.file.Files;
 //-------------------------------------
 
 
@@ -63,6 +81,8 @@ public class LinkFolder{
     //Labels
       Label mainTitle, linkNameLabel, urlNameLabel, dayNameLabel, removeLinkLabel;
 
+    //TableView/SpreadSheet
+      TableView<String[]> tableView;
 
   //-------------------------------------------------
 
@@ -120,10 +140,10 @@ public class LinkFolder{
           //Description here...
             //Code here...
 
-          //[Undo Changes]
+          //Undo Changes
             Button undoButton = new Button("Undo");
 
-          //[Save Changes]
+          //Save Changes
             Button saveButton = new Button("Save");
 
         //============================================================
@@ -132,7 +152,8 @@ public class LinkFolder{
         //Table or "Spreadsheet" to display the Links & their information to the user
         //============================================================
 
-          //TableView<String[]> tableView = new TableView<>();
+          //Define the TableView/SpreadSheet
+            tableView = new TableView<>();
 
         //============================================================
 
@@ -204,58 +225,39 @@ public class LinkFolder{
     //  This is the main function for loading the view/scene of a certain LinkFolder
       public void OpenLinkFolder(String linkFolderFilePath){
 
-
-        //[DEBUG!!]
-          System.out.println("LinkFolder we want to Access!!  " + linkFolderFilePath);
-
         //Gather the LinkFolder
           File linkFolderFile = new File(linkFolderFilePath);
 
 
-        //If the LinkFolder file we want to open is empty, leave all of the Text Fields empty
-          if(linkFolderFile.length() == 0 && linkFolderFile.exists()){ 
+        //Try & Catch errors
+          try{
 
-            //Call the primary stage to display the scene we created in the constructor
-              System.out.println("File IS empty");
+            //Access the LinkFolder Data and Load it into the Scene(s) Fields 
+            //==============================================================================================================
 
-            //[DEBUG!!]
-              mainTitle.setText("No Name");
-          }
+              //Access the .TXT file containing the Data of the LinkFolder
+                String[] linesOfLinkFolderFile = Files.readAllLines(Path.of(linkFolderFilePath)).toArray(new String[0]);
 
-        //Else, use the function/method Populate Fields to populate all of the text fields with the loaded data
-          else{
+              //Update the Main Title to that of the LinkFolder
+                mainTitle.setText(linesOfLinkFolderFile[0]);
 
-            //[DEBUG!!]
-              System.out.println("File is NOT empty");
+              //Parse all of the other lines of data/saved links and add them to the table
+                //Code here...
 
-            //Access the .TXT file containing the Data of the LinkFolder
+            //==============================================================================================================
 
-            //Update the Main Title to that of the LinkFolder
-              //mainTitle.setText("IT WORKS!!");
+            //Display the scene to the user
+              primeStage.setScene(linkFolderScene);
+              primeStage.show();
 
-            //[DEBUG!!]
-              mainTitle.setText("IT WORKS!!");
-
-          }
-
-
-        //Display the scene to the user
-          primeStage.setScene(linkFolderScene);
-          primeStage.show();
+          } catch(IOException ioError){ System.out.println("ERROR READING FROM .TXT FILE, CANNOT PROCEED"); }
 
       }
 
 
-    //Update the content fields that have changed or been updated
-    //  i.e. Main Title Renamed, etc. (or maybe just do this all in the action-event handler for SAVE)
-      private void UpdateFields(){
+    //Implement all of the below functions into the Action-Event Handlers (we dont need )
 
-        //Description here
-          //Code here...
-
-      }      
-
-
+   
     //[Name/Rename the LinkFolder]
     //  User can also do this using: f2 on the selected folder?
 
