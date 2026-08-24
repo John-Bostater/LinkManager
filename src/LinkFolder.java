@@ -52,7 +52,11 @@ Line n: https://linthere.com  S M/W
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TableColumn;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
@@ -82,7 +86,7 @@ public class LinkFolder{
       Label mainTitle, linkNameLabel, urlNameLabel, dayNameLabel, removeLinkLabel;
 
     //TableView/SpreadSheet
-      TableView<String[]> tableView;
+      TableView<Object[]> linkFolderSpreadSheet;
 
   //-------------------------------------------------
 
@@ -150,12 +154,28 @@ public class LinkFolder{
 
 
         //Table or "Spreadsheet" to display the Links & their information to the user
-        //============================================================
+        //=========================================================================================
 
           //Define the TableView/SpreadSheet
-            tableView = new TableView<>();
+            linkFolderSpreadSheet = new TableView<>();
 
-        //============================================================
+          //Define the Columns of the TableView
+          //   Row: (String, String, String)
+            TableColumn<Object[], String> tableColumn0 = new TableColumn<>("Link(s)");
+            TableColumn<Object[], String> tableColumn1 = new TableColumn<>("Day(s) of Week");
+            TableColumn<Object[], String> tableColumn2 = new TableColumn<>("Remove");
+
+          //Inform the columns on what String(s) to source
+            tableColumn0.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[0]));
+            tableColumn1.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[1]));
+            tableColumn2.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[2]));
+
+
+          //Add the Columns to the SpreadSheet
+            linkFolderSpreadSheet.getColumns().addAll( List.of(tableColumn0, tableColumn1, tableColumn2) );
+              //Set the Resize Policy too (gets rid of phantom columns), along with the 
+                linkFolderSpreadSheet.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        //=========================================================================================
 
 
         //[Action-Event Handling for Buttons, text boxes, etc.]
@@ -183,7 +203,7 @@ public class LinkFolder{
         //============================================================
 
           //[VBox for ordering all of the Scene Items/Objects]
-            VBox finalAlignment = new VBox(20, mainTitle, bottomButtonAlign);
+            VBox finalAlignment = new VBox(20, mainTitle, linkFolderSpreadSheet, bottomButtonAlign);
               //Align the vbox elements to be in the center
                 finalAlignment.setAlignment(Pos.CENTER);
                 
@@ -241,8 +261,34 @@ public class LinkFolder{
               //Update the Main Title to that of the LinkFolder
                 mainTitle.setText(linesOfLinkFolderFile[0]);
 
-              //Parse all of the other lines of data/saved links and add them to the table
-                //Code here...
+              //Parse all of the other lines of data/saved links and add them to the TableView Object
+                for(short i=1; i < linesOfLinkFolderFile.length; i++){
+
+                  //Section off the Line Parsed for it's data, using  /t  to delimit between field
+                    String lineParsed = linesOfLinkFolderFile[i];
+
+
+                  //Add the delimited data to the TableView in a new column
+                    try{
+
+                      //Delimit the String's data
+                        String[] delimitedStringData = lineParsed.split("\t");
+
+                      //Create a new Column with the relevant information
+                        linkFolderSpreadSheet.getItems().add(new String[]{delimitedStringData[0], delimitedStringData[1], delimitedStringData[2]});
+
+                      //[DEBUG!!]
+                        //System.out.println("Line Parsed: " + lineParsed);
+                        System.out.println("Delimited Str Data: " + delimitedStringData[0]);
+                        System.out.println("Delimited Str Data: " + delimitedStringData[1]);
+                        System.out.println("Delimited Str Data: " + delimitedStringData[2]);
+
+                    }
+
+                  //Catch Any Errors with accessing the Array
+                    catch(Exception arrayError){ System.out.println("ERROR! Corrupted Data in the LinkFolder's WebLink"); }
+
+                }
 
             //==============================================================================================================
 

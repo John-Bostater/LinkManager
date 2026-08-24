@@ -36,7 +36,7 @@
 
 
 //[Libraries]
-//-------------------------------------
+//--------------------------------------
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -52,7 +52,8 @@ import java.io.IOException;
 import java.util.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
-//-------------------------------------
+import java.nio.file.StandardOpenOption;
+//--------------------------------------
 
 
 public class MainPage{
@@ -344,8 +345,13 @@ public class MainPage{
 
 				//Write the name of the LinkFolder into the New LinkFolder File
 				//	This will be the first line of the .txt
-				  Files.writeString(Path.of(linkFolderPath), linkFolderName);
+				  Files.writeString(Path.of(linkFolderPath), linkFolderName + "\n");
 				  
+
+				//[TEST WRITE!!]
+				//	Append some strings containing links to the file to mimic links
+				  Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com/watch?v=AEG32nHYKPE&t=2232s\tHello!\tThere!\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+
 
 				//Call the LinkFolder method for loading the information relevant to the "LinkFolder" the user is going to open
 				//	This method will also display the linkFolder we are going to open
