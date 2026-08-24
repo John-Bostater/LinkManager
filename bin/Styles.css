@@ -20,8 +20,62 @@
 	-fx-font-weight: bold;
 	-fx-font-family: 'Times New Roman';
 	-fx-pref-width: 400px;
-	-fx-pref-height: 200px;
+	-fx-padding: 30px;
 	-fx-alignment: center;
+
+}
+
+
+.linkSpreadSheet{
+
+	-fx-min-width: 425px;
+	-fx-max-width: 425px;
+	
+	-fx-min-height: 250px;
+	-fx-max-height: 250px;
+
+}
+
+
+.buttonAlign{
+
+	-fx-alignment: center;
+
+}
+
+
+.linksColumn{
+
+	-fx-min-width: 250px;
+	-fx-pref-width: 250px;
+	-fx-max-width: 250px;
+
+}
+
+
+
+.daysColumn{
+
+	-fx-min-width: 100px;
+	-fx-pref-width: 100px;
+	-fx-max-width: 100px;
+
+
+
+/*
+	-fx-min-width: 30px;
+	-fx-pref-width: 30px;
+	-fx-max-width: 30px;
+*/
+
+}
+
+
+.removeLinkColumn{
+
+	-fx-min-width: 75px;
+	-fx-pref-width: 75px;
+	-fx-max-width: 75px;
 
 }
 

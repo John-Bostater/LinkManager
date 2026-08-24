@@ -53,10 +53,14 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.RadioButton;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableCell;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
@@ -74,7 +78,7 @@ import java.nio.file.Files;
 public class LinkFolder{
 
   //[Elements]
-  //-------------------------------------------------
+  //-----------------------------------------------------------------------------------------
 
     //Stage for displaying relevant Scene(s)
       Stage primeStage; 
@@ -88,7 +92,13 @@ public class LinkFolder{
     //TableView/SpreadSheet
       TableView<Object[]> linkFolderSpreadSheet;
 
-  //-------------------------------------------------
+    //TextAreas
+      TextArea renameLinkFolder, addLinkToLinkFolder, daysOfWeekToExecuteLink;
+
+    //Input Field HBox(s)
+      HBox renameLinkFolderInputBox, addLinkInputBox;
+
+  //-----------------------------------------------------------------------------------------
 
 
   //[Constructor]
@@ -129,20 +139,34 @@ public class LinkFolder{
         //============================================================
 
 
-        //[TextBox(s)]
-        //============================================================
+        //[TextArea(s)]
+        //====================================================================================================
 
-          //Description here...
-            //Code here...
+          //TextArea/Input for Renaming LinkFolders, Adding, Removing, & Editing Links, Etc.
+             renameLinkFolder = new TextArea("Rename Folder");
 
-        //============================================================
+          //TextArea/Input for Adding a Link to the user's LinkFolder
+             addLinkToLinkFolder = new TextArea("Add Link Here");
+
+          //TextArea/Input for deciding days of week to execute the link (only relevant if a shortcut is made)
+             daysOfWeekToExecuteLink = new TextArea("Days of Week To Execute Link");
+        //====================================================================================================
 
 
         //[Buttons]
-        //============================================================
+        //======================================================================
 
-          //Description here...
-            //Code here...
+          //Activate The Rename LinkFolder Input Box
+            Button renameLinkFolderButton = new Button("Rename LinkFolder");
+
+          //Activate The Insert Link Input Box
+            Button addLinkButton = new Button("Add Link to Folder");
+
+          //Remove all of the links that have been marked (radio buttons pressed)
+            Button removeLinksButton = new Button("Remove All Marked Links");
+
+          //Exit the Scene (go Back to MainMenu/Page)
+            Button exitSceneButton = new Button("Exit");
 
           //Undo Changes
             Button undoButton = new Button("Undo");
@@ -150,7 +174,7 @@ public class LinkFolder{
           //Save Changes
             Button saveButton = new Button("Save");
 
-        //============================================================
+        //======================================================================
 
 
         //Table or "Spreadsheet" to display the Links & their information to the user
@@ -163,22 +187,53 @@ public class LinkFolder{
           //   Row: (String, String, String)
             TableColumn<Object[], String> tableColumn0 = new TableColumn<>("Link(s)");
             TableColumn<Object[], String> tableColumn1 = new TableColumn<>("Day(s) of Week");
-            TableColumn<Object[], String> tableColumn2 = new TableColumn<>("Remove");
+          //[OLD!!]
+            //TableColumn<Object[], String> tableColumn2 = new TableColumn<>("Remove");
+          //[NEW!!]
+            TableColumn<Object[], RadioButton> tableColumn2 = new TableColumn<>("Remove");
 
           //Inform the columns on what String(s) to source
+
+          //[Links Column]
             tableColumn0.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[0]));
+              //Set the CSS of the Column
+                tableColumn0.getStyleClass().add("linksColumn");
+
+          //[Days Column]
             tableColumn1.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[1]));
-            tableColumn2.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[2]));
+              //Set the CSS of the Column
+                tableColumn1.getStyleClass().add("daysColumn");
+
+          //[OLD!!]
+            //tableColumn2.setCellValueFactory(data -> new SimpleObjectProperty<>((RadioButton) data.getValue()[2]));
+
+
+          //[Remove Column]
+          //  Remove the Link Via a RadioButton (the link & it's information will be save in case the user would like to)
+            tableColumn2.setCellFactory(col -> new TableCell<Object[], RadioButton>() {
+
+              //Set the Alignment of the RadioButton/Remove button within it's column cell
+                { getStyleClass().add("buttonAlign"); }
+
+              //Update the Radio Button when it is clicked functionality
+                protected void updateItem(RadioButton item, boolean empty){ super.updateItem(item, empty); setGraphic(empty ? null : new RadioButton()); }
+
+            });;
+              //Set the CSS of the Column
+                tableColumn2.getStyleClass().add("removeLinkColumn");
 
 
           //Add the Columns to the SpreadSheet
             linkFolderSpreadSheet.getColumns().addAll( List.of(tableColumn0, tableColumn1, tableColumn2) );
-              //Set the Resize Policy too (gets rid of phantom columns), along with the 
-                linkFolderSpreadSheet.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+
+          //Set the CSS Class for the SpreadSheet & The Resize Policy
+            linkFolderSpreadSheet.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+            linkFolderSpreadSheet.getStyleClass().add("linkSpreadSheet");
+
         //=========================================================================================
 
 
-        //[Action-Event Handling for Buttons, text boxes, etc.]
+        //[Action-Event Handling for Buttons, TextAreas, etc.]
         //============================================================
 
           //Description here...
@@ -188,22 +243,42 @@ public class LinkFolder{
 
 
         //Align the Items with HBox(s) & VBox(s)
-        //============================================================
+        //===============================================================================================================
 
-          //HBox to align the TableView/Spreadsheet
-            //Code here..
+          //HBox to Align the Functionality Buttons (Go Above the TableView)
+            HBox functionalityButtonBox = new HBox(10, renameLinkFolderButton, addLinkButton, removeLinksButton);
+              //Set the CSS
+                functionalityButtonBox.getStyleClass().add("buttonAlign");
+
+
+          //[Alignment Boxes for Functionality taking inputs: rename LinkFolder, adding Links, etc.]
+          //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+            //Alignment HBox for Renaming the LinkFolder
+              renameLinkFolderInputBox = new HBox(10, renameLinkFolder);
+
+            //Alignment HBox for Adding a Link (Takes 2 Inputs: Link & Days to Execute {This field can be left blank})
+              addLinkInputBox = new HBox(10, addLinkToLinkFolder, daysOfWeekToExecuteLink);
+
+          //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
 
           //HBOX for Aligning the Bottom buttons
             HBox bottomButtonAlign = new HBox(20, undoButton, saveButton);
+              //Set the CSS
+                bottomButtonAlign.getStyleClass().add("buttonAlign");
 
-        //============================================================
+          //HBOX for adding input fields (i.e. Renaming a LinkFolder, Adding a Link, etc.)
+            HBox inputFieldBox = new HBox(new Label("TEST!!"));
+
+        //===============================================================================================================
 
 
         //Define & set the scene
         //============================================================
 
           //[VBox for ordering all of the Scene Items/Objects]
-            VBox finalAlignment = new VBox(20, mainTitle, linkFolderSpreadSheet, bottomButtonAlign);
+            VBox finalAlignment = new VBox(20, mainTitle, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign);
               //Align the vbox elements to be in the center
                 finalAlignment.setAlignment(Pos.CENTER);
                 

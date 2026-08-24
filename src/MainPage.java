@@ -329,11 +329,11 @@ public class MainPage{
 			  linkFolderName = linkFolderNameTxtBox.getText();
 
 
-			//Create the .Txt with the name the user has entered
+			//Create the .txt with the name the user has entered
 			  try{
 
 				//Save the path to the Txt the user wants to view
-				  String linkFolderPath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.Txt", System.getProperty("user.name"), linkFolderName);
+				  String linkFolderPath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderName);
 
 				//Create the File using the name entered
 				  File newLinkFolderTxt = new File( linkFolderPath );
@@ -350,7 +350,8 @@ public class MainPage{
 
 				//[TEST WRITE!!]
 				//	Append some strings containing links to the file to mimic links
-				  Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com/watch?v=AEG32nHYKPE&t=2232s\tHello!\tThere!\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+				  Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com\tHello!\tThere!\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+				  Files.writeString(Path.of(linkFolderPath), "https://www.google.com\tAnother TEST!\tYes!\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 
 
 				//Call the LinkFolder method for loading the information relevant to the "LinkFolder" the user is going to open
