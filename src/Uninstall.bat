@@ -19,6 +19,6 @@ REM		this is because this script is contained within the  LinkManager  directory
 REM			we also want to be able to call this script from the LinkManager.exe (Main program)
 
 
-	REM Delete this batch script
+	REM Delete/Self-Destruct this batch script
 	REM del "%~f0"
 )

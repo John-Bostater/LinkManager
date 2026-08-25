@@ -93,10 +93,15 @@ public class LinkFolder{
       TableView<Object[]> linkFolderSpreadSheet;
 
     //TextAreas
-      TextArea renameLinkFolder, addLinkToLinkFolder, daysOfWeekToExecuteLink;
+      TextArea renameLinkFolderTxt, addLinkToLinkFolderTxt, daysOfWeekToExecuteLinkTxt;
 
     //Input Field HBox(s)
-      HBox renameLinkFolderInputBox, addLinkInputBox;
+      HBox inputFieldBox, renameLinkFolderInputBox, addLinkInputBox;
+
+
+//[NEW!!]
+    //Link to the MainPage
+      MainPage mainPageObject;
 
   //-----------------------------------------------------------------------------------------
 
@@ -105,15 +110,22 @@ public class LinkFolder{
   //-------------------------------------------------------------------------------------------------------
 
     //Create the Scene & Action-Event Handlers for buttons, textfield inputs, etc.
-      public LinkFolder(Stage primaryStage){
+      public LinkFolder(Stage primaryStage, MainPage mainPageObject){
 
         //Set the primaryStage is for displaying any other pages or scenes specific to this object
           primeStage = primaryStage;
 
+//[NEW!!]
+        //Set the MainPage Object (let's us Exit the Scene)
+          this.mainPageObject = mainPageObject;
 
         //[Create the LinkFolder Scene]
         //  Labels, Buttons, TextBox(s), etc.
    
+
+//[DEBUG!!]
+//        if(mainPageAccessObject != null){System.out.println("It worked!!"); }
+
 
         //[Labels]
         //============================================================
@@ -122,20 +134,6 @@ public class LinkFolder{
              mainTitle = new Label("<LinkFolder Name>");
               mainTitle.getStyleClass().add("welcomeHeader");
 
-          //[Organizational / Descriptive Items]
-          //   The Link Name is optional, we will place a Default name in place (Link1 - LinkN)
-             linkNameLabel = new Label("Link Name");
-              //Set the CSS
-
-             urlNameLabel = new Label("URL");
-              //CSS HERE
-
-             dayNameLabel = new Label("Days");
-              //CSS HERE
-
-             removeLinkLabel = new Label("Remove");
-              //CSS HERE
-
         //============================================================
 
 
@@ -143,18 +141,18 @@ public class LinkFolder{
         //====================================================================================================
 
           //TextArea/Input for Renaming LinkFolders, Adding, Removing, & Editing Links, Etc.
-             renameLinkFolder = new TextArea("Rename Folder");
+             renameLinkFolderTxt = new TextArea("Rename Folder");
 
           //TextArea/Input for Adding a Link to the user's LinkFolder
-             addLinkToLinkFolder = new TextArea("Add Link Here");
+             addLinkToLinkFolderTxt = new TextArea("Add Link Here");
 
           //TextArea/Input for deciding days of week to execute the link (only relevant if a shortcut is made)
-             daysOfWeekToExecuteLink = new TextArea("Days of Week To Execute Link");
+             daysOfWeekToExecuteLinkTxt = new TextArea("Days of Week To Execute Link");
         //====================================================================================================
 
 
         //[Buttons]
-        //======================================================================
+        //========================================================================
 
           //Activate The Rename LinkFolder Input Box
             Button renameLinkFolderButton = new Button("Rename LinkFolder");
@@ -174,7 +172,13 @@ public class LinkFolder{
           //Save Changes
             Button saveButton = new Button("Save");
 
-        //======================================================================
+          //Submit new LinkFolder Name
+            Button submitLinkFolderNameButton =  new Button("Submit");
+
+          //Submit a Link
+            Button submitLinkButton = new Button("Submit");
+
+        //========================================================================
 
 
         //Table or "Spreadsheet" to display the Links & their information to the user
@@ -187,10 +191,8 @@ public class LinkFolder{
           //   Row: (String, String, String)
             TableColumn<Object[], String> tableColumn0 = new TableColumn<>("Link(s)");
             TableColumn<Object[], String> tableColumn1 = new TableColumn<>("Day(s) of Week");
-          //[OLD!!]
-            //TableColumn<Object[], String> tableColumn2 = new TableColumn<>("Remove");
-          //[NEW!!]
             TableColumn<Object[], RadioButton> tableColumn2 = new TableColumn<>("Remove");
+
 
           //Inform the columns on what String(s) to source
 
@@ -204,9 +206,6 @@ public class LinkFolder{
               //Set the CSS of the Column
                 tableColumn1.getStyleClass().add("daysColumn");
 
-          //[OLD!!]
-            //tableColumn2.setCellValueFactory(data -> new SimpleObjectProperty<>((RadioButton) data.getValue()[2]));
-
 
           //[Remove Column]
           //  Remove the Link Via a RadioButton (the link & it's information will be save in case the user would like to)
@@ -219,7 +218,7 @@ public class LinkFolder{
                 protected void updateItem(RadioButton item, boolean empty){ super.updateItem(item, empty); setGraphic(empty ? null : new RadioButton()); }
 
             });;
-              //Set the CSS of the Column
+              //Set the CSS of the Column0
                 tableColumn2.getStyleClass().add("removeLinkColumn");
 
 
@@ -234,19 +233,36 @@ public class LinkFolder{
 
 
         //[Action-Event Handling for Buttons, TextAreas, etc.]
-        //============================================================
+        //=====================================================================
 
-          //Description here...
-            //Code here...
+          //Rename a LinkFolder Button Pressed (Brings up Data Input Fields)
+            renameLinkFolderButton.setOnAction(e -> {
 
-        //============================================================
+              //Remove any existing items from the HBox: inputFieldBox
+                if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
+
+              //Add the new HBox  (do this regardless of empty status)
+                inputFieldBox.getChildren().add(renameLinkFolderInputBox);
+
+              //[DEBUG!]
+                //System.out.println("Loading the Input Fields for REANMING A LINK FOLDER");
+
+            });
+
+
+
+          //[Exit the LinkFolder]: Take us back to MainPage (invoke method of MainPage.Java)
+            exitSceneButton.setOnAction(e -> { mainPageObject.DeleteLinkFolder(); mainPageObject.loadMainPage(); });
+              exitSceneButton.getStyleClass().add("exitButton0");
+
+        //=====================================================================
 
 
         //Align the Items with HBox(s) & VBox(s)
         //===============================================================================================================
 
           //HBox to Align the Functionality Buttons (Go Above the TableView)
-            HBox functionalityButtonBox = new HBox(10, renameLinkFolderButton, addLinkButton, removeLinksButton);
+            HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkButton, removeLinksButton);
               //Set the CSS
                 functionalityButtonBox.getStyleClass().add("buttonAlign");
 
@@ -255,10 +271,10 @@ public class LinkFolder{
           //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
             //Alignment HBox for Renaming the LinkFolder
-              renameLinkFolderInputBox = new HBox(10, renameLinkFolder);
+              renameLinkFolderInputBox = new HBox(10, renameLinkFolderTxt, submitLinkFolderNameButton);
 
             //Alignment HBox for Adding a Link (Takes 2 Inputs: Link & Days to Execute {This field can be left blank})
-              addLinkInputBox = new HBox(10, addLinkToLinkFolder, daysOfWeekToExecuteLink);
+              addLinkInputBox = new HBox(10, addLinkToLinkFolderTxt, daysOfWeekToExecuteLinkTxt, submitLinkButton);
 
           //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -269,7 +285,7 @@ public class LinkFolder{
                 bottomButtonAlign.getStyleClass().add("buttonAlign");
 
           //HBOX for adding input fields (i.e. Renaming a LinkFolder, Adding a Link, etc.)
-            HBox inputFieldBox = new HBox(new Label("TEST!!"));
+            inputFieldBox = new HBox(10);
 
         //===============================================================================================================
 
@@ -278,7 +294,7 @@ public class LinkFolder{
         //============================================================
 
           //[VBox for ordering all of the Scene Items/Objects]
-            VBox finalAlignment = new VBox(20, mainTitle, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign);
+            VBox finalAlignment = new VBox(20, mainTitle, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, exitSceneButton);
               //Align the vbox elements to be in the center
                 finalAlignment.setAlignment(Pos.CENTER);
                 
@@ -287,26 +303,6 @@ public class LinkFolder{
             linkFolderScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 
         //============================================================
-
-
-        /*[Example of Setting the Alignment & Scene]
-
-          //[VBox for ordering buttons, text, etc.]
-              VBox buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, moreInfoBtn, settingsBtn, goBack);
-                //Align the vbox elements to be in the center
-                buttonBox.setAlignment(Pos.CENTER);
-                
-              //Set Scene & it's dimensions
-              Scene mainPage = new Scene(buttonBox, 1024, 768);
-              mainPage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
-            //============================================================================
-
-
-          //Set the Scene & display it
-            primeStage.setScene(mainPage);
-            primeStage.show();
-
-        //*/
 
       }
 
@@ -351,12 +347,6 @@ public class LinkFolder{
 
                       //Create a new Column with the relevant information
                         linkFolderSpreadSheet.getItems().add(new String[]{delimitedStringData[0], delimitedStringData[1], delimitedStringData[2]});
-
-                      //[DEBUG!!]
-                        //System.out.println("Line Parsed: " + lineParsed);
-                        System.out.println("Delimited Str Data: " + delimitedStringData[0]);
-                        System.out.println("Delimited Str Data: " + delimitedStringData[1]);
-                        System.out.println("Delimited Str Data: " + delimitedStringData[2]);
 
                     }
 

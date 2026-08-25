@@ -70,9 +70,16 @@ public class MainPage{
 	//Create a New/Enter Name for a LinkFolder Page
 	  private Scene newLinkFolderNamePage;
 
+
+	//[TextAreas]
+	  TextArea linkFolderNameTxtBox;
+
+	//[Files]
+		File linkFolderFile;
+
 	//Object for the LinkFolder
 	//	(This object will be reassigned everytime the user loads or creates a new LinkFolder to Manage, make sure to garbage collect unused/old allocations)
-	  LinkFolder linkFolder = null;
+	  LinkFolder linkFolder;
 
 
 	//Object for the Settings Page
@@ -123,26 +130,12 @@ public class MainPage{
 	  //=============================================================================================
 
 			
-	  //Load Logo onto Main Page:
+	  //Load Logo onto Main Page (if one exists):
 	  //=============================================================================================
-	  /*
 
-		//Load the image
-		Image logoImg = new Image(getClass().getResourceAsStream("linkManagerLogo.png"));
-		
-		//Create an ImageView to display the image
-		ImageView imageView = new ImageView(logoImg);
-		
-		//Adjust the size of the ImageView
-		imageView.setFitWidth(500);
-		imageView.setFitHeight(500);
-		imageView.setPreserveRatio(true);
-		
-		//Add the image into a StackPane ("Picture Frame")
-		StackPane linkManagerLogo = new StackPane();
-		linkManagerLogo.getChildren().add(imageView);
-		
-	  //*/
+		//Description here
+		  //Code here...
+
 	  //=============================================================================================  
 		
 	
@@ -212,27 +205,18 @@ public class MainPage{
 		welcomePage = new Scene(mainLayout, 1024, 768);
 
 
-	  //Create the 'Enter name for New LinkFolder' Scene/Page
+	  //Create the 'Enter name for New LinkFolder' Scene/Page (below this line)
+	  //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 
 	  //Count all of the LinkFolders the user has created previously (helps with default naming)
 
 	  //Folder we want to access
-		File linkFolderFile = new File( String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders", System.getProperty("user.name")) );
+		linkFolderFile = new File( String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders", System.getProperty("user.name")) );
 		  
-
-	  //[DEBUG!!]
-		//System.out.println(String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders", System.getProperty("user.name")));
-		//System.out.println( linkFolder.exists() );
-
-
 	  //Get the number of LinkFolders in the Directory
-		lastLinkFolderNum = (short) linkFolderFile.listFiles().length;
+		lastLinkFolderNum = (short)linkFolderFile.listFiles().length;
 		
-
-	  //[DEBUG!!]
-		//System.out.println(lastLinkFolderNum);
-
 
 	  //[Labels]
 	  //===============================================================
@@ -248,12 +232,9 @@ public class MainPage{
 	  //==================================================================================
 
 		//Enter the name for the new LinkFolder
-		  TextArea linkFolderNameTxtBox = new TextArea("LinkFolder" + lastLinkFolderNum); 
-			//Set Fields of the the TextArea
-			  linkFolderNameTxtBox.setFocusTraversable(false);
-			  linkFolderNameTxtBox.setMinSize(200, 40);
-			  linkFolderNameTxtBox.setMaxSize(200, 40);
-			  linkFolderNameTxtBox.setStyle("-fx-font-size: 18px;");
+		  linkFolderNameTxtBox = new TextArea("LinkFolder" + lastLinkFolderNum); 
+			//Set CSS of text field
+			  linkFolderNameTxtBox.getStyleClass().add("linkFolderNameInput");
 
 	  //==================================================================================
 		
@@ -263,27 +244,26 @@ public class MainPage{
   
 		//Accept Text & Navigate Page
 		  Button acceptTxtBtn = new Button("Continue");
-		  Button declineTxtBtn = new Button("Exit");
+		  Button declineTxtBtn = new Button("Cancel");
 	  //=============================================================================================
 
 	
 	  //Vertically align the elements 
 	  //=============================================================================================================  
 
-		//Horizontal Box to align Buttons
-		  HBox buttonAlign = new HBox(20, declineTxtBtn, acceptTxtBtn);
+		//VBox to align Buttons
+		  VBox buttonAlign = new VBox(20, acceptTxtBtn, declineTxtBtn);
 			//Set the Positioning, etc.
 			  buttonAlign.setAlignment(Pos.CENTER);
 
 
 	    //Vertical Box to align Headers & Buttons
-		  //buttonsSection = new VBox(20, linkFolderNameTxtBox, acceptTxtBtn, declineTxtBtn);
 		  buttonsSection = new VBox(20, linkFolderNameTxtBox, buttonAlign);
 
 
-	    //[Set text within Buttons]
+	    //[Set CSS within Buttons]
 		  acceptTxtBtn.getStyleClass().add("continueButton");
-		  declineTxtBtn.getStyleClass().add("exitButton");
+		  declineTxtBtn.getStyleClass().add("cancelButton");
 	
 	    //Set Padding & Alignment
 		  buttonsSection.setAlignment(Pos.CENTER);
@@ -302,19 +282,22 @@ public class MainPage{
 	  //================================================================================================================
 
 		//Clear the TextArea when the user interacts with it initially
-		  linkFolderNameTxtBox.setOnMouseClicked(e -> {
+		//	If the TextArea contains the default text, clear it
+		  linkFolderNameTxtBox.setOnMouseClicked(e -> { if(linkFolderNameTxtBox.getText().contains("LinkFolder" + lastLinkFolderNum)){ linkFolderNameTxtBox.clear(); } });
 
-			//[TO DO]
-			//	Catch the name of the default LinkFolder Naming Convention (i.e.  LinkFolder0 - LinkFolderN  should be preserved)
+
+//[NEW!!]
+		//Clear the Default Text if a user types too
+		  linkFolderNameTxtBox.setOnKeyTyped(e -> {
 
 			//If the TextArea contains the default text, clear it
-			  if(linkFolderNameTxtBox.getText().contains("LinkFolder" + lastLinkFolderNum)){ linkFolderNameTxtBox.clear(); }
-
+			  if(linkFolderNameTxtBox.getText().contains("LinkFolder" + lastLinkFolderNum)){ linkFolderNameTxtBox.setText(e.getCharacter()); linkFolderNameTxtBox.positionCaret(1); }
 
 			//[DEBUG!!]
-			  //System.out.println(linkFolderNameTxtBox.getText());			  
+			  //System.out.println(e.getCharacter());
 
 		  });
+
 
 
 	    //Load the scene for the LinkFolder Manager
@@ -340,7 +323,7 @@ public class MainPage{
 				  newLinkFolderTxt.createNewFile();
 
 				//Create the LinkFolder Object if it does not already exist	
-				  if(linkFolder == null){ linkFolder = new LinkFolder(primeStage); }
+				  if(linkFolder == null){ linkFolder = new LinkFolder(primeStage, this); }
 
 
 				//Write the name of the LinkFolder into the New LinkFolder File
@@ -353,6 +336,8 @@ public class MainPage{
 				  Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com\tHello!\tThere!\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 				  Files.writeString(Path.of(linkFolderPath), "https://www.google.com\tAnother TEST!\tYes!\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 
+				//Increment the counter for the number of files
+				  lastLinkFolderNum++;
 
 				//Call the LinkFolder method for loading the information relevant to the "LinkFolder" the user is going to open
 				//	This method will also display the linkFolder we are going to open
@@ -370,21 +355,14 @@ public class MainPage{
 	  	  }); 
 	  	
 	  	
-	    //End the program (More of a debug thing but why not keep it)
-	  	  declineTxtBtn.setOnAction(e -> {
-  
-	  	    //Clear & Delete all allocated Objects
-	  		  welcomePage = null;
-  
-	  	    //Close the Stage/GUI
-	  		  primeStage.close();
-	  	  });
+		//Decline the New LinkFolder creation (go back to the MainPage)
+	  	  declineTxtBtn.setOnAction(e -> { loadMainPage(); });
   
 	  //================================================================================================================
   
 
 
-	  //Create the Scene layout
+	  //Create the Scene
 		newLinkFolderNamePage = new Scene(mainLayout, 1024, 768);
 
 
@@ -403,17 +381,21 @@ public class MainPage{
   //Method(s) of the Portals Object/Class
   //------------------------------------------------------------------------------------------------------------------
 
+	//Delete the LinkFolder Reference
+	  public void DeleteLinkFolder(){ linkFolder = null; }
+
+
 	//[Welcome Page Load]
 	  public void loadWelcomePage() {
 
 		//Set the Scene of the Stage & Display it
-		primeStage.setScene(welcomePage);
-		primeStage.show();
+			primeStage.setScene(welcomePage);
+			primeStage.show();
 	  }
 
 
 	//[Main Page Load]
-	  private void loadMainPage(){
+	  public void loadMainPage(){
 
 		/*[TO DO/Program Note]
 
@@ -488,12 +470,21 @@ public class MainPage{
 
 
 		  //Go Back (Set all of the global Objects to 'null' and go back)
-			goBack.setOnAction(e -> {
-
-			  //Load the Welcome Page
-				loadWelcomePage();
-			});
+			goBack.setOnAction(e -> { loadWelcomePage(); });
 		//======================================================================================
+
+
+		//[Update Relevant Data]
+		//===========================================================================
+		
+		  //Update the new DefaultLink Folder TextArea
+			lastLinkFolderNum = (short)linkFolderFile.listFiles().length;
+			  linkFolderNameTxtBox.setText("LinkFolder" + lastLinkFolderNum); 
+
+//[DEBUG!!]
+System.out.println("NEW NUMBER: " + lastLinkFolderNum);
+
+		//===========================================================================
 
 
 		//[Scene & Alignments]
