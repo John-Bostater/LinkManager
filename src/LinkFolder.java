@@ -103,6 +103,23 @@ public class LinkFolder{
     //Link to the MainPage
       MainPage mainPageObject;
 
+
+//[NEW!!]
+    //String containing the LinkFolder File Path
+      String linkFolderFilePath;
+
+    //Contents of the LinkFolder File (allows us to remove & add links & rewrite quickly)
+      String[] linesOfLinkFolderFile;
+
+    //List/Array of links/rows to Remove (dynamically allocated)
+      ArrayList<String> linkRowsToRemove;
+
+
+//[NEW!!]
+    //Updated/New contents of the LinkFolder File
+    //  Rewrite LinkFolderFile with these contents when the user clicks the green "Save" button
+      String[] updatedLinesLinkFolderFile;
+
   //-----------------------------------------------------------------------------------------
 
 
@@ -148,6 +165,11 @@ public class LinkFolder{
 
           //TextArea/Input for deciding days of week to execute the link (only relevant if a shortcut is made)
              daysOfWeekToExecuteLinkTxt = new TextArea("Days of Week To Execute Link");
+
+          //Set CSS of TextAreas
+            renameLinkFolderTxt.getStyleClass().add("linkFolderNameInput");
+            addLinkToLinkFolderTxt.getStyleClass().add("linkFolderNameInput");
+            daysOfWeekToExecuteLinkTxt.getStyleClass().add("linkFolderNameInput");
         //====================================================================================================
 
 
@@ -211,11 +233,32 @@ public class LinkFolder{
           //  Remove the Link Via a RadioButton (the link & it's information will be save in case the user would like to)
             tableColumn2.setCellFactory(col -> new TableCell<Object[], RadioButton>() {
 
-              //Set the Alignment of the RadioButton/Remove button within it's column cell
-                { getStyleClass().add("buttonAlign"); }
+              //Define a RadioButton so we can apply Action-Event Handling
+                RadioButton removalRadioButton = new RadioButton();
+
+              //Set CSS & Action-Event Handling for the RadioButton
+                { 
+
+                  //Apply CSS
+                    getStyleClass().add("buttonAlign"); 
+
+                  //Action-Event Handling
+                    removalRadioButton.setOnAction(e -> {
+
+                      //TEST!!
+                        System.out.println("RADIO BUTTON INTERACTED!!: " + getIndex());
+
+                      //Ternary Operation to switch values between True * false
+                      //  All Rows Default to "false" when the page loads
+                        linkFolderSpreadSheet.getItems().get(getIndex())[2] = linkFolderSpreadSheet.getItems().get(getIndex())[2].equals("false") ? "true" : "false";
+
+                    });
+
+                }
+
 
               //Update the Radio Button when it is clicked functionality
-                protected void updateItem(RadioButton item, boolean empty){ super.updateItem(item, empty); setGraphic(empty ? null : new RadioButton()); }
+                protected void updateItem(RadioButton item, boolean empty){ super.updateItem(item, empty); setGraphic(empty ? null : removalRadioButton); }
 
             });;
               //Set the CSS of the Column0
@@ -244,8 +287,63 @@ public class LinkFolder{
               //Add the new HBox  (do this regardless of empty status)
                 inputFieldBox.getChildren().add(renameLinkFolderInputBox);
 
-              //[DEBUG!]
-                //System.out.println("Loading the Input Fields for REANMING A LINK FOLDER");
+            });
+
+
+
+          //Remove all Checkmarked links
+            removeLinksButton.setOnAction(e -> {
+
+              //Rows/Strings to remove from the TableView & LinkFolder File ()
+                if(linkRowsToRemove == null){ linkRowsToRemove = new ArrayList<>(); }
+
+//[TO DO!!]
+//
+//  Change linkRowsToRemove to an ArrayList<short> to store the index of the rows we want to remove (this will match the .txt making removal easier when this index is +1)
+//    Reverse parse this list to remove those specific index(s) from the String[] containng the files contents
+
+
+              //Parse the tableView and collect all of the rows/strings that have been marked for removal
+                for(Object[] parsedRow : linkFolderSpreadSheet.getItems()){
+
+                  //Check if the row is marked for removal
+                  //  if the Row is marked for removal save the Link (best/most accurate way to identify the row in the .txt too)
+                    if(parsedRow[2] == "true"){ linkRowsToRemove.add((String)parsedRow[0]); System.out.println("ADDING A ROW TO REMOVE"); }
+
+                }
+
+
+              //Parse the File Contents Saved and remove the rows that contain the links we are to remove
+              //
+                for(short i = 0; i < linesOfLinkFolderFile.length; i++){
+
+                  //[DEBUG!!]
+                    System.out.println("FORWARD TRAVERSE: " + linesOfLinkFolderFile[i]);
+
+//Left off here
+//  STILL NEED TO FINISH THIS UP!!
+
+
+
+                }
+
+            });
+
+
+          //Save changes to the .txt file
+            saveButton.setOnAction(e -> {
+
+              //TEST!!
+                updatedLinesLinkFolderFile = new String[]{"TEST!!", "WORKED!!"};
+
+
+              //Write the contents of the secondArray to the LinkFolder's .TXT file (this will be the same for every)
+              //  The Second array will contain the updated content of the LinkFolder
+              //Write the name of the LinkFolder into the New LinkFolder File
+                try{ Files.writeString(Path.of(linkFolderFilePath), String.join("\n", updatedLinesLinkFolderFile)); }
+
+              //Catch Errors
+                catch(Exception error){ System.out.println("Error Saving File Contents"); }
 
             });
 
@@ -286,6 +384,8 @@ public class LinkFolder{
 
           //HBOX for adding input fields (i.e. Renaming a LinkFolder, Adding a Link, etc.)
             inputFieldBox = new HBox(10);
+              //Set the CSS
+                inputFieldBox.getStyleClass().add("buttonAlign");
 
         //===============================================================================================================
 
@@ -316,8 +416,13 @@ public class LinkFolder{
     //  This is the main function for loading the view/scene of a certain LinkFolder
       public void OpenLinkFolder(String linkFolderFilePath){
 
-        //Gather the LinkFolder
+        //Gather the LinkFolder & the save the filePath (for use later)
           File linkFolderFile = new File(linkFolderFilePath);
+          this.linkFolderFilePath = linkFolderFilePath;
+
+
+        //[DEBUG!!]
+          //System.out.println("This.LinkFolderFile Path: " + this.linkFolderFilePath);
 
 
         //Try & Catch errors
@@ -327,7 +432,7 @@ public class LinkFolder{
             //==============================================================================================================
 
               //Access the .TXT file containing the Data of the LinkFolder
-                String[] linesOfLinkFolderFile = Files.readAllLines(Path.of(linkFolderFilePath)).toArray(new String[0]);
+                linesOfLinkFolderFile = Files.readAllLines(Path.of(linkFolderFilePath)).toArray(new String[0]);
 
               //Update the Main Title to that of the LinkFolder
                 mainTitle.setText(linesOfLinkFolderFile[0]);
@@ -345,8 +450,12 @@ public class LinkFolder{
                       //Delimit the String's data
                         String[] delimitedStringData = lineParsed.split("\t");
 
+//[TO DO!!]
+//  Make the third string [index: 2] represent the boolean status of the RadioButton Associated with the row
+
                       //Create a new Column with the relevant information
-                        linkFolderSpreadSheet.getItems().add(new String[]{delimitedStringData[0], delimitedStringData[1], delimitedStringData[2]});
+                      // [3rd data point is "false" as RadioButton to remove the link defaults to false/empty]
+                        linkFolderSpreadSheet.getItems().add(new String[]{delimitedStringData[0], delimitedStringData[1], "false"});
 
                     }
 
@@ -380,7 +489,7 @@ public class LinkFolder{
       //Code here..
 
 
-    //[Remove a Link from the LinkFolder]
+    //[Remove a Link from the LinkFolder File]
       //Code here..
 
 

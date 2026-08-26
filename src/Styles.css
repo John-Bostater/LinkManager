@@ -41,17 +41,6 @@
 
 }
 
-/*
-
-
-.linkFolderNameInput .content{
-
-	-fx-alignment: center;
-
-}
-
-*/
-
 
 .linkSpreadSheet{
 
@@ -99,6 +88,13 @@
 
 }
 
+.daysColumn .label{
+
+	-fx-text-fill: blue;
+
+}
+
+
 
 .removeLinkColumn{
 
@@ -110,9 +106,10 @@
 
 .removeLinkColumn .label{
 
-	-fx-text-fill: red;
+	-fx-text-fill: #c61212;
 
 }
+
 
 .newLinkFolderHeader{
 

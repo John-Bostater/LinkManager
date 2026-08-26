@@ -45,6 +45,8 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.Clipboard;
 
 //File I/O
 import java.io.File;
@@ -91,6 +93,11 @@ public class MainPage{
 
 	//String containing the name of the LinkFolder the user has created or wanted to enter
 	  private String linkFolderName = "";
+
+	//[Booleans]
+
+	//Flag to prevent a double paste event
+	  private boolean doublePaste = false;
 
   //----------------------------------------------
 
@@ -167,25 +174,7 @@ public class MainPage{
 	  //================================================================================================================
 	  	
 	    //Load the scene for the LinkFolder Manager
-	  	  continueBtn.setOnAction(e -> {
-  
-	  	    //Place Holder, we will load the scene from the object we created
-	  		  loadMainPage(); 
-  
-  
-	  	    /*[Example of loading a new scene from an object]
-	  	    //	We will do that for from [here] to [ManageFolders] & from [ManageFolders] to [LinkFolder]
-  
-  
-	  	    //Load Nurse Portal Object/Class to display / use the portal
-	  		doctorView = new DoctorPortal(primeStage, welcomePage);
-  
-	  	    //Call upon the object method for displaying/using the main page for the Doctor
-	  		doctorView.displayPortal();
-  
-	  	    //*/
-  
-	  	  }); 
+	  	  continueBtn.setOnAction(e -> { loadMainPage(); }); 
 	  	
 	  	
 	    //End the program (More of a debug thing but why not keep it)
@@ -285,27 +274,30 @@ public class MainPage{
 		//	If the TextArea contains the default text, clear it
 		  linkFolderNameTxtBox.setOnMouseClicked(e -> { if(linkFolderNameTxtBox.getText().contains("LinkFolder" + lastLinkFolderNum)){ linkFolderNameTxtBox.clear(); } });
 
-
-//[NEW!!]
 		//Clear the Default Text if a user types too
-		  linkFolderNameTxtBox.setOnKeyTyped(e -> {
+		  linkFolderNameTxtBox.setOnKeyPressed(e -> {
 
 			//If the TextArea contains the default text, clear it
-			  if(linkFolderNameTxtBox.getText().contains("LinkFolder" + lastLinkFolderNum)){ linkFolderNameTxtBox.setText(e.getCharacter()); linkFolderNameTxtBox.positionCaret(1); }
+			  if(linkFolderNameTxtBox.getText().contains("LinkFolder" + lastLinkFolderNum)){ 
 
-			//[DEBUG!!]
-			  //System.out.println(e.getCharacter());
+				//User has pasted a new String
+				  if(e.isControlDown() && e.getCode() == KeyCode.V){ linkFolderNameTxtBox.setText(Clipboard.getSystemClipboard().getString()); }
+
+				//Else, insert the single char entered
+				  else{ linkFolderNameTxtBox.setText(e.getCharacter()); linkFolderNameTxtBox.positionCaret(1); } 
+
+			  }
 
 		  });
-
 
 
 	    //Load the scene for the LinkFolder Manager
 	  	  acceptTxtBtn.setOnAction(e -> {
 
 //[TO DO!!!]
-//	Make sure the user does not enter the name of a linkfolder that already exists
-//		(otherwise it will rewrite all of the file data for the specified LinkFolder)
+//
+//Make sure the user does not enter the name of a linkfolder that already exists
+//	(otherwise it will rewrite all of the file data for the specified LinkFolder)
 
 
 			//Collect the name of the folder that the user has created (in case they don't use the normal naming conventions)
@@ -333,8 +325,8 @@ public class MainPage{
 
 				//[TEST WRITE!!]
 				//	Append some strings containing links to the file to mimic links
-				  Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com\tHello!\tThere!\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-				  Files.writeString(Path.of(linkFolderPath), "https://www.google.com\tAnother TEST!\tYes!\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+				  Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com\tHello!\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+				  Files.writeString(Path.of(linkFolderPath), "https://www.google.com\tAnother TEST!\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 
 				//Increment the counter for the number of files
 				  lastLinkFolderNum++;
@@ -397,11 +389,11 @@ public class MainPage{
 	//[Main Page Load]
 	  public void loadMainPage(){
 
-		/*[TO DO/Program Note]
+/*[TO DO/Program Note]
 
-		From here the user will decide whether they would like to create a new LinkFolder, manage LinkFolders, 
-		or quickly do so via the QuickView Panel @ the bottom, also have a settings option
-		*/
+From here the user will decide whether they would like to create a new LinkFolder, manage LinkFolders, 
+or quickly do so via the QuickView Panel @ the bottom, also have a settings option
+*/
 
 
 		//[Labels]
@@ -481,8 +473,9 @@ public class MainPage{
 			lastLinkFolderNum = (short)linkFolderFile.listFiles().length;
 			  linkFolderNameTxtBox.setText("LinkFolder" + lastLinkFolderNum); 
 
-//[DEBUG!!]
-System.out.println("NEW NUMBER: " + lastLinkFolderNum);
+
+		  //[DEBUG!!]
+		  //System.out.println("NEW NUMBER: " + lastLinkFolderNum);
 
 		//===========================================================================
 
