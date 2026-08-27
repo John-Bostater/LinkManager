@@ -284,7 +284,9 @@ public class MainPage{
 				  if(e.isControlDown() && e.getCode() == KeyCode.V){ linkFolderNameTxtBox.setText(Clipboard.getSystemClipboard().getString()); }
 
 				//Else, insert the single char entered
-				  else{ linkFolderNameTxtBox.setText(e.getCharacter()); linkFolderNameTxtBox.positionCaret(1); } 
+				  else if(!e.isControlDown() && !e.isShiftDown()
+						&& e.getCode() != KeyCode.UP && e.getCode() != KeyCode.DOWN && e.getCode() != KeyCode.LEFT && e.getCode() != KeyCode.RIGHT
+				  ){ linkFolderNameTxtBox.setText(e.getCharacter()); linkFolderNameTxtBox.positionCaret(1); } 
 
 			  }
 
@@ -303,12 +305,17 @@ public class MainPage{
 			//Collect the name of the folder that the user has created (in case they don't use the normal naming conventions)
 			  linkFolderName = linkFolderNameTxtBox.getText();
 
+			//Save the path to the Txt the user wants to view
+			  String linkFolderPath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderName);
+
+//[NEW!!]
+			//Do NOT proceed if the file already exists (warn the user via the warningLabel Label Object)
+			  if(Files.exists(Path.of(linkFolderPath))){ System.out.println("FILE ALREADY EXISTS"); return; }
+
 
 			//Create the .txt with the name the user has entered
 			  try{
 
-				//Save the path to the Txt the user wants to view
-				  String linkFolderPath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderName);
 
 				//Create the File using the name entered
 				  File newLinkFolderTxt = new File( linkFolderPath );
@@ -328,6 +335,7 @@ public class MainPage{
 				  Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com\tHello!\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 				  Files.writeString(Path.of(linkFolderPath), "https://www.google.com\tAnother TEST!\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 
+
 				//Increment the counter for the number of files
 				  lastLinkFolderNum++;
 
@@ -342,7 +350,7 @@ public class MainPage{
 
 
 			//[DEBUG!!]
-			  System.out.println(linkFolderName);  
+			  //System.out.println(linkFolderName);  
 
 	  	  }); 
 	  	
@@ -352,7 +360,6 @@ public class MainPage{
   
 	  //================================================================================================================
   
-
 
 	  //Create the Scene
 		newLinkFolderNamePage = new Scene(mainLayout, 1024, 768);

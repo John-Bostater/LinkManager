@@ -118,7 +118,7 @@ public class LinkFolder{
 //[NEW!!]
     //Updated/New contents of the LinkFolder File
     //  Rewrite LinkFolderFile with these contents when the user clicks the green "Save" button
-      String[] updatedLinesLinkFolderFile;
+      ArrayList<String> updatedLinesLinkFolderFile;
 
   //-----------------------------------------------------------------------------------------
 
@@ -295,7 +295,7 @@ public class LinkFolder{
             removeLinksButton.setOnAction(e -> {
 
               //Rows/Strings to remove from the TableView & LinkFolder File ()
-                if(linkRowsToRemove == null){ linkRowsToRemove = new ArrayList<>(); }
+                if(linkRowsToRemove == null && updatedLinesLinkFolderFile == null){ linkRowsToRemove = new ArrayList<>(); updatedLinesLinkFolderFile = new ArrayList<>(); }
 
 //[TO DO!!]
 //
@@ -303,29 +303,49 @@ public class LinkFolder{
 //    Reverse parse this list to remove those specific index(s) from the String[] containng the files contents
 
 
+              //Collect all of the row Objects we want to remove
+                ArrayList<Object[]> rowsToRemoveList = new ArrayList<>();
+
+
               //Parse the tableView and collect all of the rows/strings that have been marked for removal
                 for(Object[] parsedRow : linkFolderSpreadSheet.getItems()){
 
                   //Check if the row is marked for removal
                   //  if the Row is marked for removal save the Link (best/most accurate way to identify the row in the .txt too)
-                    if(parsedRow[2] == "true"){ linkRowsToRemove.add((String)parsedRow[0]); System.out.println("ADDING A ROW TO REMOVE"); }
+                    if(parsedRow[2] == "true"){ linkRowsToRemove.add((String)parsedRow[0]); rowsToRemoveList.add(parsedRow); }
+
+                }
+
+              //Remove the Links/Rows from the TableView
+              //  Backwards traverse to avoid index issues after removing rows (if we do at all)
+                for(short i = (short)(linkFolderSpreadSheet.getItems().size()-1); i > -1; i--){
+
+                  //Remove the Marked Link
+                    if(linkRowsToRemove.contains(linkFolderSpreadSheet.getItems().get(i)[0])){ linkFolderSpreadSheet.getItems().remove(i); }
 
                 }
 
 
-              //Parse the File Contents Saved and remove the rows that contain the links we are to remove
-              //
+              //Save the contents of the File EXCLUDING the Lines containing the links we want to remove
                 for(short i = 0; i < linesOfLinkFolderFile.length; i++){
 
-                  //[DEBUG!!]
-                    System.out.println("FORWARD TRAVERSE: " + linesOfLinkFolderFile[i]);
+                  //Save the Line if it is not a marked link/line/row to remove
+                    if(!linkRowsToRemove.contains(linesOfLinkFolderFile[i].split("\t")[0])){ updatedLinesLinkFolderFile.add((String)linesOfLinkFolderFile[i]); }
 
-//Left off here
-//  STILL NEED TO FINISH THIS UP!!
-
-
-
+                  //Else, do nothing
                 }
+
+
+
+//[DEBUG!!]
+// Print Results
+/*
+for(String lineParsed : updatedLinesLinkFolderFile.toArray(new String[0])){
+
+System.out.println("Line Parsed: " + lineParsed);
+
+}
+*/
 
             });
 
@@ -334,13 +354,19 @@ public class LinkFolder{
             saveButton.setOnAction(e -> {
 
               //TEST!!
-                updatedLinesLinkFolderFile = new String[]{"TEST!!", "WORKED!!"};
+                //updatedLinesLinkFolderFile = new String[]{"TEST!!", "WORKED!!"};
 
 
               //Write the contents of the secondArray to the LinkFolder's .TXT file (this will be the same for every)
               //  The Second array will contain the updated content of the LinkFolder
               //Write the name of the LinkFolder into the New LinkFolder File
-                try{ Files.writeString(Path.of(linkFolderFilePath), String.join("\n", updatedLinesLinkFolderFile)); }
+                try{ Files.writeString(Path.of(linkFolderFilePath), String.join("\n", updatedLinesLinkFolderFile.toArray(new String[0]))); System.out.println("CONTENTS SAVED"); }
+
+
+//[TO DO!!]
+//  Set the String[] linesOfLinkFolder to the updatedLinesLinkFolderFile.toArray(newString[0]) this will allow us to undo saved changes up to the last save
+//    EMPTY OUT  updatedLinesLinkFolderFile  TOO!
+
 
               //Catch Errors
                 catch(Exception error){ System.out.println("Error Saving File Contents"); }
@@ -433,6 +459,7 @@ public class LinkFolder{
 
               //Access the .TXT file containing the Data of the LinkFolder
                 linesOfLinkFolderFile = Files.readAllLines(Path.of(linkFolderFilePath)).toArray(new String[0]);
+
 
               //Update the Main Title to that of the LinkFolder
                 mainTitle.setText(linesOfLinkFolderFile[0]);
