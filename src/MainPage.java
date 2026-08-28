@@ -47,6 +47,12 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.Clipboard;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableCell;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.SimpleObjectProperty;
+
 
 //File I/O
 import java.io.File;
@@ -67,7 +73,7 @@ public class MainPage{
 	  private Stage primeStage;
 		
 	//Welcome Page (First Page/Scene of Program)
-	  private Scene welcomePage;
+	  private Scene welcomePage, mainPage;
 
 	//Create a New/Enter Name for a LinkFolder Page
 	  private Scene newLinkFolderNamePage;
@@ -77,7 +83,7 @@ public class MainPage{
 	  TextArea linkFolderNameTxtBox;
 
 	//[Files]
-		File linkFolderFile;
+	  File linkFolderFile;
 
 	//Object for the LinkFolder
 	//	(This object will be reassigned everytime the user loads or creates a new LinkFolder to Manage, make sure to garbage collect unused/old allocations)
@@ -86,6 +92,14 @@ public class MainPage{
 
 	//Object for the Settings Page
 	  //Code here...
+
+
+	//SpreadSheet/TableView containing existing LinkFolder(s)
+	  TableView<Object[]> linkFolderSpreadSheet;
+
+
+	//VBox that contains the Button Box
+	  VBox buttonBox, manageEditFolderBox;
 
 
 	//Track the number of the latest linkFolder
@@ -267,7 +281,7 @@ public class MainPage{
 	  //=============================================================================================================  
 			
 	  	
-	  //Action Event Handling  {Enter New LinkFolder Name Scene}
+	  //Action Event Handling  {Create New LinkFolder Scene}
 	  //================================================================================================================
 
 		//Clear the TextArea when the user interacts with it initially
@@ -363,6 +377,145 @@ public class MainPage{
 
 	  //Create the Scene
 		newLinkFolderNamePage = new Scene(mainLayout, 1024, 768);
+
+
+//[TO DO!!]
+//
+//[Scene for Manage & Edit a LinkFolder]
+//
+//	OR??
+//
+//[VBox for Manage & Edit a LinkFolder]
+
+
+//[NEW IDEA!!]
+//
+//When a user clicks "Manage & Edit LinkFolders" edit the current scene to have a TableView that displays all of the LinkFolder's names
+//	Add an action event handler when a user double-clicks on a folder it will call the method:  OpenLinkFolder(linkFolderPath)	
+//
+//	We will create an HBox here that we can swap in & out with (mainPageDefaultButtonBox)
+//		The HBox defined here will contain a TableView & two buttons, one to Open selected link & another to go back (loads back the: mainPageDefaultButtonBox)
+
+	  //Define The Contents of the VBox for displaying and letting a user select LinkFolders to Open
+
+
+	  //TableView/SpreadSheet of the LinkFolders and whether or a not a user would like to delete them
+	  //	(double-clicking a LinkFolder's name will open it or single clicking and pressing the 'Open' button will too)
+		linkFolderSpreadSheet = new TableView<>();
+
+	  //Define the Columns of the linkFolderSpreadSheet (there will be two:  String: containing linkfoldername  RadioButton: to Remove/Delete all selected LinkFolders)
+		TableColumn<Object[], String> tableColumn0 = new TableColumn<>("LinkFolder Name");
+		TableColumn<Object[], RadioButton> tableColumn1 = new TableColumn<>("Delete");
+
+	  //[LinkFolder Name Column]
+		tableColumn0.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[0]));
+		  //Set the CSS of the Column
+			tableColumn0.getStyleClass().add("linksColumn");
+
+
+	  //[Remove Column]
+	  //  Remove the Link Via a RadioButton (the link & it's information will be save in case the user would like to)
+		tableColumn1.setCellFactory(col -> new TableCell<Object[], RadioButton>() {
+
+		  //Define a RadioButton so we can apply Action-Event Handling
+			RadioButton removalRadioButton = new RadioButton();
+
+		  //Set CSS & Action-Event Handling for the RadioButton
+			{ 
+
+			  //Apply CSS
+				getStyleClass().add("buttonAlign"); 
+
+			  //Action-Event Handling for button clicks
+				removalRadioButton.setOnAction(e -> {
+
+				  //TEST!!
+					System.out.println("REMOVAL RADIO BUTTON INTERACTED: " + getIndex());
+
+				  //Ternary Operation to switch values between True * false
+				  //  All Rows Default to "false" when the page loads
+					linkFolderSpreadSheet.getItems().get(getIndex())[1] = linkFolderSpreadSheet.getItems().get(getIndex())[1].equals("false") ? "true" : "false";
+
+				});
+
+			}
+
+
+		  //Update the Radio Button when it is clicked functionality
+			protected void updateItem(RadioButton item, boolean empty){ super.updateItem(item, empty); setGraphic(empty ? null : removalRadioButton); }
+
+		});;
+		  //Set the CSS of the Column0
+			tableColumn1.getStyleClass().add("removeLinkColumn");
+
+
+	  //Add the Columns to the SpreadSheet
+		linkFolderSpreadSheet.getColumns().addAll( List.of(tableColumn0, tableColumn1) );
+
+	  //Set the CSS Class for the SpreadSheet & The Resize Policy
+		linkFolderSpreadSheet.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+		  linkFolderSpreadSheet.getStyleClass().add("linkSpreadSheet");
+
+
+	  //Button to Open a Selected LinkFolder
+		Button openLinkFolderButton = new Button("Open");
+
+	  //Button to Delete all Selected LinkFolder(s)
+		Button deleteLinkFoldersButton = new Button("Delete Selected LinkFolder(s)");
+
+	  //Buttons to Go Back (loads buttonBox)
+		Button goBackButton = new Button("Exit");
+
+
+	  //[Action-Event Handling for Manage & Edit LinkFolder Buttons]
+	  //=========================================================================
+
+		//[Open LinkFolder]
+		  openLinkFolderButton.setOnAction(e -> {
+
+
+//[DEBUG!!]
+System.out.println("Button Pressed 0");
+
+		  });
+
+
+		//[Delete all Selected LinkFolder(s)]
+		  deleteLinkFoldersButton.setOnAction(e-> {
+
+
+//[DEBUG!!]
+System.out.println("Button Pressed 1");
+
+
+		  });
+
+
+		//[Go Back/Exit]
+		  goBackButton.setOnAction(e-> {
+
+
+			//Edit the MainPage to display the buttonBox again
+			  mainPage.setRoot(buttonBox);
+
+//[DEBUG!!]
+System.out.println("Button Pressed 2");
+
+
+		  });
+
+	  //=========================================================================
+
+	
+	  //HBox to Align Buttons
+		HBox smallButtonBox = new HBox(10, openLinkFolderButton, deleteLinkFoldersButton);
+		  //Set the CSS
+			smallButtonBox.getStyleClass().add("buttonAlign");
+
+	  //[VBox for Manage & Edit a LinkFolder]
+		manageEditFolderBox = new VBox(10, linkFolderSpreadSheet, smallButtonBox, goBackButton);
+		manageEditFolderBox.getStyleClass().add("buttonAlign");
+
 
 
 	  //[Connect the CSS to the Scenes we created]
@@ -462,8 +615,14 @@ or quickly do so via the QuickView Panel @ the bottom, also have a settings opti
 			});
 
 
-		  //[Manage or Edit a Link Folder]
-			//Code here...
+		  //[Manage or Edit an existing LinkFolder]
+			manageLinkFoldersBtn.setOnAction(e -> {
+
+			  //Swap the buttonBox for the selectFolderToOpenBox
+				//mainPage.getChildren().remove(buttonBox);
+				mainPage.setRoot(manageEditFolderBox);
+
+			});
 
 			//Call the Method:  OpenLinkFolder(String linkFolderPath)
 
@@ -491,12 +650,12 @@ or quickly do so via the QuickView Panel @ the bottom, also have a settings opti
 		//============================================================================
 
 		  //[VBox for ordering buttons, text, etc.]
-			VBox buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, moreInfoBtn, settingsBtn, goBack);
+			buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, moreInfoBtn, settingsBtn, goBack);
 			  //Align the vbox elements to be in the center
 				buttonBox.setAlignment(Pos.CENTER);
 				
 		  //Set Scene & it's dimensions
-			Scene mainPage = new Scene(buttonBox, 1024, 768);
+			mainPage = new Scene(buttonBox, 1024, 768);
 			mainPage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 		//============================================================================
 

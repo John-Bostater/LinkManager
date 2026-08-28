@@ -337,7 +337,7 @@ public class LinkFolder{
 
 
 
-//[DEBUG!!]
+//[DEBUG!!]l
 // Print Results
 /*
 for(String lineParsed : updatedLinesLinkFolderFile.toArray(new String[0])){
@@ -345,7 +345,7 @@ for(String lineParsed : updatedLinesLinkFolderFile.toArray(new String[0])){
 System.out.println("Line Parsed: " + lineParsed);
 
 }
-*/
+//*/
 
             });
 
