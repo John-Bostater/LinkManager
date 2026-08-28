@@ -50,6 +50,8 @@ import javafx.scene.input.Clipboard;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableCell;
+import javafx.scene.control.TableRow;
+import javafx.scene.Node;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.SimpleObjectProperty;
 
@@ -410,7 +412,7 @@ public class MainPage{
 	  //[LinkFolder Name Column]
 		tableColumn0.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[0]));
 		  //Set the CSS of the Column
-			tableColumn0.getStyleClass().add("linksColumn");
+			tableColumn0.getStyleClass().add("linksColumn0");
 
 
 	  //[Remove Column]
@@ -429,12 +431,19 @@ public class MainPage{
 			  //Action-Event Handling for button clicks
 				removalRadioButton.setOnAction(e -> {
 
+				  //[NEW IDEA TO TRY!!]
+				  //	Remove Rows the instant they are selected? (could be annoying for missclicks)
+
 				  //TEST!!
-					System.out.println("REMOVAL RADIO BUTTON INTERACTED: " + getIndex());
+					//System.out.println("REMOVAL RADIO BUTTON INTERACTED: " + getIndex());
 
 				  //Ternary Operation to switch values between True * false
 				  //  All Rows Default to "false" when the page loads
 					linkFolderSpreadSheet.getItems().get(getIndex())[1] = linkFolderSpreadSheet.getItems().get(getIndex())[1].equals("false") ? "true" : "false";
+
+
+				  //TEST!!
+					//System.out.println("REMOVAL RADIO BUTTON INTERACTED: " + getIndex() + "\nNew Value: " + linkFolderSpreadSheet.getItems().get(getIndex())[1] + "\n");
 
 				});
 
@@ -449,12 +458,100 @@ public class MainPage{
 			tableColumn1.getStyleClass().add("removeLinkColumn");
 
 
-	  //Add the Columns to the SpreadSheet
+	  //Add/Link the Columns to the SpreadSheet so we can create rows with these items
 		linkFolderSpreadSheet.getColumns().addAll( List.of(tableColumn0, tableColumn1) );
+
+
+//[NEW!!]
+
+	  //Define an Action-Event Handler for the selection of a row (we will fill the background color of only the first column)
+	  //	Double-clicking a LinkFolder Row/Name will open said LinkFolder
+		linkFolderSpreadSheet.setRowFactory(e -> {
+
+		  //Define the TableRow 
+			TableRow<Object[]> tableRow = new TableRow<>();
+
+
+		  //Action-Event Handling
+			tableRow.setOnMouseClicked(e0 -> {
+
+			  //Set the Background color of the selected row to our "Highlight color-background" (will either be: blue or a dark gray to indicate selection)
+
+
+			  //[DEBUG!!]:  Get the Index of the Row Clicked
+				//System.out.println("LINKFOLDER LINK/ROW CLICKED!! " + tableRow.getIndex());
+
+
+//[LEFT OFF HERE!!]
+
+			  //Parse all of the Rows to update all unselected rows back to default
+				for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+				  //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+					if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); }
+
+				}
+
+//[TO DO!!]
+//
+//	Make "selectedRow" && "unselectedRow" a CSS Class  use:  getStyleClass().add("<type here>")
+
+			  //Set the Highlight/Background color of only this Row when it is selected 
+				tableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: lightgray;");
+
+			  //ALWAYS KEEP THE SECOND COLUMN THE COLOR IT IS
+				tableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;");
+
+			});
+
+
+		  //Return/Apply the TableRow we have defined
+			return tableRow;
+
+		});
+
+
 
 	  //Set the CSS Class for the SpreadSheet & The Resize Policy
 		linkFolderSpreadSheet.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 		  linkFolderSpreadSheet.getStyleClass().add("linkSpreadSheet");
+
+	  //Get rid of default Row selection color
+		linkFolderSpreadSheet.setSelectionModel(null);
+
+
+//[NEW!!]
+	  //Populate the TableView/SpreadSheet with the name(s) of the Existing LinkFolder(s)
+		String linkFolderDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\", System.getProperty("user.name"));	
+
+	  //Path to the LinkFolder Directory (containing  LinkFolder.txt(s) )
+		Path linkFolderDir = Path.of(linkFolderDirString);
+
+
+	  //Save the names/create new Rows for all LinkFolders parsed (excluding .txt)
+		try{
+
+		  //Gather all the files @ /LinkFolder
+			File[] listOfLinkFolders = new File(linkFolderDirString).listFiles();
+
+
+		  //Parse all of the LinkFolders/Files
+			for(File parsedFile : listOfLinkFolders){
+
+			  //Continue if the parsed file is a .txt
+			  //  Split the name @ .txt & use to gather the name w/o .txt via index 0
+				if(parsedFile.getName().contains(".txt")){ linkFolderSpreadSheet.getItems().add(new String[]{parsedFile.getName().split(".txt")[0], "false"}); }
+
+
+			  //[DEBUG!!]: name of the file W/O extension (i.e. .txt)
+				/*System.out.println("First Name: " + parsedFile.getName().split(".txt")[0]);*/
+			}
+
+		}
+
+	  //Catch Errors with File IO
+		catch(Exception e){ System.out.println("!Error with Sourcing .txt files within /LinkFolders"); }
+		
 
 
 	  //Button to Open a Selected LinkFolder
@@ -472,6 +569,10 @@ public class MainPage{
 
 		//[Open LinkFolder]
 		  openLinkFolderButton.setOnAction(e -> {
+
+			//Description here
+			  //COde here..
+
 
 
 //[DEBUG!!]
@@ -492,17 +593,7 @@ System.out.println("Button Pressed 1");
 
 
 		//[Go Back/Exit]
-		  goBackButton.setOnAction(e-> {
-
-
-			//Edit the MainPage to display the buttonBox again
-			  mainPage.setRoot(buttonBox);
-
-//[DEBUG!!]
-System.out.println("Button Pressed 2");
-
-
-		  });
+		  goBackButton.setOnAction(e-> { mainPage.setRoot(buttonBox); });
 
 	  //=========================================================================
 
@@ -584,13 +675,7 @@ or quickly do so via the QuickView Panel @ the bottom, also have a settings opti
 
 		  //[Button to go Back to Main Page]
 			Button goBack = new Button("Go Back");
-			  //Set the dimensions of the Buttons
-			  //[Width x Height]
-				goBack.setPrefSize(125, 40);  
-				goBack.setMinSize(125, 40);
-				goBack.setMaxSize(125, 40);
-			  //Set the Font of the Button's text
-				goBack.setStyle("-fx-font-size: 24px; -fx-font-family: 'Times New Roman';");
+
 		//============================================================================================
 
 

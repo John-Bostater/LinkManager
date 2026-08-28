@@ -71,6 +71,15 @@
 }
 
 
+.linksColumn0{
+
+	-fx-min-width: 375px;
+	-fx-pref-width: 375px;
+	-fx-max-width: 375px;
+
+}
+
+
 
 .daysColumn{
 
