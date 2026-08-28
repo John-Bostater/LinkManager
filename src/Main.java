@@ -6,6 +6,17 @@
 [Description]:
 
   Driver of the program.  {JavaFX - 22.0.1}
+
+
+[TO DO!!]
+
+  Run the welcome page for the users first time running the program
+    (include a tutorial in this?)
+
+  Every other time load the ManagerLinks 
+
+  Create Data folders within:  C:\\Users\\<username>\\AppData\\Local\\LinkManager\\LinkFolders
+
 */
 
 
@@ -37,19 +48,10 @@ public class Main extends Application{
           MainPage driver = new MainPage(primaryStage);
           
 
-//[NEW!!]
-
-        //Run the welcome page for the users first time running the program
-        //  (include a tutorial in this?)
-
-
-        //Every other time load the ManagerLinks 
-
-
-
-//[NEW!!]
-        //Create Data folders within:  C:\\Users\\<username>\\AppData\\Local\\LinkManager\\LinkFolders
-
+// Heap monitor
+//==========================================
+   
+//==========================================
 
 
         //[Run the program/load the welcome page]

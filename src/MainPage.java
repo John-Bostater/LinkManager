@@ -127,6 +127,14 @@ public class MainPage{
 	  //The 'Welcome Page' is the "Portal to the Portals", so to speak.
 	  //i.e.  We will navigate to the other portals from here {Patient, Nurse Doctor}
 
+
+	  //[Set/Use the Stage for this Object]
+		if(primeStage == null){ primeStage = primaryStage; }
+
+	  //Create the LinkFolder Object if it does not already exist	
+		if(linkFolder == null){ linkFolder = new LinkFolder(primeStage, this); }
+
+
 	  //[Labels]
 	  //==========================================================================================================================
 
@@ -337,9 +345,6 @@ public class MainPage{
 				  File newLinkFolderTxt = new File( linkFolderPath );
 				  newLinkFolderTxt.createNewFile();
 
-				//Create the LinkFolder Object if it does not already exist	
-				  if(linkFolder == null){ linkFolder = new LinkFolder(primeStage, this); }
-
 
 				//Write the name of the LinkFolder into the New LinkFolder File
 				//	This will be the first line of the .txt
@@ -357,7 +362,18 @@ public class MainPage{
 
 				//Call the LinkFolder method for loading the information relevant to the "LinkFolder" the user is going to open
 				//	This method will also display the linkFolder we are going to open
-				  linkFolder.OpenLinkFolder(linkFolderPath);
+				  if(linkFolder != null){  mainPage = null; manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
+
+				//Same as above but for error handling
+				  else if(linkFolder == null){ linkFolder = new LinkFolder(primeStage, this);  mainPage = null; manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
+
+//[TEST!!]
+				//Set the Mainpage to Bull
+				  mainPage = null;
+
+//[DEBUG!!]
+//[DO we make it here??]
+System.out.println("ARE WE MAKING IT HERE???");
 
 			  }
 
@@ -413,6 +429,10 @@ public class MainPage{
 		tableColumn0.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[0]));
 		  //Set the CSS of the Column
 			tableColumn0.getStyleClass().add("linksColumn0");
+
+//[NEW!!]
+	  //Populate the TableView/SpreadSheet with the name(s) of the Existing LinkFolder(s)
+		String linkFolderDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\", System.getProperty("user.name"));	
 
 
 	  //[Remove Column]
@@ -482,8 +502,6 @@ public class MainPage{
 				//System.out.println("LINKFOLDER LINK/ROW CLICKED!! " + tableRow.getIndex());
 
 
-//[LEFT OFF HERE!!]
-
 			  //Parse all of the Rows to update all unselected rows back to default
 				for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
 
@@ -502,6 +520,37 @@ public class MainPage{
 			  //ALWAYS KEEP THE SECOND COLUMN THE COLOR IT IS
 				tableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;");
 
+
+//[LEFT OFF HERE!!]
+
+
+			  //If a double-click is detected, Open the Selected LinkFolder
+				if(e0.getClickCount() == 2 && !tableRow.isEmpty()){ 
+
+				  //Set Old Scenes & Box(s) to null
+					mainPage = null; 
+					manageEditFolderBox = null; 
+
+				  //Create a new LinkFolder if necessary
+				  //	Diagnostic
+					if(linkFolder == null && primeStage != null){ linkFolder = new LinkFolder(primeStage, this); }
+
+				  //Open the LinkFolder Selected
+					linkFolder.OpenLinkFolder(linkFolderDirString + "\\" + tableRow.getItem()[0] + ".txt"); 
+
+				}	
+
+
+			//[DEBUG!!]
+			  //Inform of issues
+				else{ System.out.println("We are having issues..."); }
+
+			  //DIAGNOSING
+				if(linkFolder == null){ System.out.println("Link Folder is NULL"); }
+
+				if(primeStage == null){ System.out.println("Link Folder is NULL"); }
+
+
 			});
 
 
@@ -519,10 +568,6 @@ public class MainPage{
 	  //Get rid of default Row selection color
 		linkFolderSpreadSheet.setSelectionModel(null);
 
-
-//[NEW!!]
-	  //Populate the TableView/SpreadSheet with the name(s) of the Existing LinkFolder(s)
-		String linkFolderDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\", System.getProperty("user.name"));	
 
 	  //Path to the LinkFolder Directory (containing  LinkFolder.txt(s) )
 		Path linkFolderDir = Path.of(linkFolderDirString);
@@ -550,72 +595,19 @@ public class MainPage{
 		}
 
 	  //Catch Errors with File IO
-		catch(Exception e){ System.out.println("!Error with Sourcing .txt files within /LinkFolders"); }
+		catch(Exception e){ System.out.println("!Error with Sourcing .txt files within /LinkFolders " + e); }
 		
 
+//[NEW!!]
 
-	  //Button to Open a Selected LinkFolder
-		Button openLinkFolderButton = new Button("Open");
-
-	  //Button to Delete all Selected LinkFolder(s)
-		Button deleteLinkFoldersButton = new Button("Delete Selected LinkFolder(s)");
-
-	  //Buttons to Go Back (loads buttonBox)
-		Button goBackButton = new Button("Exit");
-
-
-	  //[Action-Event Handling for Manage & Edit LinkFolder Buttons]
-	  //=========================================================================
-
-		//[Open LinkFolder]
-		  openLinkFolderButton.setOnAction(e -> {
-
-			//Description here
-			  //COde here..
-
-
-
-//[DEBUG!!]
-System.out.println("Button Pressed 0");
-
-		  });
-
-
-		//[Delete all Selected LinkFolder(s)]
-		  deleteLinkFoldersButton.setOnAction(e-> {
-
-
-//[DEBUG!!]
-System.out.println("Button Pressed 1");
-
-
-		  });
-
-
-		//[Go Back/Exit]
-		  goBackButton.setOnAction(e-> { mainPage.setRoot(buttonBox); });
-
-	  //=========================================================================
-
-	
-	  //HBox to Align Buttons
-		HBox smallButtonBox = new HBox(10, openLinkFolderButton, deleteLinkFoldersButton);
-		  //Set the CSS
-			smallButtonBox.getStyleClass().add("buttonAlign");
-
-	  //[VBox for Manage & Edit a LinkFolder]
-		manageEditFolderBox = new VBox(10, linkFolderSpreadSheet, smallButtonBox, goBackButton);
-		manageEditFolderBox.getStyleClass().add("buttonAlign");
-
+	  //Call the method for creating a new manageEditFolderBox!!
+		CreateNewManageEditFolderBox();
 
 
 	  //[Connect the CSS to the Scenes we created]
 		welcomePage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 		newLinkFolderNamePage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 
-
-	  //[Set/Use the Stage for this Object]
-		primeStage = primaryStage;
 	}
   //------------------------------------------------------------------------------------------------------------------
 
@@ -623,6 +615,70 @@ System.out.println("Button Pressed 1");
 
   //Method(s) of the Portals Object/Class
   //------------------------------------------------------------------------------------------------------------------
+
+//[NEW!!]
+	//
+	  private void CreateNewManageEditFolderBox(){
+
+//[DEBUGG!]
+System.out.println("CREATING NEW MANAGE EDIT FOLDER BOX!!");
+
+
+		//Button to Open a Selected LinkFolder
+		  Button openLinkFolderButton = new Button("Open");
+
+		//Button to Delete all Selected LinkFolder(s)
+		  Button deleteLinkFoldersButton = new Button("Delete Selected LinkFolder(s)");
+
+		//Buttons to Go Back (loads buttonBox)
+		  Button goBackButton = new Button("Exit");
+
+
+		//[Action-Event Handling for Manage & Edit LinkFolder Buttons]
+		//=========================================================================
+
+		  //[Open LinkFolder]
+			openLinkFolderButton.setOnAction(e -> {
+
+			  //Description here
+				//Code here..
+
+
+
+				//[DEBUG!!]
+				System.out.println("Button Pressed 0");
+
+			});
+
+
+		  //[Delete all Selected LinkFolder(s)]
+			deleteLinkFoldersButton.setOnAction(e-> {
+
+
+				//[DEBUG!!]
+				System.out.println("Button Pressed 1");
+
+
+			});
+
+
+		  //[Go Back/Exit]
+			goBackButton.setOnAction(e-> { mainPage.setRoot(buttonBox); });
+
+		//=========================================================================
+
+			
+		//HBox to Align Buttons
+		  HBox smallButtonBox = new HBox(10, openLinkFolderButton, deleteLinkFoldersButton);
+			//Set the CSS
+			  smallButtonBox.getStyleClass().add("buttonAlign");
+
+		//[VBox for Manage & Edit a LinkFolder]
+		  manageEditFolderBox = new VBox(10, linkFolderSpreadSheet, smallButtonBox, goBackButton);
+		  manageEditFolderBox.getStyleClass().add("buttonAlign");
+
+	  }
+
 
 	//Delete the LinkFolder Reference
 	  public void DeleteLinkFolder(){ linkFolder = null; }
@@ -703,8 +759,23 @@ or quickly do so via the QuickView Panel @ the bottom, also have a settings opti
 		  //[Manage or Edit an existing LinkFolder]
 			manageLinkFoldersBtn.setOnAction(e -> {
 
+
+
+//[DEBUGG!!]
+System.out.println("POSSESSION CHECK!!");
+
+if(manageEditFolderBox != null && mainPage.getRoot() == manageEditFolderBox) {
+
+System.out.println("manageEditFolderBox scene: " + manageEditFolderBox.getScene());
+//	System.out.println("HERE!!");
+
+}
+
+			//Create the manageEditFolder Scene
+			  if(manageEditFolderBox == null){ CreateNewManageEditFolderBox(); }
+
+
 			  //Swap the buttonBox for the selectFolderToOpenBox
-				//mainPage.getChildren().remove(buttonBox);
 				mainPage.setRoot(manageEditFolderBox);
 
 			});
