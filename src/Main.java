@@ -50,7 +50,36 @@ public class Main extends Application{
 
 // Heap monitor
 //==========================================
-   
+   Thread heapMonitor = new Thread(() -> {
+
+    while (true) {
+
+        System.gc();
+
+        Runtime runtime = Runtime.getRuntime();
+
+        long used = runtime.totalMemory() - runtime.freeMemory();
+        long total = runtime.totalMemory();
+        long max = runtime.maxMemory();
+
+        System.out.println(
+            "Heap: " +
+            used / 1024 / 1024 + " MB used / " +
+            total / 1024 / 1024 + " MB allocated / " +
+            max / 1024 / 1024 + " MB max"
+        );
+
+        try {
+            Thread.sleep(5000);
+        } catch (InterruptedException e) {
+            break;
+        }
+    }
+
+});
+
+heapMonitor.setDaemon(true);
+heapMonitor.start();
 //==========================================
 
 

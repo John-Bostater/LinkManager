@@ -82,14 +82,14 @@ public class MainPage{
 
 
 	//[TextAreas]
-	  TextArea linkFolderNameTxtBox;
+	  private TextArea linkFolderNameTxtBox;
 
 	//[Files]
-	  File linkFolderFile;
+	  private File linkFolderFile;
 
 	//Object for the LinkFolder
 	//	(This object will be reassigned everytime the user loads or creates a new LinkFolder to Manage, make sure to garbage collect unused/old allocations)
-	  LinkFolder linkFolder;
+	  private LinkFolder linkFolder;
 
 
 	//Object for the Settings Page
@@ -97,11 +97,11 @@ public class MainPage{
 
 
 	//SpreadSheet/TableView containing existing LinkFolder(s)
-	  TableView<Object[]> linkFolderSpreadSheet;
+	  private TableView<Object[]> linkFolderSpreadSheet;
 
 
 	//VBox that contains the Button Box
-	  VBox buttonBox, manageEditFolderBox;
+	  private VBox buttonBox, manageEditFolderBox;
 
 
 	//Track the number of the latest linkFolder
@@ -109,6 +109,10 @@ public class MainPage{
 
 	//String containing the name of the LinkFolder the user has created or wanted to enter
 	  private String linkFolderName = "";
+
+	//String of the Dir for: LinkFolders
+	  private String linkFolderDirString;
+
 
 	//[Booleans]
 
@@ -332,7 +336,6 @@ public class MainPage{
 			//Save the path to the Txt the user wants to view
 			  String linkFolderPath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderName);
 
-//[NEW!!]
 			//Do NOT proceed if the file already exists (warn the user via the warningLabel Label Object)
 			  if(Files.exists(Path.of(linkFolderPath))){ System.out.println("FILE ALREADY EXISTS"); return; }
 
@@ -432,7 +435,7 @@ System.out.println("ARE WE MAKING IT HERE???");
 
 //[NEW!!]
 	  //Populate the TableView/SpreadSheet with the name(s) of the Existing LinkFolder(s)
-		String linkFolderDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\", System.getProperty("user.name"));	
+		linkFolderDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\", System.getProperty("user.name"));	
 
 
 	  //[Remove Column]
@@ -521,9 +524,6 @@ System.out.println("ARE WE MAKING IT HERE???");
 				tableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;");
 
 
-//[LEFT OFF HERE!!]
-
-
 			  //If a double-click is detected, Open the Selected LinkFolder
 				if(e0.getClickCount() == 2 && !tableRow.isEmpty()){ 
 
@@ -542,13 +542,9 @@ System.out.println("ARE WE MAKING IT HERE???");
 
 
 			//[DEBUG!!]
-			  //Inform of issues
-				else{ System.out.println("We are having issues..."); }
-
-			  //DIAGNOSING
-				if(linkFolder == null){ System.out.println("Link Folder is NULL"); }
-
-				if(primeStage == null){ System.out.println("Link Folder is NULL"); }
+			  //DIAGNOSING ISSUES
+				//if(linkFolder == null){ System.out.println("Link Folder is NULL"); }
+				//if(primeStage == null){ System.out.println("Link Folder is NULL"); }
 
 
 			});
@@ -569,36 +565,15 @@ System.out.println("ARE WE MAKING IT HERE???");
 		linkFolderSpreadSheet.setSelectionModel(null);
 
 
-	  //Path to the LinkFolder Directory (containing  LinkFolder.txt(s) )
-		Path linkFolderDir = Path.of(linkFolderDirString);
+//[LEFT OFF HERE!!]
+//	Just need to make the PopulateLinkFolderSpreadSheet method clear any existing data/rows from the TableView<> IF THEY EXIST!! 
+//		(this will effectively update items too!)
 
-
-	  //Save the names/create new Rows for all LinkFolders parsed (excluding .txt)
-		try{
-
-		  //Gather all the files @ /LinkFolder
-			File[] listOfLinkFolders = new File(linkFolderDirString).listFiles();
-
-
-		  //Parse all of the LinkFolders/Files
-			for(File parsedFile : listOfLinkFolders){
-
-			  //Continue if the parsed file is a .txt
-			  //  Split the name @ .txt & use to gather the name w/o .txt via index 0
-				if(parsedFile.getName().contains(".txt")){ linkFolderSpreadSheet.getItems().add(new String[]{parsedFile.getName().split(".txt")[0], "false"}); }
-
-
-			  //[DEBUG!!]: name of the file W/O extension (i.e. .txt)
-				/*System.out.println("First Name: " + parsedFile.getName().split(".txt")[0]);*/
-			}
-
-		}
-
-	  //Catch Errors with File IO
-		catch(Exception e){ System.out.println("!Error with Sourcing .txt files within /LinkFolders " + e); }
-		
 
 //[NEW!!]
+	  //Call method for Populating/updating the LinkFolder SpreadSheet/TableView
+		PopulateLinkFolderSpreadSheet();
+
 
 	  //Call the method for creating a new manageEditFolderBox!!
 		CreateNewManageEditFolderBox();
@@ -617,11 +592,9 @@ System.out.println("ARE WE MAKING IT HERE???");
   //------------------------------------------------------------------------------------------------------------------
 
 //[NEW!!]
-	//
+	//Create the VBox for the Manage Edit Folder selection
+	//	Since we deallocate the VBox so often & call this method from two other locations
 	  private void CreateNewManageEditFolderBox(){
-
-//[DEBUGG!]
-System.out.println("CREATING NEW MANAGE EDIT FOLDER BOX!!");
 
 
 		//Button to Open a Selected LinkFolder
@@ -646,7 +619,7 @@ System.out.println("CREATING NEW MANAGE EDIT FOLDER BOX!!");
 
 
 				//[DEBUG!!]
-				System.out.println("Button Pressed 0");
+				  System.out.println("Button Pressed 0");
 
 			});
 
@@ -654,12 +627,48 @@ System.out.println("CREATING NEW MANAGE EDIT FOLDER BOX!!");
 		  //[Delete all Selected LinkFolder(s)]
 			deleteLinkFoldersButton.setOnAction(e-> {
 
+			  //[DEBUG!!]
+				System.out.println("Deleting Selected LinkFolders");
 
-				//[DEBUG!!]
-				System.out.println("Button Pressed 1");
+			  //[Return Check]
+				if(linkFolderSpreadSheet.getItems().isEmpty()){ return; }
+
+			  //Parse all of the Rows and identify the ones that have been marked for deletion
+			  	for(Object[] parsedRow : linkFolderSpreadSheet.getItems()){
 
 
-			});
+//[LEFT OFF HERE!!]
+
+
+				  //LinkFolder is marked for deletion
+					if(parsedRow[1] == "true"){
+
+
+//[DEBUG!!]
+System.out.println("Deleting a LinkFolder marked for Deletion");
+
+					  //Delete the File via it's Path
+						try{ Files.delete(Path.of(String.format(linkFolderDirString + parsedRow[0] + ".txt"))); }
+
+					  //Catch File Errors
+						catch(Exception e1){ System.out.println("Trying to delete a LinkFolder file that DNE"); }
+
+					//[TO DO!!]
+					//	Create a Generalized method for doing such? (just sets all rows/content to null & rereads from the /LinkFolders Directory??)
+					//		i.e. how we populated the rows in the first place
+
+					}
+
+				}
+
+
+				//Delete existing data from the TableView	(as we are going to repopulate with updated data)
+				  linkFolderSpreadSheet.getItems().clear();
+
+				//Update the contents of the TableView
+				  PopulateLinkFolderSpreadSheet();
+
+			  });
 
 
 		  //[Go Back/Exit]
@@ -679,6 +688,35 @@ System.out.println("CREATING NEW MANAGE EDIT FOLDER BOX!!");
 
 	  }
 
+	//Populate/Update the LinkFolderSpreadSheet
+	  private void PopulateLinkFolderSpreadSheet(){
+
+		//Save the names/create new Rows for all LinkFolders parsed (excluding .txt)
+		  try{
+
+			//Gather all the files @ /LinkFolder
+			  File[] listOfLinkFolders = new File(linkFolderDirString).listFiles();
+
+
+			//Parse all of the LinkFolders/Files
+			  for(File parsedFile : listOfLinkFolders){
+
+				//Continue if the parsed file is a .txt
+				//  Split the name @ .txt & use to gather the name w/o .txt via index 0
+				  if(parsedFile.getName().contains(".txt")){ linkFolderSpreadSheet.getItems().add(new String[]{parsedFile.getName().split(".txt")[0], "false"}); }
+
+
+				//[DEBUG!!]: name of the file W/O extension (i.e. .txt)
+				  /*System.out.println("First Name: " + parsedFile.getName().split(".txt")[0]);*/
+			  }
+
+		  }
+
+		//Catch Errors with File IO
+		  catch(Exception e){ System.out.println("!Error with Sourcing .txt files within /LinkFolders " + e); }
+			
+	  }
+
 
 	//Delete the LinkFolder Reference
 	  public void DeleteLinkFolder(){ linkFolder = null; }
@@ -695,6 +733,7 @@ System.out.println("CREATING NEW MANAGE EDIT FOLDER BOX!!");
 
 	//[Main Page Load]
 	  public void loadMainPage(){
+
 
 /*[TO DO/Program Note]
 
@@ -759,21 +798,8 @@ or quickly do so via the QuickView Panel @ the bottom, also have a settings opti
 		  //[Manage or Edit an existing LinkFolder]
 			manageLinkFoldersBtn.setOnAction(e -> {
 
-
-
-//[DEBUGG!!]
-System.out.println("POSSESSION CHECK!!");
-
-if(manageEditFolderBox != null && mainPage.getRoot() == manageEditFolderBox) {
-
-System.out.println("manageEditFolderBox scene: " + manageEditFolderBox.getScene());
-//	System.out.println("HERE!!");
-
-}
-
-			//Create the manageEditFolder Scene
-			  if(manageEditFolderBox == null){ CreateNewManageEditFolderBox(); }
-
+			  //Create the manageEditFolder Scene
+				if(manageEditFolderBox == null){ linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet(); CreateNewManageEditFolderBox(); }
 
 			  //Swap the buttonBox for the selectFolderToOpenBox
 				mainPage.setRoot(manageEditFolderBox);

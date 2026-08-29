@@ -81,44 +81,40 @@ public class LinkFolder{
   //-----------------------------------------------------------------------------------------
 
     //Stage for displaying relevant Scene(s)
-      Stage primeStage; 
+      private Stage primeStage; 
 
     //LinkFolder Scene
-      Scene linkFolderScene;
+      private Scene linkFolderScene;
 
     //Labels
-      Label mainTitle, linkNameLabel, urlNameLabel, dayNameLabel, removeLinkLabel;
+      private Label mainTitle, linkNameLabel, urlNameLabel, dayNameLabel, removeLinkLabel;
 
     //TableView/SpreadSheet
-      TableView<Object[]> linkFolderSpreadSheet;
+      private TableView<Object[]> linkFolderSpreadSheet;
 
     //TextAreas
-      TextArea renameLinkFolderTxt, addLinkToLinkFolderTxt, daysOfWeekToExecuteLinkTxt;
+      private TextArea renameLinkFolderTxt, addLinkToLinkFolderTxt, daysOfWeekToExecuteLinkTxt;
 
     //Input Field HBox(s)
-      HBox inputFieldBox, renameLinkFolderInputBox, addLinkInputBox;
+      private HBox inputFieldBox, renameLinkFolderInputBox, addLinkInputBox;
 
 
-//[NEW!!]
-    //Link to the MainPage
-      MainPage mainPageObject;
+    //Object/Link to the MainPage
+      private MainPage mainPageObject;
 
-
-//[NEW!!]
     //String containing the LinkFolder File Path
-      String linkFolderFilePath;
+      private String linkFolderFilePath;
 
     //Contents of the LinkFolder File (allows us to remove & add links & rewrite quickly)
-      String[] linesOfLinkFolderFile;
+      private String[] linesOfLinkFolderFile;
 
     //List/Array of links/rows to Remove (dynamically allocated)
-      ArrayList<String> linkRowsToRemove;
+      private ArrayList<String> linkRowsToRemove;
 
 
-//[NEW!!]
     //Updated/New contents of the LinkFolder File
     //  Rewrite LinkFolderFile with these contents when the user clicks the green "Save" button
-      ArrayList<String> updatedLinesLinkFolderFile;
+      private ArrayList<String> updatedLinesLinkFolderFile;
 
   //-----------------------------------------------------------------------------------------
 
@@ -132,17 +128,13 @@ public class LinkFolder{
         //Set the primaryStage is for displaying any other pages or scenes specific to this object
           primeStage = primaryStage;
 
-//[NEW!!]
+
         //Set the MainPage Object (let's us Exit the Scene)
           this.mainPageObject = mainPageObject;
 
         //[Create the LinkFolder Scene]
         //  Labels, Buttons, TextBox(s), etc.
    
-
-//[DEBUG!!]
-//        if(mainPageAccessObject != null){System.out.println("It worked!!"); }
-
 
         //[Labels]
         //============================================================
