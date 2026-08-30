@@ -24,10 +24,6 @@
 
 [TO DO]:
 
-	- Open to the "ManageFolders" page everytime the user
-
-	- Function that will quit/exit the program once a link is opened ()
-
 	- Allow the user to uninstall the entire program/application from the App
 
 	- Allow the user to access Tutorial Videos from the MainPage
@@ -112,6 +108,10 @@ public class MainPage{
 
 	//String of the Dir for: LinkFolders
 	  private String linkFolderDirString;
+
+
+	//Track the row the user has selected to open
+	  private short rowSelectedToOpen = -1;
 
 
 	//[Booleans]
@@ -336,9 +336,13 @@ public class MainPage{
 			//Save the path to the Txt the user wants to view
 			  String linkFolderPath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderName);
 
-			//Do NOT proceed if the file already exists (warn the user via the warningLabel Label Object)
-			  if(Files.exists(Path.of(linkFolderPath))){ System.out.println("FILE ALREADY EXISTS"); return; }
 
+//[TO DO!!]
+//	If the file already exists & there is default naming applied, increment the number in the default: LinkFolder namning by +1?
+
+			//Do NOT proceed if the file already exists (warn the user via the warningLabel Label Object)
+			  if(Files.exists(Path.of(linkFolderPath))){ linkFolderNameTxtBox.setText( String.format("LinkFolder%s", lastLinkFolderNum++) ); return; }
+				
 
 			//Create the .txt with the name the user has entered
 			  try{
@@ -370,13 +374,8 @@ public class MainPage{
 				//Same as above but for error handling
 				  else if(linkFolder == null){ linkFolder = new LinkFolder(primeStage, this);  mainPage = null; manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
 
-//[TEST!!]
 				//Set the Mainpage to Bull
 				  mainPage = null;
-
-//[DEBUG!!]
-//[DO we make it here??]
-System.out.println("ARE WE MAKING IT HERE???");
 
 			  }
 
@@ -400,23 +399,6 @@ System.out.println("ARE WE MAKING IT HERE???");
 		newLinkFolderNamePage = new Scene(mainLayout, 1024, 768);
 
 
-//[TO DO!!]
-//
-//[Scene for Manage & Edit a LinkFolder]
-//
-//	OR??
-//
-//[VBox for Manage & Edit a LinkFolder]
-
-
-//[NEW IDEA!!]
-//
-//When a user clicks "Manage & Edit LinkFolders" edit the current scene to have a TableView that displays all of the LinkFolder's names
-//	Add an action event handler when a user double-clicks on a folder it will call the method:  OpenLinkFolder(linkFolderPath)	
-//
-//	We will create an HBox here that we can swap in & out with (mainPageDefaultButtonBox)
-//		The HBox defined here will contain a TableView & two buttons, one to Open selected link & another to go back (loads back the: mainPageDefaultButtonBox)
-
 	  //Define The Contents of the VBox for displaying and letting a user select LinkFolders to Open
 
 
@@ -433,7 +415,6 @@ System.out.println("ARE WE MAKING IT HERE???");
 		  //Set the CSS of the Column
 			tableColumn0.getStyleClass().add("linksColumn0");
 
-//[NEW!!]
 	  //Populate the TableView/SpreadSheet with the name(s) of the Existing LinkFolder(s)
 		linkFolderDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\", System.getProperty("user.name"));	
 
@@ -457,16 +438,9 @@ System.out.println("ARE WE MAKING IT HERE???");
 				  //[NEW IDEA TO TRY!!]
 				  //	Remove Rows the instant they are selected? (could be annoying for missclicks)
 
-				  //TEST!!
-					//System.out.println("REMOVAL RADIO BUTTON INTERACTED: " + getIndex());
-
 				  //Ternary Operation to switch values between True * false
 				  //  All Rows Default to "false" when the page loads
 					linkFolderSpreadSheet.getItems().get(getIndex())[1] = linkFolderSpreadSheet.getItems().get(getIndex())[1].equals("false") ? "true" : "false";
-
-
-				  //TEST!!
-					//System.out.println("REMOVAL RADIO BUTTON INTERACTED: " + getIndex() + "\nNew Value: " + linkFolderSpreadSheet.getItems().get(getIndex())[1] + "\n");
 
 				});
 
@@ -485,8 +459,6 @@ System.out.println("ARE WE MAKING IT HERE???");
 		linkFolderSpreadSheet.getColumns().addAll( List.of(tableColumn0, tableColumn1) );
 
 
-//[NEW!!]
-
 	  //Define an Action-Event Handler for the selection of a row (we will fill the background color of only the first column)
 	  //	Double-clicking a LinkFolder Row/Name will open said LinkFolder
 		linkFolderSpreadSheet.setRowFactory(e -> {
@@ -498,11 +470,8 @@ System.out.println("ARE WE MAKING IT HERE???");
 		  //Action-Event Handling
 			tableRow.setOnMouseClicked(e0 -> {
 
-			  //Set the Background color of the selected row to our "Highlight color-background" (will either be: blue or a dark gray to indicate selection)
-
-
-			  //[DEBUG!!]:  Get the Index of the Row Clicked
-				//System.out.println("LINKFOLDER LINK/ROW CLICKED!! " + tableRow.getIndex());
+			  //Save the row # that the user has selected (should they like to open the LinkFolder via the button "Open")
+				rowSelectedToOpen = (short)tableRow.getIndex();
 
 
 			  //Parse all of the Rows to update all unselected rows back to default
@@ -513,11 +482,12 @@ System.out.println("ARE WE MAKING IT HERE???");
 
 				}
 
-//[TO DO!!]
-//
-//	Make "selectedRow" && "unselectedRow" a CSS Class  use:  getStyleClass().add("<type here>")
 
-			  //Set the Highlight/Background color of only this Row when it is selected 
+			  //[Only Highlight for Non empty rows]
+				if(tableRow.isEmpty()){ return; }
+
+
+			  //Set the Highlight/Background color only when this Row is selected 
 				tableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: lightgray;");
 
 			  //ALWAYS KEEP THE SECOND COLUMN THE COLOR IT IS
@@ -540,13 +510,6 @@ System.out.println("ARE WE MAKING IT HERE???");
 
 				}	
 
-
-			//[DEBUG!!]
-			  //DIAGNOSING ISSUES
-				//if(linkFolder == null){ System.out.println("Link Folder is NULL"); }
-				//if(primeStage == null){ System.out.println("Link Folder is NULL"); }
-
-
 			});
 
 
@@ -565,15 +528,8 @@ System.out.println("ARE WE MAKING IT HERE???");
 		linkFolderSpreadSheet.setSelectionModel(null);
 
 
-//[LEFT OFF HERE!!]
-//	Just need to make the PopulateLinkFolderSpreadSheet method clear any existing data/rows from the TableView<> IF THEY EXIST!! 
-//		(this will effectively update items too!)
-
-
-//[NEW!!]
 	  //Call method for Populating/updating the LinkFolder SpreadSheet/TableView
 		PopulateLinkFolderSpreadSheet();
-
 
 	  //Call the method for creating a new manageEditFolderBox!!
 		CreateNewManageEditFolderBox();
@@ -591,7 +547,6 @@ System.out.println("ARE WE MAKING IT HERE???");
   //Method(s) of the Portals Object/Class
   //------------------------------------------------------------------------------------------------------------------
 
-//[NEW!!]
 	//Create the VBox for the Manage Edit Folder selection
 	//	Since we deallocate the VBox so often & call this method from two other locations
 	  private void CreateNewManageEditFolderBox(){
@@ -605,6 +560,8 @@ System.out.println("ARE WE MAKING IT HERE???");
 
 		//Buttons to Go Back (loads buttonBox)
 		  Button goBackButton = new Button("Exit");
+			//Set the Style
+			  goBackButton.getStyleClass().add("cancelButton");
 
 
 		//[Action-Event Handling for Manage & Edit LinkFolder Buttons]
@@ -613,13 +570,20 @@ System.out.println("ARE WE MAKING IT HERE???");
 		  //[Open LinkFolder]
 			openLinkFolderButton.setOnAction(e -> {
 
-			  //Description here
-				//Code here..
+			  //Return Case: the linkFolder is empty or a selection hasn't been made
+				if(linkFolderSpreadSheet.getItems().isEmpty() || rowSelectedToOpen == -1){ return; }			
 
 
+			  //Set Old Scenes & Box(s) to null
+				mainPage = null; 
+				manageEditFolderBox = null; 
 
-				//[DEBUG!!]
-				  System.out.println("Button Pressed 0");
+			  //Create a new LinkFolder if necessary
+			  //	Diagnostic
+				if(linkFolder == null && primeStage != null){ linkFolder = new LinkFolder(primeStage, this); }
+
+			  //Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
+				linkFolder.OpenLinkFolder(linkFolderDirString + "\\" + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt");
 
 			});
 
@@ -637,15 +601,8 @@ System.out.println("ARE WE MAKING IT HERE???");
 			  	for(Object[] parsedRow : linkFolderSpreadSheet.getItems()){
 
 
-//[LEFT OFF HERE!!]
-
-
 				  //LinkFolder is marked for deletion
 					if(parsedRow[1] == "true"){
-
-
-//[DEBUG!!]
-System.out.println("Deleting a LinkFolder marked for Deletion");
 
 					  //Delete the File via it's Path
 						try{ Files.delete(Path.of(String.format(linkFolderDirString + parsedRow[0] + ".txt"))); }
@@ -653,22 +610,21 @@ System.out.println("Deleting a LinkFolder marked for Deletion");
 					  //Catch File Errors
 						catch(Exception e1){ System.out.println("Trying to delete a LinkFolder file that DNE"); }
 
-					//[TO DO!!]
-					//	Create a Generalized method for doing such? (just sets all rows/content to null & rereads from the /LinkFolders Directory??)
-					//		i.e. how we populated the rows in the first place
-
 					}
 
 				}
 
 
-				//Delete existing data from the TableView	(as we are going to repopulate with updated data)
-				  linkFolderSpreadSheet.getItems().clear();
+			  //Delete existing data from the TableView	(as we are going to repopulate with updated data)
+				linkFolderSpreadSheet.getItems().clear();
 
-				//Update the contents of the TableView
-				  PopulateLinkFolderSpreadSheet();
+			  //Refresh the LinkFolderSpreadSheet (clears up any selected buttons/rows)
+				linkFolderSpreadSheet.refresh();
 
-			  });
+			  //Update the contents of the TableView
+				PopulateLinkFolderSpreadSheet();
+
+			});
 
 
 		  //[Go Back/Exit]
@@ -733,13 +689,6 @@ System.out.println("Deleting a LinkFolder marked for Deletion");
 
 	//[Main Page Load]
 	  public void loadMainPage(){
-
-
-/*[TO DO/Program Note]
-
-From here the user will decide whether they would like to create a new LinkFolder, manage LinkFolders, 
-or quickly do so via the QuickView Panel @ the bottom, also have a settings option
-*/
 
 
 		//[Labels]
