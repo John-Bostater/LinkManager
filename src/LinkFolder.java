@@ -103,7 +103,8 @@ public class LinkFolder{
       private MainPage mainPageObject;
 
     //String containing the LinkFolder File Path
-      private String linkFolderFilePath;
+    //  String containing the name of the LinkFolder
+      private String linkFolderFilePath, linkFolderFileName;
 
     //Contents of the LinkFolder File (allows us to remove & add links & rewrite quickly)
       private String[] linesOfLinkFolderFile;
@@ -150,13 +151,13 @@ public class LinkFolder{
         //====================================================================================================
 
           //TextArea/Input for Renaming LinkFolders, Adding, Removing, & Editing Links, Etc.
-             renameLinkFolderTxt = new TextArea("Rename Folder");
+            renameLinkFolderTxt = new TextArea("");
 
           //TextArea/Input for Adding a Link to the user's LinkFolder
-             addLinkToLinkFolderTxt = new TextArea("Add Link Here");
+            addLinkToLinkFolderTxt = new TextArea("Add Link Here");
 
           //TextArea/Input for deciding days of week to execute the link (only relevant if a shortcut is made)
-             daysOfWeekToExecuteLinkTxt = new TextArea("Days of Week To Execute Link");
+            daysOfWeekToExecuteLinkTxt = new TextArea("Days of Week To Execute Link");
 
           //Set CSS of TextAreas
             renameLinkFolderTxt.getStyleClass().add("renameLinkFolderInput");
@@ -282,6 +283,78 @@ public class LinkFolder{
             });
 
 
+//[LEFT OFF HERE!!]
+
+
+//[TO DO!!]
+//  Add two action event handlers one for clearing name when a user goes to edit linkfolder name
+//    THe other action event handler is for when a user goes to submit a name that they have entered into the 
+//
+//[NEW!!]
+          //Submit the name entered in the renameLinkFolder TextBox
+            submitLinkFolderNameButton.setOnAction(e -> {
+
+              //[DEBUG!!]
+                //System.out.println("OLD LinkFolder File Path: " + linkFolderFilePath);
+
+              //[TO DO!!!]
+              //   Add another check here that we do not rename the file to a LinkFolder that has the same name (i.e. change a LinkFolder's name to one that already exists)
+              //      Use:  Files.Exists(<newLinkFolderNamePath>)
+
+
+              //Return if the TextBox is empty or the Name Matches the Old/Existing one
+                if(renameLinkFolderTxt.getText().equals(linkFolderFileName) || renameLinkFolderTxt.getText().isEmpty()){ System.out.println("Rename Box Empty or Unchanged"); return; }
+
+              //Else, continue to save all of the current file's data to an Array of Strings, update the first line of the .txt parsed to the new name & save to a file with the new name
+
+              //Update the lines of the LinkFolder Strings[]
+                linesOfLinkFolderFile[0] = renameLinkFolderTxt.getText();
+
+
+              //[DEBUG!!]
+                //System.out.println( String.format("NEW LinkFolder File Path: C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linesOfLinkFolderFile[0]) );
+
+
+              //Save the data we have parsed to a .txt file under the newly entered LinkFolder's name
+                try{ 
+
+                  //Create the New LinkFolder File with
+                    Files.writeString(Path.of( String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linesOfLinkFolderFile[0]) ), String.join("\n", linesOfLinkFolderFile)); 
+
+                  //Delete the old LinkFolder File @ linkFolderFilePath
+                    Files.delete(Path.of(linkFolderFilePath));
+
+                  //Save the new name of the LinkFolder File
+                    linkFolderFileName = linesOfLinkFolderFile[0];
+
+
+                  //[TO DO!!]
+                  //  We might need to clear more data here (will find out what when debugging/stress testing)
+
+                  //Empty old data
+                    linesOfLinkFolderFile = null;
+
+                  //Empty All previous/existing data before opening the new LinkFolder
+                    linkFolderSpreadSheet.getItems().clear();
+                    linkFolderSpreadSheet.refresh();
+
+
+                  //Update the File Path to the New LinkFolder's file
+                    linkFolderFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderFileName);
+
+
+                  //Then call the method OpenLinkFolder() with the new LinkFolder's path
+                    OpenLinkFolder( linkFolderFilePath );
+
+                }
+
+              //Catch Exceptions
+                catch(Exception e1){ System.out.println("FILE IO Error when Renaming LinkFolder: " + e1); }
+
+
+            });
+
+
 
           //Remove all Checkmarked links
             removeLinksButton.setOnAction(e -> {
@@ -337,7 +410,7 @@ public class LinkFolder{
               //Write the contents of the secondArray to the LinkFolder's .TXT file (this will be the same for every)
               //  The Second array will contain the updated content of the LinkFolder
               //Write the name of the LinkFolder into the New LinkFolder File
-                try{ Files.writeString(Path.of(linkFolderFilePath), String.join("\n", updatedLinesLinkFolderFile.toArray(new String[0]))); System.out.println("CONTENTS SAVED"); }
+                try{ Files.writeString(Path.of(linkFolderFilePath), String.join("\n", updatedLinesLinkFolderFile.toArray(new String[0]))); linesOfLinkFolderFile = updatedLinesLinkFolderFile.toArray(new String[0]); System.out.println("CONTENTS SAVED"); }
 
 
 //[TO DO!!]
@@ -437,9 +510,17 @@ public class LinkFolder{
               //Access the .TXT file containing the Data of the LinkFolder
                 linesOfLinkFolderFile = Files.readAllLines(Path.of(linkFolderFilePath)).toArray(new String[0]);
 
+//[NEW!!]
+              //Save the name of the LinkFolder File
+                linkFolderFileName = linesOfLinkFolderFile[0];
 
               //Update the Main Title to that of the LinkFolder
-                mainTitle.setText(linesOfLinkFolderFile[0]);
+                mainTitle.setText(linkFolderFileName);
+
+//[NEW!!]
+              //Update the text of the Rename Input Box too!
+                renameLinkFolderTxt.setText(linkFolderFileName);
+
 
               //Parse all of the other lines of data/saved links and add them to the TableView Object
                 for(short i=1; i < linesOfLinkFolderFile.length; i++){
@@ -481,19 +562,11 @@ public class LinkFolder{
 
     //Implement all of the below functions into the Action-Event Handlers (we dont need )
 
-   
-    //[Name/Rename the LinkFolder]
-    //  User can also do this using: f2 on the selected folder?
-
 
     //[Add a Link to the LinkFolder]
     //  Have a GUI TextBox next to a "submit" button where the user will insert/copy past/type their links
     //  Check the validity of the links the user has added. For every listed link have either a checkbox next to the link to be marked for deletion
     //    (should the user want to)
-      //Code here..
-
-
-    //[Remove a Link from the LinkFolder File]
       //Code here..
 
 
@@ -508,15 +581,6 @@ public class LinkFolder{
 
     //[Open All Links]
       //Code here..
-
-
-    //[Open Select Links]
-      //Code here..
-
-
-    //[Open One Link]
-      //Code here..
-
 
   //-----------------------------------------------------------------------------
 

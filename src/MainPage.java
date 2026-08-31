@@ -506,7 +506,7 @@ public class MainPage{
 					if(linkFolder == null && primeStage != null){ linkFolder = new LinkFolder(primeStage, this); }
 
 				  //Open the LinkFolder Selected
-					linkFolder.OpenLinkFolder(linkFolderDirString + "\\" + tableRow.getItem()[0] + ".txt"); 
+					linkFolder.OpenLinkFolder(linkFolderDirString + tableRow.getItem()[0] + ".txt"); 
 
 				}	
 
@@ -583,7 +583,7 @@ public class MainPage{
 				if(linkFolder == null && primeStage != null){ linkFolder = new LinkFolder(primeStage, this); }
 
 			  //Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
-				linkFolder.OpenLinkFolder(linkFolderDirString + "\\" + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt");
+				linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt");
 
 			});
 

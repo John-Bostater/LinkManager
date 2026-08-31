@@ -50,6 +50,8 @@ public class Main extends Application{
 
 // Heap monitor
 //==========================================
+///*
+
    Thread heapMonitor = new Thread(() -> {
 
     while (true) {
@@ -80,6 +82,7 @@ public class Main extends Application{
 
 heapMonitor.setDaemon(true);
 heapMonitor.start();
+//*/
 //==========================================
 
 
