@@ -42,6 +42,21 @@
 }
 
 
+.renameLinkFolderInput{
+
+	-fx-font-size: 14px;
+	-fx-focus-traversable: false;
+
+	-fx-min-width: 300px;
+	-fx-max-width: 300px;
+
+	-fx-min-height: 30px;
+	-fx-pref-height: 30px;
+	-fx-max-height: 30px;
+
+}
+
+
 .linkSpreadSheet{
 
 	/* Width = summation of the widths of columns 0 to columnN	*/

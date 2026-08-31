@@ -159,7 +159,7 @@ public class LinkFolder{
              daysOfWeekToExecuteLinkTxt = new TextArea("Days of Week To Execute Link");
 
           //Set CSS of TextAreas
-            renameLinkFolderTxt.getStyleClass().add("linkFolderNameInput");
+            renameLinkFolderTxt.getStyleClass().add("renameLinkFolderInput");
             addLinkToLinkFolderTxt.getStyleClass().add("linkFolderNameInput");
             daysOfWeekToExecuteLinkTxt.getStyleClass().add("linkFolderNameInput");
         //====================================================================================================
@@ -313,7 +313,7 @@ public class LinkFolder{
                 for(short i = (short)(linkFolderSpreadSheet.getItems().size()-1); i > -1; i--){
 
                   //Remove the Marked Link
-                    if(linkRowsToRemove.contains(linkFolderSpreadSheet.getItems().get(i)[0])){ linkFolderSpreadSheet.getItems().remove(i); }
+                    if(linkRowsToRemove.contains(linkFolderSpreadSheet.getItems().get(i)[0])){ linkFolderSpreadSheet.getItems().remove(i); linkFolderSpreadSheet.refresh(); }
 
                 }
 
@@ -327,26 +327,11 @@ public class LinkFolder{
                   //Else, do nothing
                 }
 
-
-
-//[DEBUG!!]l
-// Print Results
-/*
-for(String lineParsed : updatedLinesLinkFolderFile.toArray(new String[0])){
-
-System.out.println("Line Parsed: " + lineParsed);
-
-}
-//*/
-
             });
 
 
           //Save changes to the .txt file
             saveButton.setOnAction(e -> {
-
-              //TEST!!
-                //updatedLinesLinkFolderFile = new String[]{"TEST!!", "WORKED!!"};
 
 
               //Write the contents of the secondArray to the LinkFolder's .TXT file (this will be the same for every)

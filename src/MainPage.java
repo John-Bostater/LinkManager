@@ -324,10 +324,10 @@ public class MainPage{
 	    //Load the scene for the LinkFolder Manager
 	  	  acceptTxtBtn.setOnAction(e -> {
 
+
 //[TO DO!!!]
-//
-//Make sure the user does not enter the name of a linkfolder that already exists
-//	(otherwise it will rewrite all of the file data for the specified LinkFolder)
+//	Make sure the user does not enter the name of a linkfolder that already exists
+//		(otherwise it will rewrite all of the file data for the specified LinkFolder)
 
 
 			//Collect the name of the folder that the user has created (in case they don't use the normal naming conventions)
