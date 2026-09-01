@@ -68,7 +68,7 @@ public class Main extends Application{
             "Heap: " +
             used / 1024 / 1024 + " MB used / " +
             total / 1024 / 1024 + " MB allocated / " +
-            max / 1024 / 1024 + " MB max"
+            max / 1024 / 1024 + " MB max\n"
         );
 
         try {

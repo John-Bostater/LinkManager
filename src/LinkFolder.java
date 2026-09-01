@@ -87,7 +87,7 @@ public class LinkFolder{
       private Scene linkFolderScene;
 
     //Labels
-      private Label mainTitle, linkNameLabel, urlNameLabel, dayNameLabel, removeLinkLabel;
+      private Label mainTitle, changesAlertLabel, linkNameLabel, urlNameLabel, dayNameLabel, removeLinkLabel;
 
     //TableView/SpreadSheet
       private TableView<Object[]> linkFolderSpreadSheet;
@@ -141,8 +141,14 @@ public class LinkFolder{
         //============================================================
 
           //[Main Title] - The LinkFolder's name
-             mainTitle = new Label("<LinkFolder Name>");
+            mainTitle = new Label("<LinkFolder Name>");
               mainTitle.getStyleClass().add("welcomeHeader");
+
+
+//[NEW!!]
+          //[Changes Alert Label]
+            changesAlertLabel = new Label("");
+              changesAlertLabel.getStyleClass().add("changesAlertLabel");
 
         //============================================================
 
@@ -283,36 +289,20 @@ public class LinkFolder{
             });
 
 
-//[LEFT OFF HERE!!]
-
-
-//[TO DO!!]
-//  Add two action event handlers one for clearing name when a user goes to edit linkfolder name
-//    THe other action event handler is for when a user goes to submit a name that they have entered into the 
-//
-//[NEW!!]
           //Submit the name entered in the renameLinkFolder TextBox
             submitLinkFolderNameButton.setOnAction(e -> {
 
-              //[DEBUG!!]
-                //System.out.println("OLD LinkFolder File Path: " + linkFolderFilePath);
+              //Return if the TextBox is empty or the Name Matches the Existing one or another Existing LinkFolder
+                if(    renameLinkFolderTxt.getText().equals(linkFolderFileName) 
+                    || renameLinkFolderTxt.getText().isEmpty()
+                    || Files.exists(Path.of(String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), renameLinkFolderTxt.getText())))
+                ){ System.out.println("Rename Box Empty or Unchanged OR FILE ALREADY EXISTS!"); return; }
 
-              //[TO DO!!!]
-              //   Add another check here that we do not rename the file to a LinkFolder that has the same name (i.e. change a LinkFolder's name to one that already exists)
-              //      Use:  Files.Exists(<newLinkFolderNamePath>)
-
-
-              //Return if the TextBox is empty or the Name Matches the Old/Existing one
-                if(renameLinkFolderTxt.getText().equals(linkFolderFileName) || renameLinkFolderTxt.getText().isEmpty()){ System.out.println("Rename Box Empty or Unchanged"); return; }
 
               //Else, continue to save all of the current file's data to an Array of Strings, update the first line of the .txt parsed to the new name & save to a file with the new name
 
               //Update the lines of the LinkFolder Strings[]
                 linesOfLinkFolderFile[0] = renameLinkFolderTxt.getText();
-
-
-              //[DEBUG!!]
-                //System.out.println( String.format("NEW LinkFolder File Path: C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linesOfLinkFolderFile[0]) );
 
 
               //Save the data we have parsed to a .txt file under the newly entered LinkFolder's name
@@ -351,10 +341,12 @@ public class LinkFolder{
               //Catch Exceptions
                 catch(Exception e1){ System.out.println("FILE IO Error when Renaming LinkFolder: " + e1); }
 
-
             });
 
 
+
+//[TO DO!!]
+//  Need to find a way to save data when removing rows so we can quickly bring them/it back via the [Undo] Button
 
           //Remove all Checkmarked links
             removeLinksButton.setOnAction(e -> {
@@ -362,10 +354,10 @@ public class LinkFolder{
               //Rows/Strings to remove from the TableView & LinkFolder File ()
                 if(linkRowsToRemove == null && updatedLinesLinkFolderFile == null){ linkRowsToRemove = new ArrayList<>(); updatedLinesLinkFolderFile = new ArrayList<>(); }
 
-//[TO DO!!]
-//
-//  Change linkRowsToRemove to an ArrayList<short> to store the index of the rows we want to remove (this will match the .txt making removal easier when this index is +1)
-//    Reverse parse this list to remove those specific index(s) from the String[] containng the files contents
+              //[TO DO!!]
+              //
+              //  Change linkRowsToRemove to an ArrayList<short> to store the index of the rows we want to remove (this will match the .txt making removal easier when this index is +1)
+              //    Reverse parse this list to remove those specific index(s) from the String[] containng the files contents
 
 
               //Collect all of the row Objects we want to remove
@@ -400,6 +392,18 @@ public class LinkFolder{
                   //Else, do nothing
                 }
 
+
+//[LEFT OFF HERE!!]
+//
+//[NEW!!]
+
+              //If the Label already states changes to be saved, return
+                if(changesAlertLabel.getText().equals("*Changes to be Saved")){ return; }
+
+              //Else, Update the Label to state that:  *there are changes to be saved
+                changesAlertLabel.setText("*Changes to be Saved");
+
+
             });
 
 
@@ -409,13 +413,27 @@ public class LinkFolder{
 
               //Write the contents of the secondArray to the LinkFolder's .TXT file (this will be the same for every)
               //  The Second array will contain the updated content of the LinkFolder
-              //Write the name of the LinkFolder into the New LinkFolder File
-                try{ Files.writeString(Path.of(linkFolderFilePath), String.join("\n", updatedLinesLinkFolderFile.toArray(new String[0]))); linesOfLinkFolderFile = updatedLinesLinkFolderFile.toArray(new String[0]); System.out.println("CONTENTS SAVED"); }
+                try{
+
+                  //Write the New File data to the LinkFolder we currently have open
+                    Files.writeString(Path.of(linkFolderFilePath), String.join("\n", updatedLinesLinkFolderFile.toArray(new String[0])));
+
+                  //Update read of the LinkFolder file's contents
+                    linesOfLinkFolderFile = updatedLinesLinkFolderFile.toArray(new String[0]); 
+
+                  //Update the Label informing the user
+                    if(changesAlertLabel.getText().equals("*Changes to be Saved")){ changesAlertLabel.setText(""); }
 
 
-//[TO DO!!]
-//  Set the String[] linesOfLinkFolder to the updatedLinesLinkFolderFile.toArray(newString[0]) this will allow us to undo saved changes up to the last save
-//    EMPTY OUT  updatedLinesLinkFolderFile  TOO!
+                  //[DEBUG!!]
+                    System.out.println("CONTENTS SAVED"); 
+
+                }
+
+
+              //[TO DO!!]
+              //  Set the String[] linesOfLinkFolder to the updatedLinesLinkFolderFile.toArray(newString[0]) this will allow us to undo saved changes up to the last save
+              //    EMPTY OUT  updatedLinesLinkFolderFile  TOO!
 
 
               //Catch Errors
@@ -423,6 +441,20 @@ public class LinkFolder{
 
             });
 
+
+//[LEFT OFF HERE!!]
+//
+//[NEW!!]
+          //Undo any action taken
+            undoButton.setOnAction(e -> {
+
+              //If the Label States there are changes to be saved, set the Label's text back to empty
+              //  ONLY if the Revert Array is empty
+              //    (meaning the last update from the original/last saved Text has been undone, making the Text the same as it's original source)
+                if(changesAlertLabel.getText().equals("*Changes to be Saved") /* &&  */ ){ changesAlertLabel.setText(""); }
+
+
+            });
 
 
           //[Exit the LinkFolder]: Take us back to MainPage (invoke method of MainPage.Java)
@@ -470,7 +502,7 @@ public class LinkFolder{
         //============================================================
 
           //[VBox for ordering all of the Scene Items/Objects]
-            VBox finalAlignment = new VBox(20, mainTitle, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, exitSceneButton);
+            VBox finalAlignment = new VBox(20, mainTitle, changesAlertLabel, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, exitSceneButton);
               //Align the vbox elements to be in the center
                 finalAlignment.setAlignment(Pos.CENTER);
                 
@@ -510,14 +542,12 @@ public class LinkFolder{
               //Access the .TXT file containing the Data of the LinkFolder
                 linesOfLinkFolderFile = Files.readAllLines(Path.of(linkFolderFilePath)).toArray(new String[0]);
 
-//[NEW!!]
               //Save the name of the LinkFolder File
                 linkFolderFileName = linesOfLinkFolderFile[0];
 
               //Update the Main Title to that of the LinkFolder
                 mainTitle.setText(linkFolderFileName);
 
-//[NEW!!]
               //Update the text of the Rename Input Box too!
                 renameLinkFolderTxt.setText(linkFolderFileName);
 
@@ -535,8 +565,6 @@ public class LinkFolder{
                       //Delimit the String's data
                         String[] delimitedStringData = lineParsed.split("\t");
 
-//[TO DO!!]
-//  Make the third string [index: 2] represent the boolean status of the RadioButton Associated with the row
 
                       //Create a new Column with the relevant information
                       // [3rd data point is "false" as RadioButton to remove the link defaults to false/empty]
