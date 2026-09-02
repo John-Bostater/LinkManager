@@ -770,10 +770,6 @@ public class MainPage{
 			lastLinkFolderNum = (short)linkFolderFile.listFiles().length;
 			  linkFolderNameTxtBox.setText("LinkFolder" + lastLinkFolderNum); 
 
-
-		  //[DEBUG!!]
-		  //System.out.println("NEW NUMBER: " + lastLinkFolderNum);
-
 		//===========================================================================
 
 

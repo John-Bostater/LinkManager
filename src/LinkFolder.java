@@ -96,7 +96,7 @@ public class LinkFolder{
       private TextArea renameLinkFolderTxt, addLinkToLinkFolderTxt, daysOfWeekToExecuteLinkTxt;
 
     //Input Field HBox(s)
-      private HBox inputFieldBox, renameLinkFolderInputBox, addLinkInputBox;
+      private HBox inputFieldBox, renameLinkFolderInputBox, addLinkToFolderInputBox;
 
 
     //Object/Link to the MainPage
@@ -144,8 +144,6 @@ public class LinkFolder{
             mainTitle = new Label("<LinkFolder Name>");
               mainTitle.getStyleClass().add("welcomeHeader");
 
-
-//[NEW!!]
           //[Changes Alert Label]
             changesAlertLabel = new Label("");
               changesAlertLabel.getStyleClass().add("changesAlertLabel");
@@ -179,7 +177,7 @@ public class LinkFolder{
             Button renameLinkFolderButton = new Button("Rename LinkFolder");
 
           //Activate The Insert Link Input Box
-            Button addLinkButton = new Button("Add Link to Folder");
+            Button addLinkToFolderButton = new Button("Add Link to Folder");
 
           //Remove all of the links that have been marked (radio buttons pressed)
             Button removeLinksButton = new Button("Remove All Marked Links");
@@ -332,6 +330,9 @@ public class LinkFolder{
                   //Update the File Path to the New LinkFolder's file
                     linkFolderFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderFileName);
 
+                  //Update the Label informing the user
+                    if(changesAlertLabel.getText().equals("*Changes to be Saved")){ changesAlertLabel.setText(""); }
+
 
                   //Then call the method OpenLinkFolder() with the new LinkFolder's path
                     OpenLinkFolder( linkFolderFilePath );
@@ -344,9 +345,69 @@ public class LinkFolder{
             });
 
 
+//[NEW!!]
+
+          //Add a Link to the LinkFolder Button pressed (load the:  addLinkToFolderInputBox)
+            addLinkToFolderButton.setOnAction(e -> {
+
+              //Remove any existing items from the HBox: inputFieldBox
+                if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
+
+              //Add the new HBox  (do this regardless of empty status)
+                inputFieldBox.getChildren().add(addLinkToFolderInputBox);
+
+              //[DEBUG!!]
+                System.out.println("Loading up:  addLinkToFolderInputBox");
+
+            });
+
+
+
+//[LEFT OFF HERE!!]
+//
+//[NEW!!]
+//
+//[TO DO!!]
+//  Have the TextBoxes for Entering a Link & the Days of week it will execute clear when a user clicks upon the input fields/txt box
+
+
+          //Insert a Link TextBox interacted with (clear if default text entered)
+            addLinkToLinkFolderTxt.setOnMouseClicked(e -> {
+
+              //[DEBUG!!]
+                System.out.println("SHOULD CLEAR TEXT NOW!! [Link]");
+
+            });
+
+
+          //Insert/Choose the Day of Week you'd like this Link to open
+          //  
+            addLinkToLinkFolderTxt.setOnMouseClicked(e -> {
+
+              //[DEBUG!!]
+                System.out.println("SHOULD CLEAR TEXT NOW!! [Link]");
+
+            });
+
+
+          //Insert a Link Submission Button Presssed (user is trying to save a Link)
+            submitLinkButton.setOnAction(e0 -> {
+
+              //[DEBUG!!]
+                System.out.println("SUBMITTING LINK ENTERED");
+
+            });
+
+
 
 //[TO DO!!]
 //  Need to find a way to save data when removing rows so we can quickly bring them/it back via the [Undo] Button
+//
+//[ERROR!!]
+//  An error occurs when the user deletes two links incrementally & saves after the second operation
+//
+//[ERROR Generation]: User Selects Link -> User presses button to Delete Marked Link -> User Selects Link -> User presses button to Delete Marked Link -> User Saves Changes )
+//  {ERROR}: Only one Link is deleted, file Corrupted too by the LinkFolder's name being inserted Twice (first line/index 0   & last line/index N)
 
           //Remove all Checkmarked links
             removeLinksButton.setOnAction(e -> {
@@ -363,15 +424,22 @@ public class LinkFolder{
               //Collect all of the row Objects we want to remove
                 ArrayList<Object[]> rowsToRemoveList = new ArrayList<>();
 
+              //Count of LinkFolder's/Rows marked
+                short markedRowCount = 0;
 
               //Parse the tableView and collect all of the rows/strings that have been marked for removal
+              //  Count the number of linkFolders marked as we go too
                 for(Object[] parsedRow : linkFolderSpreadSheet.getItems()){
 
                   //Check if the row is marked for removal
                   //  if the Row is marked for removal save the Link (best/most accurate way to identify the row in the .txt too)
-                    if(parsedRow[2] == "true"){ linkRowsToRemove.add((String)parsedRow[0]); rowsToRemoveList.add(parsedRow); }
+                    if(parsedRow[2] == "true"){ linkRowsToRemove.add((String)parsedRow[0]); rowsToRemoveList.add(parsedRow); markedRowCount++; }
 
                 }
+
+              //If we count none, return (no LinkFolder's have been marked)
+                if(markedRowCount == 0){ return; }
+
 
               //Remove the Links/Rows from the TableView
               //  Backwards traverse to avoid index issues after removing rows (if we do at all)
@@ -393,16 +461,11 @@ public class LinkFolder{
                 }
 
 
-//[LEFT OFF HERE!!]
-//
-//[NEW!!]
-
               //If the Label already states changes to be saved, return
                 if(changesAlertLabel.getText().equals("*Changes to be Saved")){ return; }
 
               //Else, Update the Label to state that:  *there are changes to be saved
                 changesAlertLabel.setText("*Changes to be Saved");
-
 
             });
 
@@ -442,9 +505,9 @@ public class LinkFolder{
             });
 
 
-//[LEFT OFF HERE!!]
-//
-//[NEW!!]
+//[TO DO!!]
+//  Finish this up + outline how we are to implement an undo button (I believe I may have already outlined this elsewhere?)
+
           //Undo any action taken
             undoButton.setOnAction(e -> {
 
@@ -452,6 +515,8 @@ public class LinkFolder{
               //  ONLY if the Revert Array is empty
               //    (meaning the last update from the original/last saved Text has been undone, making the Text the same as it's original source)
                 if(changesAlertLabel.getText().equals("*Changes to be Saved") /* &&  */ ){ changesAlertLabel.setText(""); }
+
+              //Else, do nothing
 
 
             });
@@ -468,7 +533,7 @@ public class LinkFolder{
         //===============================================================================================================
 
           //HBox to Align the Functionality Buttons (Go Above the TableView)
-            HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkButton, removeLinksButton);
+            HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkToFolderButton, removeLinksButton);
               //Set the CSS
                 functionalityButtonBox.getStyleClass().add("buttonAlign");
 
@@ -480,7 +545,7 @@ public class LinkFolder{
               renameLinkFolderInputBox = new HBox(10, renameLinkFolderTxt, submitLinkFolderNameButton);
 
             //Alignment HBox for Adding a Link (Takes 2 Inputs: Link & Days to Execute {This field can be left blank})
-              addLinkInputBox = new HBox(10, addLinkToLinkFolderTxt, daysOfWeekToExecuteLinkTxt, submitLinkButton);
+              addLinkToFolderInputBox = new HBox(10, addLinkToLinkFolderTxt, daysOfWeekToExecuteLinkTxt, submitLinkButton);
 
           //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
