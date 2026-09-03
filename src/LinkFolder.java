@@ -417,6 +417,10 @@ public class LinkFolder{
               //Rows/Strings to remove from the TableView & LinkFolder File ()
                 if(linkRowsToRemove == null && updatedLinesLinkFolderFile == null){ linkRowsToRemove = new ArrayList<>(); updatedLinesLinkFolderFile = new ArrayList<>(); }
 
+              //Double check for linkRowsToRemove
+                else if(linkRowsToRemove == null ){ linkRowsToRemove = new ArrayList<>(); }
+
+
               //[TO DO!!]
               //
               //  Change linkRowsToRemove to an ArrayList<short> to store the index of the rows we want to remove (this will match the .txt making removal easier when this index is +1)
@@ -452,14 +456,30 @@ public class LinkFolder{
 
                 }
 
+//[NEW!!]
+              //Do the following if [updatedLinesLinkFolderFile] is empty (i.e. previous changes staged but unchanged)
+                if(updatedLinesLinkFolderFile.isEmpty()){
 
-              //Save the contents of the File EXCLUDING the Lines containing the links we want to remove
-                for(short i = 0; i < linesOfLinkFolderFile.length; i++){
+                  //Save the contents of the File EXCLUDING the Lines containing the links we want to remove
+                    for(short i = 0; i < linesOfLinkFolderFile.length; i++){
 
-                  //Save the Line if it is not a marked link/line/row to remove
-                    if(!linkRowsToRemove.contains(linesOfLinkFolderFile[i].split("\t")[0])){ updatedLinesLinkFolderFile.add((String)linesOfLinkFolderFile[i]); }
+                      //Save the Line if it is not a marked link/line/row to remove
+                        if(!linkRowsToRemove.contains(linesOfLinkFolderFile[i].split("\t")[0])){ updatedLinesLinkFolderFile.add((String)linesOfLinkFolderFile[i]); }
 
-                  //Else, do nothing
+                      //Else, do nothing
+                    }
+                }
+
+              //Else, remove the links to remove from 'updatedLinesLinkFolderFile'
+                else{
+
+                  //Parse all items in updatedLinesLinkFolderFile
+                  //  (DO THIS IN REVERSE TO AVOID LENGTH & INDEX ISSUES)
+                    for(short i = (short)(updatedLinesLinkFolderFile.size()-1); i > -1; i--){
+
+                      //Remove the Row IF necessary
+                        if(linkRowsToRemove.contains(updatedLinesLinkFolderFile.get(i).split("\t")[0])){ updatedLinesLinkFolderFile.remove(i); System.out.println("Removing a Link from updatedLines"); }
+                    }
                 }
 
 
