@@ -242,9 +242,6 @@ public class LinkFolder{
                   //Action-Event Handling
                     removalRadioButton.setOnAction(e -> {
 
-                      //TEST!!
-                        System.out.println("RADIO BUTTON INTERACTED!!: " + getIndex());
-
                       //Ternary Operation to switch values between True * false
                       //  All Rows Default to "false" when the page loads
                         linkFolderSpreadSheet.getItems().get(getIndex())[2] = linkFolderSpreadSheet.getItems().get(getIndex())[2].equals("false") ? "true" : "false";
@@ -278,8 +275,13 @@ public class LinkFolder{
           //Rename a LinkFolder Button Pressed (Brings up Data Input Fields)
             renameLinkFolderButton.setOnAction(e -> {
 
+//[NEW!!]
+              //Remove items from inputFieldBox & Return if they already exist within the HBox
+                if(inputFieldBox.getChildren().contains(renameLinkFolderInputBox)){ inputFieldBox.getChildren().remove(0); return; }
+
+
               //Remove any existing items from the HBox: inputFieldBox
-                if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
+                else if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
 
               //Add the new HBox  (do this regardless of empty status)
                 inputFieldBox.getChildren().add(renameLinkFolderInputBox);
@@ -345,13 +347,15 @@ public class LinkFolder{
             });
 
 
-//[NEW!!]
-
           //Add a Link to the LinkFolder Button pressed (load the:  addLinkToFolderInputBox)
             addLinkToFolderButton.setOnAction(e -> {
 
+//[NEW!!]
+              //Remove items from inputFieldBox & Return if they already exist within the HBox
+                if(inputFieldBox.getChildren().contains(addLinkToFolderInputBox)){ inputFieldBox.getChildren().remove(0); return; }
+
               //Remove any existing items from the HBox: inputFieldBox
-                if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
+                else if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
 
               //Add the new HBox  (do this regardless of empty status)
                 inputFieldBox.getChildren().add(addLinkToFolderInputBox);
@@ -371,13 +375,13 @@ public class LinkFolder{
 
 //[LEFT OFF HERE!!]
 
+          //Insert a Link Submission Button Presssed (user is trying to save a Link they have entered into the TextBoxes)
+            submitLinkButton.setOnAction(e0 -> {
+
 //[TO DO!!]
 //  Add handlers if the user leaves the [Days of Week to Execute Link   empty or contains default text]
 //    Set the Days of Week to Execute link empty if the above case is true (a user doesn't always need to specify when)
 
-
-          //Insert a Link Submission Button Presssed (user is trying to save a Link they have entered into the TextBoxes)
-            submitLinkButton.setOnAction(e0 -> {
 
               //Check if a Link has been Entered, this can be either a Web Link ("http || https") OR a link to a Local App (".exe || .lnk")
               //  Return if the Link inserted is NOT valid
@@ -403,16 +407,35 @@ public class LinkFolder{
 
 
 //[TO DO!!]
-//  Need to find a way to save data when removing rows so we can quickly bring them/it back via the [Undo] Button
-//
-//[ERROR!!]
-//  An error occurs when the user deletes two links incrementally & saves after the second operation
-//
-//[ERROR Generation]: User Selects Link -> User presses button to Delete Marked Link -> User Selects Link -> User presses button to Delete Marked Link -> User Saves Changes )
-//  {ERROR}: Only one Link is deleted, file Corrupted too by the LinkFolder's name being inserted Twice (first line/index 0   & last line/index N)
+//  Need to find a way to save data when removing rows so we can quickly bring them/it back via the [Undo] Button 
+//    (maybe just make a backup of )
 
           //Remove all Checkmarked links
             removeLinksButton.setOnAction(e -> {
+
+//[NEW!!]
+              //Remove any existing items from the HBox: inputFieldBox
+                if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
+
+
+              //Count of LinkFolder's/Rows marked
+                short markedRowCount = 0;
+
+              //Parse the tableView and collect all of the rows/strings that have been marked for removal
+              //  Count the number of linkFolders marked as we go too
+                for(Object[] parsedRow : linkFolderSpreadSheet.getItems()){
+
+                  //Check if the row is marked for removal
+                  //  if the Row is marked for removal save the Link (best/most accurate way to identify the row in the .txt too)
+                    if(parsedRow[2] == "true"){ markedRowCount++; }
+
+                }
+
+              //If we count none, return (no LinkFolder's have been marked)
+                if(markedRowCount == 0){ return; }
+
+//[NEW LOCATION!!]
+
 
               //Rows/Strings to remove from the TableView & LinkFolder File ()
                 if(linkRowsToRemove == null && updatedLinesLinkFolderFile == null){ linkRowsToRemove = new ArrayList<>(); updatedLinesLinkFolderFile = new ArrayList<>(); }
@@ -430,8 +453,6 @@ public class LinkFolder{
               //Collect all of the row Objects we want to remove
                 ArrayList<Object[]> rowsToRemoveList = new ArrayList<>();
 
-              //Count of LinkFolder's/Rows marked
-                short markedRowCount = 0;
 
               //Parse the tableView and collect all of the rows/strings that have been marked for removal
               //  Count the number of linkFolders marked as we go too
@@ -439,12 +460,9 @@ public class LinkFolder{
 
                   //Check if the row is marked for removal
                   //  if the Row is marked for removal save the Link (best/most accurate way to identify the row in the .txt too)
-                    if(parsedRow[2] == "true"){ linkRowsToRemove.add((String)parsedRow[0]); rowsToRemoveList.add(parsedRow); markedRowCount++; }
+                    if(parsedRow[2] == "true"){ linkRowsToRemove.add((String)parsedRow[0]); rowsToRemoveList.add(parsedRow); }
 
                 }
-
-              //If we count none, return (no LinkFolder's have been marked)
-                if(markedRowCount == 0){ return; }
 
 
               //Remove the Links/Rows from the TableView
@@ -456,8 +474,8 @@ public class LinkFolder{
 
                 }
 
-//[NEW!!]
-              //Do the following if [updatedLinesLinkFolderFile] is empty (i.e. previous changes staged but unchanged)
+
+              //Do the following if [updatedLinesLinkFolderFile] is empty 
                 if(updatedLinesLinkFolderFile.isEmpty()){
 
                   //Save the contents of the File EXCLUDING the Lines containing the links we want to remove
@@ -470,7 +488,7 @@ public class LinkFolder{
                     }
                 }
 
-              //Else, remove the links to remove from 'updatedLinesLinkFolderFile'
+              //Else, remove the links to remove from 'updatedLinesLinkFolderFile'  (i.e. previous changes staged but unchanged)
                 else{
 
                   //Parse all items in updatedLinesLinkFolderFile
@@ -509,6 +527,9 @@ public class LinkFolder{
                   //Update the Label informing the user
                     if(changesAlertLabel.getText().equals("*Changes to be Saved")){ changesAlertLabel.setText(""); }
 
+//[NEW!!]
+                  //Remove any existing items from the HBox: inputFieldBox
+                    if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
 
                   //[DEBUG!!]
                     System.out.println("CONTENTS SAVED"); 
@@ -516,9 +537,9 @@ public class LinkFolder{
                 }
 
 
-              //[TO DO!!]
-              //  Set the String[] linesOfLinkFolder to the updatedLinesLinkFolderFile.toArray(newString[0]) this will allow us to undo saved changes up to the last save
-              //    EMPTY OUT  updatedLinesLinkFolderFile  TOO!
+//[TO DO!!]
+//  Set the String[] linesOfLinkFolder to the updatedLinesLinkFolderFile.toArray(newString[0]) this will allow us to undo saved changes up to the last save
+//    EMPTY OUT  updatedLinesLinkFolderFile  TOO!
 
 
               //Catch Errors
@@ -532,6 +553,11 @@ public class LinkFolder{
 
           //Undo any action taken
             undoButton.setOnAction(e -> {
+
+//[NEW!!]
+              //Remove any existing items from the HBox: inputFieldBox
+                if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
+
 
               //If the Label States there are changes to be saved, set the Label's text back to empty
               //  ONLY if the Revert Array is empty
@@ -616,10 +642,6 @@ public class LinkFolder{
           this.linkFolderFilePath = linkFolderFilePath;
 
 
-        //[DEBUG!!]
-          //System.out.println("This.LinkFolderFile Path: " + this.linkFolderFilePath);
-
-
         //Try & Catch errors
           try{
 
@@ -674,8 +696,6 @@ public class LinkFolder{
 
       }
 
-//[NEW!!]
-
     //Populate the updatedLinkFolderFile with linesOfLinkFolder
       private void PopulateUpdatedLines(){
 
@@ -688,14 +708,9 @@ public class LinkFolder{
       }
 
 
-    //Implement all of the below functions into the Action-Event Handlers (we dont need )
+//[TO DO!!]
+//  Make double-clicking on a link cause it to open (do this via: WindowlessRun.exe)
 
-
-    //[Add a Link to the LinkFolder]
-    //  Have a GUI TextBox next to a "submit" button where the user will insert/copy past/type their links
-    //  Check the validity of the links the user has added. For every listed link have either a checkbox next to the link to be marked for deletion
-    //    (should the user want to)
-      //Code here..
 
 
     //[Set a Time Schedule / Day(s) for a link to activate]
