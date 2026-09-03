@@ -362,42 +362,44 @@ public class LinkFolder{
             });
 
 
+          //Clear any default text: Add Link Here
+            addLinkToLinkFolderTxt.setOnMouseClicked(e -> { if(addLinkToLinkFolderTxt.getText().equals("Add Link Here")){ addLinkToLinkFolderTxt.setText(""); } });
+
+          //Clear any default text: Days of Week to Execute Link
+            daysOfWeekToExecuteLinkTxt.setOnMouseClicked(e -> { if(daysOfWeekToExecuteLinkTxt.getText().equals("Days of Week To Execute Link")){ daysOfWeekToExecuteLinkTxt.setText(""); } });
+
 
 //[LEFT OFF HERE!!]
-//
-//[NEW!!]
-//
+
 //[TO DO!!]
-//  Have the TextBoxes for Entering a Link & the Days of week it will execute clear when a user clicks upon the input fields/txt box
+//  Add handlers if the user leaves the [Days of Week to Execute Link   empty or contains default text]
+//    Set the Days of Week to Execute link empty if the above case is true (a user doesn't always need to specify when)
 
 
-          //Insert a Link TextBox interacted with (clear if default text entered)
-            addLinkToLinkFolderTxt.setOnMouseClicked(e -> {
-
-              //[DEBUG!!]
-                System.out.println("SHOULD CLEAR TEXT NOW!! [Link]");
-
-            });
-
-
-          //Insert/Choose the Day of Week you'd like this Link to open
-          //  
-            addLinkToLinkFolderTxt.setOnMouseClicked(e -> {
-
-              //[DEBUG!!]
-                System.out.println("SHOULD CLEAR TEXT NOW!! [Link]");
-
-            });
-
-
-          //Insert a Link Submission Button Presssed (user is trying to save a Link)
+          //Insert a Link Submission Button Presssed (user is trying to save a Link they have entered into the TextBoxes)
             submitLinkButton.setOnAction(e0 -> {
 
-              //[DEBUG!!]
-                System.out.println("SUBMITTING LINK ENTERED");
+              //Check if a Link has been Entered, this can be either a Web Link ("http || https") OR a link to a Local App (".exe || .lnk")
+              //  Return if the Link inserted is NOT valid
+                //if(addLinkToLinkFolderTxt.getText().isEmpty() || !addLinkToLinkFolderTxt.getText().contains("http")){ return; }
+
+
+//[TO DO!!]
+//  Create a Method that will populate [updatedLinesLinkFolderFile] with  [linesOfLinkFolderFile]  IF the updatedLinesLinkFolderFile  is NULL/not created yet
+              //Create the updated lines of the LinkFolder file (if it has not been created already)
+                if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); PopulateUpdatedLines(); }
+
+
+              //Update  updatedLinesLinkFolderFile  <ArrayList String[]>  to contain/stage the new link to be saved
+                updatedLinesLinkFolderFile.add( String.join("\t", addLinkToLinkFolderTxt.getText(), daysOfWeekToExecuteLinkTxt.getText()) );
+
+              //Add the new Link to the TableView/LinkFolderSpreadsheet
+                linkFolderSpreadSheet.getItems().add(new String[]{addLinkToLinkFolderTxt.getText(), daysOfWeekToExecuteLinkTxt.getText(), "false"});
+
+              //Update the Label alerting the user there are changes to be saved (only if it is empty {i.e. nothing new to be saved})
+                if(changesAlertLabel.getText().isEmpty()){ changesAlertLabel.setText("*Changes to be Saved"); }
 
             });
-
 
 
 //[TO DO!!]
@@ -500,7 +502,7 @@ public class LinkFolder{
 
 
               //Catch Errors
-                catch(Exception error){ System.out.println("Error Saving File Contents"); }
+                catch(Exception error){ System.out.println("Error Saving File Contents: " + error); }
 
             });
 
@@ -649,6 +651,19 @@ public class LinkFolder{
               primeStage.show();
 
           } catch(IOException ioError){ System.out.println("ERROR READING FROM .TXT FILE, CANNOT PROCEED"); }
+
+      }
+
+//[NEW!!]
+
+    //Populate the updatedLinkFolderFile with linesOfLinkFolder
+      private void PopulateUpdatedLines(){
+
+        //Return check
+          if(linesOfLinkFolderFile == null || linesOfLinkFolderFile.length < 0){ return; }
+
+        //Save the current file's contents
+          for(short i = 0; i < linesOfLinkFolderFile.length; i++){ updatedLinesLinkFolderFile.add((String)linesOfLinkFolderFile[i]); }
 
       }
 
