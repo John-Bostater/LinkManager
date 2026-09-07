@@ -115,15 +115,10 @@ public class LinkFolder{
 
     //Updated/New contents of the LinkFolder File
     //  Rewrite LinkFolderFile with these contents when the user clicks the green "Save" button
-    //    Also a backup of the last changes staged (for when a user presses "undo")
-//      private ArrayList<String> updatedLinesLinkFolderFile, undoLinesLinkFolderFile;
       private ArrayList<String> updatedLinesLinkFolderFile;
 
-
-//[NEW!!]
-//
-//Array of ArrayList<String>
-  private ArrayList<ArrayList<String>> undoLinesLinkFolderFileArray;
+    //Array of ArrayList<String>
+      private ArrayList<ArrayList<String>> undoLinesLinkFolderFileArray;
 
   //-----------------------------------------------------------------------------------------
 
@@ -286,7 +281,6 @@ public class LinkFolder{
           //Rename a LinkFolder Button Pressed (Brings up Data Input Fields)
             renameLinkFolderButton.setOnAction(e -> {
 
-//[NEW!!]
               //Remove items from inputFieldBox & Return if they already exist within the HBox
                 if(inputFieldBox.getChildren().contains(renameLinkFolderInputBox)){ inputFieldBox.getChildren().remove(0); return; }
 
@@ -501,7 +495,6 @@ public class LinkFolder{
               //Else, remove the links to remove from 'updatedLinesLinkFolderFile'  (i.e. previous changes staged but unchanged)
                 else{
 
-//[NEW!!]
                   //Add updatedLinesLinkFolder (BEFORE WE UPDATE IT) to undoLinesLinkFolderFile 
                     undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) );
 
@@ -514,13 +507,6 @@ public class LinkFolder{
                     }
 
                 }
-
-
-//[TO DO!!]
-//  Find a way to save an array of ArrayList<String>
-              //Save the pre-staged changes to 'undoLinesLinkFolderFile'
-                //undoLinesLinkFolderFile = new ArrayList<>(Arrays.asList(linesOfLinkFolderFile));
-
 
 
               //Add an ArrayList to the ArrayList of ArrayList(s)  <-- thats a mouthful lol
@@ -560,15 +546,17 @@ public class LinkFolder{
                   //Remove any existing items from the HBox: inputFieldBox
                     if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
 
+//[LEFT OFF HERE!!]
+
+//[NEW!!]
+                  //Clear the contents of the undoLinesLinkFolderFileArray (if they exist)
+                    undoLinesLinkFolderFileArray.clear();
+
+
                   //[DEBUG!!]
                     System.out.println("CONTENTS SAVED"); 
 
                 }
-
-
-//[TO DO!!]
-//  Set the String[] linesOfLinkFolder to the updatedLinesLinkFolderFile.toArray(newString[0]) this will allow us to undo saved changes up to the last save
-//    EMPTY OUT  updatedLinesLinkFolderFile  TOO!
 
 
               //Catch Errors
@@ -577,17 +565,13 @@ public class LinkFolder{
             });
 
 
-//[LEFT OFF HERE!!]
 
 //[TO DO!!]
-//  Finish this up + outline how we are to implement an undo button (I believe I may have already outlined this elsewhere?)
+//  Have a user be able to undo:  Adding a Link  to the LinkFolder
 
           //Undo any action taken
             undoButton.setOnAction(e -> {
 
-              //RETURN CASE!!
-//                if(undoLinesLinkFolderFile.isEmpty()){ System.out.println("NO NEW UNDO STAGED"); return; }
-  
               //Return case for no data to undo
                 if(undoLinesLinkFolderFileArray.isEmpty()){ System.out.println("NO NEW UNDO STAGED"); return; }
 
@@ -603,17 +587,11 @@ public class LinkFolder{
 
 
               //Undo all of the user's changes via clearing out any current data and loading up what has been previously saved
-
-//[OLD VERSION]: This works if we need to abandon the new idea
-              //Clear the user's current data and load up the old (place new data into:  linesOfLinkFolderFile  this is because we will always load data from here default)  
-//                linesOfLinkFolderFile = undoLinesLinkFolderFile.toArray(new String[0]); 
-
-
-            //[NEW!!]
-              //Use the undoLinesLinkFolderFile we have created (incremental: [Undo] button)
+              //  Use the undoLinesLinkFolderFile we have created (incremental: [Undo] button)
                 linesOfLinkFolderFile = undoLinesLinkFolderFileArray.get(undoLinesLinkFolderFileArray.size()-1).toArray(new String[0]); 
 
-              //Remove the last undo from the 
+
+              //Remove the last undo from the ArrayList<ArrayList<String>> for undoing changes staged for saving
                 undoLinesLinkFolderFileArray.remove(undoLinesLinkFolderFileArray.size()-1); 
 
               //Clear the  updatedLinesLinkFolderFile
@@ -746,8 +724,6 @@ public class LinkFolder{
 
       }
 
-
-//[NEW!!]
 
   //Method to populate the rows of the LinkFolderSpreadsheet/Table View with the data we have saved
     private void PopulateLinkFolderSpreadSheet(){
