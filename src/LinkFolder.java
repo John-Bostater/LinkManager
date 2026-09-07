@@ -134,6 +134,7 @@ public class LinkFolder{
 
         //Create a new ArrayList<ArrayList<String>>
           undoLinesLinkFolderFileArray = new ArrayList<ArrayList<String>>();
+          updatedLinesLinkFolderFile = new ArrayList<>();
 
 
         //Set the MainPage Object (let's us Exit the Scene)
@@ -377,7 +378,7 @@ public class LinkFolder{
             daysOfWeekToExecuteLinkTxt.setOnMouseClicked(e -> { if(daysOfWeekToExecuteLinkTxt.getText().equals("Days of Week To Execute Link")){ daysOfWeekToExecuteLinkTxt.setText(""); } });
 
 
-          //Insert a Link Submission Button Presssed (user is trying to save a Link they have entered into the TextBoxes)
+          //Insert a Link Submission Button Pressed (user is trying to save a Link they have entered into the TextBoxes)
             submitLinkButton.setOnAction(e0 -> {
 
 //[TO DO!!]
@@ -389,11 +390,21 @@ public class LinkFolder{
               //  Return if the Link inserted is NOT valid
                 //if(addLinkToLinkFolderTxt.getText().isEmpty() || (!addLinkToLinkFolderTxt.getText().contains("http") && !addLinkToLinkFolderTxt.getText().contains("C:\\"))){ return; }
 
-
 //[TO DO!!]
 //  Create a Method that will populate [updatedLinesLinkFolderFile] with  [linesOfLinkFolderFile]  IF the updatedLinesLinkFolderFile  is NULL/not created yet
               //Create the updated lines of the LinkFolder file (if it has not been created already)
-                if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); PopulateUpdatedLines(); }
+                if(updatedLinesLinkFolderFile.isEmpty()){ PopulateUpdatedLines(); }
+
+
+//[LEFT OFF HERE!!]
+//
+//[NEW!!]
+
+              //If there are no previous changes staged, save the original file  a part of [Undo] History
+                if(undoLinesLinkFolderFileArray.isEmpty()){ undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
+
+              //Else, saved the last 'updatedLines' as this is the last version we can revert back to before adding the new link
+                else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
 
 
               //Update  updatedLinesLinkFolderFile  <ArrayList String[]>  to contain/stage the new link to be saved
@@ -402,8 +413,16 @@ public class LinkFolder{
               //Add the new Link to the TableView/LinkFolderSpreadsheet
                 linkFolderSpreadSheet.getItems().add(new String[]{addLinkToLinkFolderTxt.getText(), daysOfWeekToExecuteLinkTxt.getText(), "false"});
 
+
               //Update the Label alerting the user there are changes to be saved (only if it is empty {i.e. nothing new to be saved})
                 if(changesAlertLabel.getText().isEmpty()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+
+
+//[NEW!!]
+              //Save the last version of the LinkFolderSpreadSheet (so we can Undo an added link to the LinkFolder)
+                //undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) );
+
 
             });
 
@@ -443,10 +462,10 @@ public class LinkFolder{
                 else if(linkRowsToRemove == null ){ linkRowsToRemove = new ArrayList<>(); }
 
 
-              //[TO DO!!]
-              //
-              //  Change linkRowsToRemove to an ArrayList<short> to store the index of the rows we want to remove (this will match the .txt making removal easier when this index is +1)
-              //    Reverse parse this list to remove those specific index(s) from the String[] containng the files contents
+  //[TO DO!!]
+  //
+  //  Change linkRowsToRemove to an ArrayList<short> to store the index of the rows we want to remove (this will match the .txt making removal easier when this index is +1)
+  //    Reverse parse this list to remove those specific index(s) from the String[] containng the files contents
 
 
               //Collect all of the row Objects we want to remove
@@ -546,9 +565,7 @@ public class LinkFolder{
                   //Remove any existing items from the HBox: inputFieldBox
                     if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
 
-//[LEFT OFF HERE!!]
 
-//[NEW!!]
                   //Clear the contents of the undoLinesLinkFolderFileArray (if they exist)
                     undoLinesLinkFolderFileArray.clear();
 
@@ -575,7 +592,6 @@ public class LinkFolder{
               //Return case for no data to undo
                 if(undoLinesLinkFolderFileArray.isEmpty()){ System.out.println("NO NEW UNDO STAGED"); return; }
 
-
               //Remove any existing items from the HBox: inputFieldBox
                 if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
 
@@ -594,7 +610,7 @@ public class LinkFolder{
               //Remove the last undo from the ArrayList<ArrayList<String>> for undoing changes staged for saving
                 undoLinesLinkFolderFileArray.remove(undoLinesLinkFolderFileArray.size()-1); 
 
-              //Clear the  updatedLinesLinkFolderFile
+              //Clear the  updatedLinesLinkFolderFile 
                 updatedLinesLinkFolderFile.clear();
 
 
@@ -602,9 +618,9 @@ public class LinkFolder{
               //  (Refer to: OpenLinkFolder on how we do this)
                 linkFolderSpreadSheet.getItems().clear();
 
-
-              //Repopulate the Rows
-                PopulateLinkFolderSpreadSheet();
+//[NEW!!]
+              //Repopulate the Rows & UpdatedLines
+                PopulateLinkFolderSpreadSheet(); PopulateUpdatedLines();
 
             });
 
