@@ -113,9 +113,12 @@ public class LinkFolder{
       private ArrayList<String> linkRowsToRemove;
 
 
+//[NEW!!]
+
     //Updated/New contents of the LinkFolder File
     //  Rewrite LinkFolderFile with these contents when the user clicks the green "Save" button
-      private ArrayList<String> updatedLinesLinkFolderFile;
+    //    Also a backup of the last changes staged (for when a user presses "undo")
+      private ArrayList<String> updatedLinesLinkFolderFile, undoLinesLinkFolderFile;
 
   //-----------------------------------------------------------------------------------------
 
@@ -135,7 +138,7 @@ public class LinkFolder{
 
         //[Create the LinkFolder Scene]
         //  Labels, Buttons, TextBox(s), etc.
-   
+
 
         //[Labels]
         //============================================================
@@ -350,7 +353,6 @@ public class LinkFolder{
           //Add a Link to the LinkFolder Button pressed (load the:  addLinkToFolderInputBox)
             addLinkToFolderButton.setOnAction(e -> {
 
-//[NEW!!]
               //Remove items from inputFieldBox & Return if they already exist within the HBox
                 if(inputFieldBox.getChildren().contains(addLinkToFolderInputBox)){ inputFieldBox.getChildren().remove(0); return; }
 
@@ -373,8 +375,6 @@ public class LinkFolder{
             daysOfWeekToExecuteLinkTxt.setOnMouseClicked(e -> { if(daysOfWeekToExecuteLinkTxt.getText().equals("Days of Week To Execute Link")){ daysOfWeekToExecuteLinkTxt.setText(""); } });
 
 
-//[LEFT OFF HERE!!]
-
           //Insert a Link Submission Button Presssed (user is trying to save a Link they have entered into the TextBoxes)
             submitLinkButton.setOnAction(e0 -> {
 
@@ -385,7 +385,7 @@ public class LinkFolder{
 
               //Check if a Link has been Entered, this can be either a Web Link ("http || https") OR a link to a Local App (".exe || .lnk")
               //  Return if the Link inserted is NOT valid
-                //if(addLinkToLinkFolderTxt.getText().isEmpty() || !addLinkToLinkFolderTxt.getText().contains("http")){ return; }
+                //if(addLinkToLinkFolderTxt.getText().isEmpty() || (!addLinkToLinkFolderTxt.getText().contains("http") && !addLinkToLinkFolderTxt.getText().contains("C:\\"))){ return; }
 
 
 //[TO DO!!]
@@ -413,7 +413,6 @@ public class LinkFolder{
           //Remove all Checkmarked links
             removeLinksButton.setOnAction(e -> {
 
-//[NEW!!]
               //Remove any existing items from the HBox: inputFieldBox
                 if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
 
@@ -433,8 +432,6 @@ public class LinkFolder{
 
               //If we count none, return (no LinkFolder's have been marked)
                 if(markedRowCount == 0){ return; }
-
-//[NEW LOCATION!!]
 
 
               //Rows/Strings to remove from the TableView & LinkFolder File ()
@@ -501,6 +498,15 @@ public class LinkFolder{
                 }
 
 
+//[NEW!!]
+              //Save the pre-staged changes to 'undoLinesLinkFolderFile'
+                undoLinesLinkFolderFile = new ArrayList<>(Arrays.asList(linesOfLinkFolderFile));
+
+
+//[NEW!!]
+                linkRowsToRemove.clear();
+
+
               //If the Label already states changes to be saved, return
                 if(changesAlertLabel.getText().equals("*Changes to be Saved")){ return; }
 
@@ -527,7 +533,6 @@ public class LinkFolder{
                   //Update the Label informing the user
                     if(changesAlertLabel.getText().equals("*Changes to be Saved")){ changesAlertLabel.setText(""); }
 
-//[NEW!!]
                   //Remove any existing items from the HBox: inputFieldBox
                     if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
 
@@ -548,13 +553,18 @@ public class LinkFolder{
             });
 
 
+//[LEFT OFF HERE!!]
+
 //[TO DO!!]
 //  Finish this up + outline how we are to implement an undo button (I believe I may have already outlined this elsewhere?)
 
           //Undo any action taken
             undoButton.setOnAction(e -> {
 
-//[NEW!!]
+              //RETURN CASE!!
+                if(undoLinesLinkFolderFile.isEmpty()){ System.out.println("NO NEW UNDO STAGED"); return; }
+
+
               //Remove any existing items from the HBox: inputFieldBox
                 if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
 
@@ -564,8 +574,24 @@ public class LinkFolder{
               //    (meaning the last update from the original/last saved Text has been undone, making the Text the same as it's original source)
                 if(changesAlertLabel.getText().equals("*Changes to be Saved") /* &&  */ ){ changesAlertLabel.setText(""); }
 
-              //Else, do nothing
 
+              //Undo all of the user's changes via clearing out any current data and loading up what has been previously saved
+
+              //Clear the user's current data and load up the old (place new data into:  linesOfLinkFolderFile  this is because we will always load data from here default)  
+                linesOfLinkFolderFile = undoLinesLinkFolderFile.toArray(new String[0]); 
+
+
+              //Clear the  updatedLinesLinkFolderFile
+                updatedLinesLinkFolderFile.clear();
+
+
+              //Clear the LinkFolderSpreadSheet & repopulate the rows with previous data
+              //  (Refer to: OpenLinkFolder on how we do this)
+                linkFolderSpreadSheet.getItems().clear();
+
+
+              //Repopulate the Rows
+                PopulateLinkFolderSpreadSheet();
 
             });
 
@@ -612,7 +638,7 @@ public class LinkFolder{
 
 
         //Define & set the scene
-        //============================================================
+        //==============================================================================================================================
 
           //[VBox for ordering all of the Scene Items/Objects]
             VBox finalAlignment = new VBox(20, mainTitle, changesAlertLabel, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, exitSceneButton);
@@ -623,14 +649,14 @@ public class LinkFolder{
             linkFolderScene = new Scene(finalAlignment, 1024, 768);
             linkFolderScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 
-        //============================================================
+        //==============================================================================================================================
 
       }
 
   //-------------------------------------------------------------------------------------------------------
 
 
-  //[Functions]
+  //[Methods]
   //-----------------------------------------------------------------------------
 
     //Open the LinkFolder via the given 'LinkFolder' file path
@@ -660,31 +686,8 @@ public class LinkFolder{
               //Update the text of the Rename Input Box too!
                 renameLinkFolderTxt.setText(linkFolderFileName);
 
-
-              //Parse all of the other lines of data/saved links and add them to the TableView Object
-                for(short i=1; i < linesOfLinkFolderFile.length; i++){
-
-                  //Section off the Line Parsed for it's data, using  /t  to delimit between field
-                    String lineParsed = linesOfLinkFolderFile[i];
-
-
-                  //Add the delimited data to the TableView in a new column
-                    try{
-
-                      //Delimit the String's data
-                        String[] delimitedStringData = lineParsed.split("\t");
-
-
-                      //Create a new Column with the relevant information
-                      // [3rd data point is "false" as RadioButton to remove the link defaults to false/empty]
-                        linkFolderSpreadSheet.getItems().add(new String[]{delimitedStringData[0], delimitedStringData[1], "false"});
-
-                    }
-
-                  //Catch Any Errors with accessing the Array
-                    catch(Exception arrayError){ System.out.println("ERROR! Corrupted Data in the LinkFolder's WebLink"); }
-
-                }
+              //Populate the rows of the LinkFolderSpreadSheet
+                PopulateLinkFolderSpreadSheet();
 
             //==============================================================================================================
 
@@ -696,6 +699,7 @@ public class LinkFolder{
 
       }
 
+
     //Populate the updatedLinkFolderFile with linesOfLinkFolder
       private void PopulateUpdatedLines(){
 
@@ -706,6 +710,48 @@ public class LinkFolder{
           for(short i = 0; i < linesOfLinkFolderFile.length; i++){ updatedLinesLinkFolderFile.add((String)linesOfLinkFolderFile[i]); }
 
       }
+
+
+//[NEW!!]
+
+  //Method to populate the rows of the LinkFolderSpreadsheet/Table View with the data we have saved
+    private void PopulateLinkFolderSpreadSheet(){
+
+      //Return if linesOfLinkFolderFile is null
+        if(linesOfLinkFolderFile == null){ return; }
+
+
+//[DEBUG!!]
+System.out.println("USING NEW FUNCTION!!");
+
+
+      //Parse all of the other lines of data/saved links and add them to the TableView Object
+        for(short i=1; i < linesOfLinkFolderFile.length; i++){
+
+          //Section off the Line Parsed for it's data, using  /t  to delimit between field
+            String lineParsed = linesOfLinkFolderFile[i];
+
+
+          //Add the delimited data to the TableView in a new column
+            try{
+
+              //Delimit the String's data
+                String[] delimitedStringData = lineParsed.split("\t");
+
+
+              //Create a new Column with the relevant information
+              // [3rd data point is "false" as RadioButton to remove the link defaults to false/empty]
+                linkFolderSpreadSheet.getItems().add(new String[]{delimitedStringData[0], delimitedStringData[1], "false"});
+
+            }
+
+          //Catch Any Errors with accessing the Array
+            catch(Exception arrayError){ System.out.println("ERROR! Corrupted Data in the LinkFolder's WebLink"); }
+
+        }
+
+    }
+
 
 
 //[TO DO!!]
