@@ -113,12 +113,17 @@ public class LinkFolder{
       private ArrayList<String> linkRowsToRemove;
 
 
-//[NEW!!]
-
     //Updated/New contents of the LinkFolder File
     //  Rewrite LinkFolderFile with these contents when the user clicks the green "Save" button
     //    Also a backup of the last changes staged (for when a user presses "undo")
-      private ArrayList<String> updatedLinesLinkFolderFile, undoLinesLinkFolderFile;
+//      private ArrayList<String> updatedLinesLinkFolderFile, undoLinesLinkFolderFile;
+      private ArrayList<String> updatedLinesLinkFolderFile;
+
+
+//[NEW!!]
+//
+//Array of ArrayList<String>
+  private ArrayList<ArrayList<String>> undoLinesLinkFolderFileArray;
 
   //-----------------------------------------------------------------------------------------
 
@@ -131,6 +136,9 @@ public class LinkFolder{
 
         //Set the primaryStage is for displaying any other pages or scenes specific to this object
           primeStage = primaryStage;
+
+        //Create a new ArrayList<ArrayList<String>>
+          undoLinesLinkFolderFileArray = new ArrayList<ArrayList<String>>();
 
 
         //Set the MainPage Object (let's us Exit the Scene)
@@ -483,10 +491,19 @@ public class LinkFolder{
 
                       //Else, do nothing
                     }
+
+
+                  //Add  [linesOfLinkFolderFile]  to the  undoLinesLinkFolderFileArray  
+                    undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) );
+
                 }
 
               //Else, remove the links to remove from 'updatedLinesLinkFolderFile'  (i.e. previous changes staged but unchanged)
                 else{
+
+//[NEW!!]
+                  //Add updatedLinesLinkFolder (BEFORE WE UPDATE IT) to undoLinesLinkFolderFile 
+                    undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) );
 
                   //Parse all items in updatedLinesLinkFolderFile
                   //  (DO THIS IN REVERSE TO AVOID LENGTH & INDEX ISSUES)
@@ -495,15 +512,22 @@ public class LinkFolder{
                       //Remove the Row IF necessary
                         if(linkRowsToRemove.contains(updatedLinesLinkFolderFile.get(i).split("\t")[0])){ updatedLinesLinkFolderFile.remove(i); System.out.println("Removing a Link from updatedLines"); }
                     }
+
                 }
 
 
-//[NEW!!]
+//[TO DO!!]
+//  Find a way to save an array of ArrayList<String>
               //Save the pre-staged changes to 'undoLinesLinkFolderFile'
-                undoLinesLinkFolderFile = new ArrayList<>(Arrays.asList(linesOfLinkFolderFile));
+                //undoLinesLinkFolderFile = new ArrayList<>(Arrays.asList(linesOfLinkFolderFile));
 
 
-//[NEW!!]
+
+              //Add an ArrayList to the ArrayList of ArrayList(s)  <-- thats a mouthful lol
+                
+
+
+              //Clear the rows we are to remove (in case the user uses the [Undo] button at all )
                 linkRowsToRemove.clear();
 
 
@@ -562,7 +586,10 @@ public class LinkFolder{
             undoButton.setOnAction(e -> {
 
               //RETURN CASE!!
-                if(undoLinesLinkFolderFile.isEmpty()){ System.out.println("NO NEW UNDO STAGED"); return; }
+//                if(undoLinesLinkFolderFile.isEmpty()){ System.out.println("NO NEW UNDO STAGED"); return; }
+  
+              //Return case for no data to undo
+                if(undoLinesLinkFolderFileArray.isEmpty()){ System.out.println("NO NEW UNDO STAGED"); return; }
 
 
               //Remove any existing items from the HBox: inputFieldBox
@@ -572,14 +599,22 @@ public class LinkFolder{
               //If the Label States there are changes to be saved, set the Label's text back to empty
               //  ONLY if the Revert Array is empty
               //    (meaning the last update from the original/last saved Text has been undone, making the Text the same as it's original source)
-                if(changesAlertLabel.getText().equals("*Changes to be Saved") /* &&  */ ){ changesAlertLabel.setText(""); }
+                if(changesAlertLabel.getText().equals("*Changes to be Saved") && (undoLinesLinkFolderFileArray.size() <= 1) ){ changesAlertLabel.setText(""); }
 
 
               //Undo all of the user's changes via clearing out any current data and loading up what has been previously saved
 
+//[OLD VERSION]: This works if we need to abandon the new idea
               //Clear the user's current data and load up the old (place new data into:  linesOfLinkFolderFile  this is because we will always load data from here default)  
-                linesOfLinkFolderFile = undoLinesLinkFolderFile.toArray(new String[0]); 
+//                linesOfLinkFolderFile = undoLinesLinkFolderFile.toArray(new String[0]); 
 
+
+            //[NEW!!]
+              //Use the undoLinesLinkFolderFile we have created (incremental: [Undo] button)
+                linesOfLinkFolderFile = undoLinesLinkFolderFileArray.get(undoLinesLinkFolderFileArray.size()-1).toArray(new String[0]); 
+
+              //Remove the last undo from the 
+                undoLinesLinkFolderFileArray.remove(undoLinesLinkFolderFileArray.size()-1); 
 
               //Clear the  updatedLinesLinkFolderFile
                 updatedLinesLinkFolderFile.clear();
@@ -719,11 +754,6 @@ public class LinkFolder{
 
       //Return if linesOfLinkFolderFile is null
         if(linesOfLinkFolderFile == null){ return; }
-
-
-//[DEBUG!!]
-System.out.println("USING NEW FUNCTION!!");
-
 
       //Parse all of the other lines of data/saved links and add them to the TableView Object
         for(short i=1; i < linesOfLinkFolderFile.length; i++){
