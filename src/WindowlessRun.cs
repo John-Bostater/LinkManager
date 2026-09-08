@@ -29,33 +29,42 @@ public class WindowlessRun{
   //-------------------------------------------------------------------------------------------------------------------------
 	public static void Main(String[] args){
 
-	  // args  will be used to specify what [LinkFolder] we will be opening all, some, or one of the links from
-	  //
-	  //	arg #0:	The folder number or name we would like to open one, some, or all the links within
-	  //				'LinkFolder(s)' can/will be found within:  C:\\Users\\<username>\\AppData\\LinkManager\\LinkFolders
-	  //
-	  //	arg #1:	One of three chars  "A" == Open all Links	"S" = Open some links   "O": Open 1 link
-	  //
-	  //	arg #2-n: Number corresponding to the saved link the user would like to open/run  ONLY PROCESS IF   "S"   is given
+
+	  //[NEW STRUCTURE!!]
+	  /*
+
+		- arg[0]:  C:// or Http(s)  Link Passed to be processed
+
+		- arg[1]: (Y/N) - if [Y] Will execute all links within a certain LinkFolder (respecting the  'days of the week' specified by each Link) [Used in Args of Desktop Shortcuts]
+						  if [N] Will Open whatever link has been passed (as one instance)
+
+	  */
 
 
-	  //Load the JSON data of the 'LinkFolder' name given in:  arg[0]
-		//JsonDocument linkFolderJSON = JsonDocument.Parse( File.ReadAllText(args[0]) );
+	  //[Return Case]
+		if( !(args.Length > 0)){ return; }
 
 
-	  //[DEBUG!!]
-		//Console.WriteLine($"JSON DATA: {linkFolderJSON.RootElement.GetProperty("name").GetString()}");
+	  //[Open ONE Link]
+		if(args[1] == "N"){ Console.WriteLine("OPENING LINK!!: " + args[0]); OpenLink(args[0]); }
 
 
-	  //Iterate & open either All Links, SOME Links, or ONE link	
-	  //  This is based on the state of arg #1 either:  A  S  O:	arg[1]
-		//Code here...
+//[TO DO!!]
+
+	  //[Open ALL Links in a LinkFolder]
+		else if(args[1] == "Y"){
+			
+		  //Open the specified LinkFolder 
+		  //	(check if it exists first)
+
+
+		}
 
 	}
   //-------------------------------------------------------------------------------------------------------------------------
 
 
-  //[Functions]
+  //[Methods]
   //-------------------------------------------------------------------------------------------------------------------------
 
 	//[Opens a Single Given Link]

@@ -28,27 +28,11 @@
 
   - If the user would like to have a link run everytime a user opens all links at once or to have certain ones execute on certain days of the week
 
-
-[Example of .TXT]
-
-Line 0: LinkFolderName
-Line 1: https://linkhere.com  A N
-
-...
-
-Line n: https://linthere.com  S M/W
-
-
-
-<https://Link>  A|S DaysOfWeek
-
-^ These are seperated by /t   (tab delimeters)
-
 */
 
 
 //[Libraries]
-//-------------------------------------
+//-------------------------------------------------
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -59,6 +43,8 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableCell;
+import javafx.scene.control.TableRow;
+import javafx.scene.Node;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.image.Image;
@@ -71,7 +57,7 @@ import java.io.*;
 import java.util.*;
 import java.nio.file.Path;
 import java.nio.file.Files;
-//-------------------------------------
+//-------------------------------------------------
 
 
 //[Object that loads the LinkFolder Page/Scene as well as data & manager]
@@ -119,6 +105,12 @@ public class LinkFolder{
 
     //Array of ArrayList<String>
       private ArrayList<ArrayList<String>> undoLinesLinkFolderFileArray;
+
+
+//[NEW!!]
+
+    //Track the number/index of a row the user has currently selected
+      short rowSelectedToOpen;
 
   //-----------------------------------------------------------------------------------------
 
@@ -185,6 +177,9 @@ public class LinkFolder{
 
           //Activate The Insert Link Input Box
             Button addLinkToFolderButton = new Button("Add Link to Folder");
+
+          //Open the Link that has been selected
+            Button openLinkButton = new Button("Open the Selected Link");
 
           //Remove all of the links that have been marked (radio buttons pressed)
             Button removeLinksButton = new Button("Remove All Marked Links");
@@ -269,9 +264,84 @@ public class LinkFolder{
           //Add the Columns to the SpreadSheet
             linkFolderSpreadSheet.getColumns().addAll( List.of(tableColumn0, tableColumn1, tableColumn2) );
 
+
+//[NEW!!]
+          //Define an Action-Event Handler for the selection of a row
+          //	Double-clicking a Link's Row/Name will open/start the  Link
+            linkFolderSpreadSheet.setRowFactory(e -> {
+
+              //Define the TableRow 
+                TableRow<Object[]> tableRow = new TableRow<>();
+
+
+              //Action-Event Handling
+                tableRow.setOnMouseClicked(e0 -> {
+
+                  //Save the row # that the user has selected
+                    short rowSelectedToOpen = (short)tableRow.getIndex();
+
+
+                  //Parse all of the Rows to update all unselected rows back to default
+                    for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+                      //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+                        if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); }
+
+                    }
+
+
+                  //[Only Highlight for Non empty rows]
+                    if(tableRow.isEmpty()){ return; }
+
+
+                  //Set the Highlight/Background color only when this Row is selected 
+                    tableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: lightgray;");
+
+                  //ALWAYS KEEP THE SECOND COLUMN THE COLOR IT IS
+                    tableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;");
+
+
+                  //If a double-click is detected, Open the Selected Link
+                    if(e0.getClickCount() == 2 && !tableRow.isEmpty()){ 
+
+                      //[DEBUG!!]
+                        System.out.println("Double Clicking on a Link!\n");
+
+                      //Open the Link the user has double Clicked
+                        try{
+
+                          //Start a Console-less Process to run WindowlessRun.exe with the args:  <Link Here>  N  
+                          //  N meaning Execute Link as is
+                            String consoleLessCommand = new String( new ProcessBuilder("..\\executables\\WindowlessRun.exe", String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N").start().getInputStream().readAllBytes() );
+
+
+                          //[DEBUG!!]
+                          //Check the output of the command
+                            System.out.println(consoleLessCommand);
+                            //System.out.println("Directory we are working from: " + System.getProperty("user.dir"));
+                        }
+
+                      //Catch any errors with the process attempt
+                        catch(Exception error0){ System.out.println("Error trying to open a link: " + error0); }
+
+                    }	
+
+                });
+
+
+              //Return/Apply the TableRow we have defined
+                return tableRow;
+
+            });
+
+
           //Set the CSS Class for the SpreadSheet & The Resize Policy
             linkFolderSpreadSheet.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
             linkFolderSpreadSheet.getStyleClass().add("linkSpreadSheet");
+
+//[NEW!!]
+          //Get rid of default Row selection color
+            linkFolderSpreadSheet.setSelectionModel(null);
 
         //=========================================================================================
 
@@ -388,17 +458,12 @@ public class LinkFolder{
 
               //Check if a Link has been Entered, this can be either a Web Link ("http || https") OR a link to a Local App (".exe || .lnk")
               //  Return if the Link inserted is NOT valid
-                //if(addLinkToLinkFolderTxt.getText().isEmpty() || (!addLinkToLinkFolderTxt.getText().contains("http") && !addLinkToLinkFolderTxt.getText().contains("C:\\"))){ return; }
+                if(addLinkToLinkFolderTxt.getText().isEmpty() /* || (!addLinkToLinkFolderTxt.getText().contains("http") && !addLinkToLinkFolderTxt.getText().contains("C:\\")) */ ){ return; }
 
-//[TO DO!!]
-//  Create a Method that will populate [updatedLinesLinkFolderFile] with  [linesOfLinkFolderFile]  IF the updatedLinesLinkFolderFile  is NULL/not created yet
+
               //Create the updated lines of the LinkFolder file (if it has not been created already)
                 if(updatedLinesLinkFolderFile.isEmpty()){ PopulateUpdatedLines(); }
 
-
-//[LEFT OFF HERE!!]
-//
-//[NEW!!]
 
               //If there are no previous changes staged, save the original file  a part of [Undo] History
                 if(undoLinesLinkFolderFileArray.isEmpty()){ undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
@@ -417,19 +482,8 @@ public class LinkFolder{
               //Update the Label alerting the user there are changes to be saved (only if it is empty {i.e. nothing new to be saved})
                 if(changesAlertLabel.getText().isEmpty()){ changesAlertLabel.setText("*Changes to be Saved"); }
 
-
-
-//[NEW!!]
-              //Save the last version of the LinkFolderSpreadSheet (so we can Undo an added link to the LinkFolder)
-                //undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) );
-
-
             });
 
-
-//[TO DO!!]
-//  Need to find a way to save data when removing rows so we can quickly bring them/it back via the [Undo] Button 
-//    (maybe just make a backup of )
 
           //Remove all Checkmarked links
             removeLinksButton.setOnAction(e -> {
@@ -528,10 +582,6 @@ public class LinkFolder{
                 }
 
 
-              //Add an ArrayList to the ArrayList of ArrayList(s)  <-- thats a mouthful lol
-                
-
-
               //Clear the rows we are to remove (in case the user uses the [Undo] button at all )
                 linkRowsToRemove.clear();
 
@@ -582,10 +632,6 @@ public class LinkFolder{
             });
 
 
-
-//[TO DO!!]
-//  Have a user be able to undo:  Adding a Link  to the LinkFolder
-
           //Undo any action taken
             undoButton.setOnAction(e -> {
 
@@ -618,7 +664,7 @@ public class LinkFolder{
               //  (Refer to: OpenLinkFolder on how we do this)
                 linkFolderSpreadSheet.getItems().clear();
 
-//[NEW!!]
+
               //Repopulate the Rows & UpdatedLines
                 PopulateLinkFolderSpreadSheet(); PopulateUpdatedLines();
 
@@ -686,7 +732,7 @@ public class LinkFolder{
 
 
   //[Methods]
-  //-----------------------------------------------------------------------------
+  //---------------------------------------------------------------------------------------------------------------------------
 
     //Open the LinkFolder via the given 'LinkFolder' file path
     //  This is the main function for loading the view/scene of a certain LinkFolder
@@ -741,44 +787,42 @@ public class LinkFolder{
       }
 
 
-  //Method to populate the rows of the LinkFolderSpreadsheet/Table View with the data we have saved
-    private void PopulateLinkFolderSpreadSheet(){
+    //Method to populate the rows of the LinkFolderSpreadsheet/Table View with the data we have saved
+      private void PopulateLinkFolderSpreadSheet(){
 
-      //Return if linesOfLinkFolderFile is null
-        if(linesOfLinkFolderFile == null){ return; }
+        //Return if linesOfLinkFolderFile is null
+          if(linesOfLinkFolderFile == null){ return; }
 
-      //Parse all of the other lines of data/saved links and add them to the TableView Object
-        for(short i=1; i < linesOfLinkFolderFile.length; i++){
+        //Parse all of the other lines of data/saved links and add them to the TableView Object
+          for(short i=1; i < linesOfLinkFolderFile.length; i++){
 
-          //Section off the Line Parsed for it's data, using  /t  to delimit between field
-            String lineParsed = linesOfLinkFolderFile[i];
-
-
-          //Add the delimited data to the TableView in a new column
-            try{
-
-              //Delimit the String's data
-                String[] delimitedStringData = lineParsed.split("\t");
+            //Section off the Line Parsed for it's data, using  /t  to delimit between field
+              String lineParsed = linesOfLinkFolderFile[i];
 
 
-              //Create a new Column with the relevant information
-              // [3rd data point is "false" as RadioButton to remove the link defaults to false/empty]
-                linkFolderSpreadSheet.getItems().add(new String[]{delimitedStringData[0], delimitedStringData[1], "false"});
+            //Add the delimited data to the TableView in a new column
+              try{
 
-            }
+                //Delimit the String's data
+                  String[] delimitedStringData = lineParsed.split("\t");
 
-          //Catch Any Errors with accessing the Array
-            catch(Exception arrayError){ System.out.println("ERROR! Corrupted Data in the LinkFolder's WebLink"); }
 
-        }
+                //Create a new Column with the relevant information
+                // [3rd data point is "false" as RadioButton to remove the link defaults to false/empty]
+                  linkFolderSpreadSheet.getItems().add(new String[]{delimitedStringData[0], delimitedStringData[1], "false"});
 
-    }
+              }
 
+            //Catch Any Errors with accessing the Array
+              catch(Exception arrayError){ System.out.println("ERROR! Corrupted Data in the LinkFolder's WebLink"); }
+
+          }
+
+      }
 
 
 //[TO DO!!]
 //  Make double-clicking on a link cause it to open (do this via: WindowlessRun.exe)
-
 
 
     //[Set a Time Schedule / Day(s) for a link to activate]
@@ -793,7 +837,6 @@ public class LinkFolder{
     //[Open All Links]
       //Code here..
 
-  //-----------------------------------------------------------------------------
-
+  //---------------------------------------------------------------------------------------------------------------------------
 
 }
