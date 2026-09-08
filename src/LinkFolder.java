@@ -110,7 +110,7 @@ public class LinkFolder{
 //[NEW!!]
 
     //Track the number/index of a row the user has currently selected
-      short rowSelectedToOpen;
+      short rowSelectedToOpen = -1;
 
   //-----------------------------------------------------------------------------------------
 
@@ -127,7 +127,6 @@ public class LinkFolder{
         //Create a new ArrayList<ArrayList<String>>
           undoLinesLinkFolderFileArray = new ArrayList<ArrayList<String>>();
           updatedLinesLinkFolderFile = new ArrayList<>();
-
 
         //Set the MainPage Object (let's us Exit the Scene)
           this.mainPageObject = mainPageObject;
@@ -265,7 +264,6 @@ public class LinkFolder{
             linkFolderSpreadSheet.getColumns().addAll( List.of(tableColumn0, tableColumn1, tableColumn2) );
 
 
-//[NEW!!]
           //Define an Action-Event Handler for the selection of a row
           //	Double-clicking a Link's Row/Name will open/start the  Link
             linkFolderSpreadSheet.setRowFactory(e -> {
@@ -278,7 +276,7 @@ public class LinkFolder{
                 tableRow.setOnMouseClicked(e0 -> {
 
                   //Save the row # that the user has selected
-                    short rowSelectedToOpen = (short)tableRow.getIndex();
+                    rowSelectedToOpen = (short)tableRow.getIndex();
 
 
                   //Parse all of the Rows to update all unselected rows back to default
@@ -307,22 +305,10 @@ public class LinkFolder{
                       //[DEBUG!!]
                         System.out.println("Double Clicking on a Link!\n");
 
-                      //Open the Link the user has double Clicked
-                        try{
 
-                          //Start a Console-less Process to run WindowlessRun.exe with the args:  <Link Here>  N  
-                          //  N meaning Execute Link as is
-                            String consoleLessCommand = new String( new ProcessBuilder("..\\executables\\WindowlessRun.exe", String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N").start().getInputStream().readAllBytes() );
-
-
-                          //[DEBUG!!]
-                          //Check the output of the command
-                            System.out.println(consoleLessCommand);
-                            //System.out.println("Directory we are working from: " + System.getProperty("user.dir"));
-                        }
-
-                      //Catch any errors with the process attempt
-                        catch(Exception error0){ System.out.println("Error trying to open a link: " + error0); }
+//[NEW!!]                   
+                      //Call upon method for opening a given Link
+                        CallWindowlessRun( String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N" );
 
                     }	
 
@@ -339,7 +325,6 @@ public class LinkFolder{
             linkFolderSpreadSheet.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
             linkFolderSpreadSheet.getStyleClass().add("linkSpreadSheet");
 
-//[NEW!!]
           //Get rid of default Row selection color
             linkFolderSpreadSheet.setSelectionModel(null);
 
@@ -481,6 +466,19 @@ public class LinkFolder{
 
               //Update the Label alerting the user there are changes to be saved (only if it is empty {i.e. nothing new to be saved})
                 if(changesAlertLabel.getText().isEmpty()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+            });
+
+
+//[NEW!!]
+          //Open the Link Selected
+            openLinkButton.setOnAction(e -> {
+
+              //[Return Check]
+                if(rowSelectedToOpen == -1){ return; }
+
+              //Else, call upon the method for opening the given Link
+                CallWindowlessRun( String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N" );
 
             });
 
@@ -682,7 +680,7 @@ public class LinkFolder{
         //===============================================================================================================
 
           //HBox to Align the Functionality Buttons (Go Above the TableView)
-            HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkToFolderButton, removeLinksButton);
+            HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkToFolderButton, openLinkButton, removeLinksButton);
               //Set the CSS
                 functionalityButtonBox.getStyleClass().add("buttonAlign");
 
@@ -775,6 +773,30 @@ public class LinkFolder{
       }
 
 
+//[NEW!!]
+    //Open/Process a Link or LinkFolder via:  WindowlessRun.exe
+      private void CallWindowlessRun(String givenLink, String givenFlag){
+
+        //Open the Link the user has double Clicked
+          try{
+
+            //Start a Console-less Process to run WindowlessRun.exe with the args:  <Link Here>  N  
+            //  N meaning Execute Link as is
+              String consoleLessCommand = new String( new ProcessBuilder("..\\executables\\WindowlessRun.exe", givenLink, givenFlag).start().getInputStream().readAllBytes() );
+
+            //Check the output of the command
+              System.out.println(consoleLessCommand);
+
+            //[DEBUG!!]
+              //System.out.println("Directory we are working from: " + System.getProperty("user.dir"));
+          }
+
+        //Catch any errors with the process attempt
+          catch(Exception error0){ System.out.println("Error trying to open a link: " + error0); }
+
+      }
+
+
     //Populate the updatedLinkFolderFile with linesOfLinkFolder
       private void PopulateUpdatedLines(){
 
@@ -821,8 +843,8 @@ public class LinkFolder{
       }
 
 
-//[TO DO!!]
-//  Make double-clicking on a link cause it to open (do this via: WindowlessRun.exe)
+//[EXTRA-TO DO(s) BELOW]
+
 
 
     //[Set a Time Schedule / Day(s) for a link to activate]
