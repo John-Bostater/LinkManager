@@ -50,13 +50,28 @@ public class WindowlessRun{
 
 
 //[TO DO!!]
+//	Finish the branch below for processing all links passed!
 
 	  //[Open ALL Links in a LinkFolder]
 		else if(args[1] == "Y"){
-			
+
 		  //Open the specified LinkFolder 
 		  //	(check if it exists first)
+			if(File.Exists(args[0])){
 
+			  //Access all lines of the file (past starting index 0) & Open/Process the link via our method
+				string[] allLinks = File.ReadAllLines(args[0]);
+
+
+			  //[TEST!!]: Open the first link
+				OpenLink(allLinks[1].Split('\t')[0]);
+
+
+
+			  //[DEBUG!!]
+				//File.WriteAllText("HelloTest.txt", $"LinkFolder Exists\nWe would start to open every link now: {args[0]}\n");
+
+			}
 
 		}
 

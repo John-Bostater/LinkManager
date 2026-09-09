@@ -106,9 +106,6 @@ public class LinkFolder{
     //Array of ArrayList<String>
       private ArrayList<ArrayList<String>> undoLinesLinkFolderFileArray;
 
-
-//[NEW!!]
-
     //Track the number/index of a row the user has currently selected
       short rowSelectedToOpen = -1;
 
@@ -176,6 +173,10 @@ public class LinkFolder{
 
           //Activate The Insert Link Input Box
             Button addLinkToFolderButton = new Button("Add Link to Folder");
+
+//[NEW!!]
+          //Create a Shortcut for the LinkFolder on the User's desktop
+            Button createShortcutButton = new Button("Desktop Shortcut to Open all Links");
 
           //Open the Link that has been selected
             Button openLinkButton = new Button("Open the Selected Link");
@@ -470,7 +471,6 @@ public class LinkFolder{
             });
 
 
-//[NEW!!]
           //Open the Link Selected
             openLinkButton.setOnAction(e -> {
 
@@ -479,6 +479,34 @@ public class LinkFolder{
 
               //Else, call upon the method for opening the given Link
                 CallWindowlessRun( String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N" );
+
+            });
+
+
+//[TO DO!!]
+//  Make a Button that will open all Links
+
+
+//[NEW!!]
+          //Button to Create a Shortcut on the user's Desktop for the LinkFolder (this shortcut opens all Links in the folder for the day)
+            createShortcutButton.setOnAction(e -> {
+
+              //Start a process with the executable to Create the Shortcut (IF the shortcut file DNE already)
+                try{
+
+//[ERRORS COULD OCCUR HERE]
+//  File Path errors could occur when searching for: CreateShortcut.exe  (since the )
+
+                  //Create the Command & capture output
+                    String consoleLessCommand = new String( new ProcessBuilder("..\\executables\\CreateShortcut.exe", String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), mainTitle.getText())).start().getInputStream().readAllBytes() );
+
+                  //Check the output of the command
+                    System.out.println(consoleLessCommand);
+
+                }
+
+              //Catch any errors with the process attempt
+                catch(Exception error0){ System.out.println("Error trying to Create a Shortcut: " + error0); }
 
             });
 
@@ -680,7 +708,7 @@ public class LinkFolder{
         //===============================================================================================================
 
           //HBox to Align the Functionality Buttons (Go Above the TableView)
-            HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkToFolderButton, openLinkButton, removeLinksButton);
+            HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkToFolderButton, createShortcutButton, openLinkButton, removeLinksButton);
               //Set the CSS
                 functionalityButtonBox.getStyleClass().add("buttonAlign");
 
@@ -773,7 +801,6 @@ public class LinkFolder{
       }
 
 
-//[NEW!!]
     //Open/Process a Link or LinkFolder via:  WindowlessRun.exe
       private void CallWindowlessRun(String givenLink, String givenFlag){
 
