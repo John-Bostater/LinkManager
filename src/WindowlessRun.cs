@@ -62,14 +62,48 @@ public class WindowlessRun{
 			  //Access all lines of the file (past starting index 0) & Open/Process the link via our method
 				string[] allLinks = File.ReadAllLines(args[0]);
 
+//[NEW!!]
+			  //Gather the current day of the week
+				string dayOfTheWeek = DateTime.Now.DayOfWeek.ToString();
 
-			  //[TEST!!]: Open the first link
-				OpenLink(allLinks[1].Split('\t')[0]);
+
+			  //Process all Links (starting at index: 1  onward) repect the time of day the link is to be executed
+				for(short i=1; i < allLinks.Length; i++){
+
+				  //[TO DO!!]
+				  //	Check the date first before opening the Link (if  N/A  open link,  if dates match today  open link)
+
+				  //Open the Link if no date was given
+					if( allLinks[i].Split('\t')[1].Contains("N/A") ){ OpenLink(allLinks[i].Split('\t')[0]); }
 
 
+//[LEFT OFF HERE!!]
+				  ///*
 
-			  //[DEBUG!!]
-				//File.WriteAllText("HelloTest.txt", $"LinkFolder Exists\nWe would start to open every link now: {args[0]}\n");
+
+				  //Else if, check the date with today's to see if we are allowed to execute 
+				  // Split  allLinks[i].Split('\t')[1]  with  '/'  to get the Days of Week we are to execute
+					else if( allLinks[i].Split('\t')[1].Contains("/") ){
+
+					  //Collect all of the dates, parse, execute when there is a match (return) so we don't waste time parsing the rest
+						string[] daysToExecute = allLinks[i].Split('\t')[1].Split('/');
+
+
+					  //Parse all days to execute (OpenLink & Return when we get a match)
+						foreach(string dayParsed in daysToExecute){
+
+						  //Match in dates check
+							if( dayOfTheWeek.Contains(dayParsed) ){ OpenLink(allLinks[i].Split('\t')[0]); return; }
+
+						  //Else, continue
+
+						}
+
+					}
+
+					//*/
+
+				}
 
 			}
 

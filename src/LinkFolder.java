@@ -306,8 +306,10 @@ public class LinkFolder{
                       //[DEBUG!!]
                         System.out.println("Double Clicking on a Link!\n");
 
+//[TO DO!!]
+//  Check the date of the link we want to execute & only execute if it aligns with today's date (TO IMPLEMENT)
 
-//[NEW!!]                   
+
                       //Call upon method for opening a given Link
                         CallWindowlessRun( String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N" );
 
@@ -458,11 +460,21 @@ public class LinkFolder{
                 else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
 
 
+//[LEFT OFF HERE!!]
+
+
+//[TO DO!!]
+//  Add handlers for the text input of  [Days of Week]  whether it is empty, contains the default text (use "N/A" instead of daysOf...Txt.getText() )
+//      & when it does contain dates we are to execute the link
+//========================================================================================================================================================
+
               //Update  updatedLinesLinkFolderFile  <ArrayList String[]>  to contain/stage the new link to be saved
                 updatedLinesLinkFolderFile.add( String.join("\t", addLinkToLinkFolderTxt.getText(), daysOfWeekToExecuteLinkTxt.getText()) );
 
               //Add the new Link to the TableView/LinkFolderSpreadsheet
                 linkFolderSpreadSheet.getItems().add(new String[]{addLinkToLinkFolderTxt.getText(), daysOfWeekToExecuteLinkTxt.getText(), "false"});
+
+//========================================================================================================================================================
 
 
               //Update the Label alerting the user there are changes to be saved (only if it is empty {i.e. nothing new to be saved})
@@ -470,6 +482,9 @@ public class LinkFolder{
 
             });
 
+
+//[TO DO!!]
+//  Check the date of the link we want to execute & only execute if it aligns with today's date (TO IMPLEMENT)
 
           //Open the Link Selected
             openLinkButton.setOnAction(e -> {
@@ -871,17 +886,6 @@ public class LinkFolder{
 
 
 //[EXTRA-TO DO(s) BELOW]
-
-
-
-    //[Set a Time Schedule / Day(s) for a link to activate]
-      //Code here..
-
-
-    //[Create a Desktop Shortcut for the LinkFolder]
-    //  This will make the 
-      //Code here..
-
 
     //[Open All Links]
       //Code here..

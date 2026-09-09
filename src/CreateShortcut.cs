@@ -23,14 +23,14 @@ public class CreateShortcut{
   //[Main]
     static void Main(String[] args){
 
-
-//[DEBUG!!]
-Console.WriteLine($"Creating Shortcut for: {args[0]}");
+      //[DEBUG!!]
+        //Console.WriteLine($"Creating Shortcut for: {args[0]}");
 
 
       //[Arg #0]: 
       //  This will be the one & only argument proccessed:  create a shortcut for a certain 'LinkFolder' (the LinkFolder's name will be given)
         CreateLinkFolderShortcut(args[0]);
+
     }
 
 
@@ -38,15 +38,11 @@ Console.WriteLine($"Creating Shortcut for: {args[0]}");
   //    (Shortcut to the exe: WindowlessRun.exe   passes:  LinkFolder name as arg#0)
     private static void CreateLinkFolderShortcut(String linkFolderPath){
 
-//[NEW!!]
-
       //Extract the name of the linkfolder
         string linkFolderName = Path.GetFileNameWithoutExtension(linkFolderPath);
 
       //[DEBUG!!]
-        Console.WriteLine("LinkFolder Name: " + linkFolderName);
-
-//*
+        //Console.WriteLine("LinkFolder Name: " + linkFolderName);
 
       //Create a new shell
         Type shellType = Type.GetTypeFromProgID("WScript.Shell");
@@ -62,6 +58,7 @@ Console.WriteLine($"Creating Shortcut for: {args[0]}");
       //Arguments for the Shortcut (notifies shortcut to open all Links)
         linkManagerShortcut.Arguments = $"{linkFolderPath} Y";
 
+
       //Create & set the icon of the Shortcut to be that of the LinkManagers
       //    (or the pixel art: 'Blue WebLink' Icon you were thinking of)
         //linkManagerShortcut.IconLocation = $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\bin\LinkManagerIcon.png";
@@ -69,7 +66,6 @@ Console.WriteLine($"Creating Shortcut for: {args[0]}");
 
       //[Save the Shortcut]
         linkManagerShortcut.Save();
-//*/
 
     }
 

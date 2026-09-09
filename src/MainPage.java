@@ -360,8 +360,8 @@ public class MainPage{
 
 				//[TEST WRITE!!]
 				//	Append some strings containing links to the file to mimic links
-				  Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com\tHello!\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-				  Files.writeString(Path.of(linkFolderPath), "https://www.google.com\tAnother TEST!\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+				  Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com\tTue/Wed\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+				  Files.writeString(Path.of(linkFolderPath), "https://www.google.com\tMon/Tue\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 
 
 				//Increment the counter for the number of files
