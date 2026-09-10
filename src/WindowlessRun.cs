@@ -67,13 +67,11 @@ public class WindowlessRun{
 				for(short i=1; i < allLinks.Length; i++){
 
 				  //[TO DO!!]
-				  //	Check the date first before opening the Link (if  N/A  open link,  if dates match today  open link)
+				  //	Check the date first before opening the Link (if  Everyday  open link,  if dates match today  open link)
 
 				  //Open the Link if no date was given
-					if( allLinks[i].Split('\t')[1].Contains("N/A") ){ OpenLink(allLinks[i].Split('\t')[0]); }
+					if( allLinks[i].Split('\t')[1].Contains("Everyday") ){ OpenLink(allLinks[i].Split('\t')[0]); }
 
-
-//[LEFT OFF HERE!!]
 
 				  //Else if, check the date with today's to see if we are allowed to execute 
 				  // Split  allLinks[i].Split('\t')[1]  with  '/'  to get the Days of Week we are to execute

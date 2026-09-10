@@ -22,7 +22,11 @@
 	-fx-text-fill: white;
 	-fx-font-weight: bold;
 	-fx-font-family: 'Times New Roman';
+
+/*
 	-fx-pref-width: 400px;
+*/
+
 	-fx-alignment: center;
 
 }
@@ -34,7 +38,11 @@
 	-fx-text-fill: red;
 	-fx-font-style: italic;
 	-fx-font-family: 'Times New Roman';
-	-fx-pref-width: 400px;
+
+/*
+	-fx-pref-width: 800px;
+*/
+
 	-fx-padding: 0px 0px 10px -10px;
 	-fx-alignment: center;
 

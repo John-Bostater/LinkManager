@@ -47,6 +47,8 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableRow;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
 import javafx.scene.Node;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -75,6 +77,9 @@ public class MainPage{
 
 	//Create a New/Enter Name for a LinkFolder Page
 	  private Scene newLinkFolderNamePage;
+
+	//[Label(s)]
+	  private Label changesAlertLabel;
 
 
 	//[TextAreas]
@@ -236,13 +241,14 @@ public class MainPage{
 		
 
 	  //[Labels]
-	  //===============================================================
+	  //=================================================================
 
 		//Instruction/Main Header Label
 		  header0 = new Label("Enter the Name of the New LinkFolder"); 
 			//Set the CSS for the Label
-			  header0.getStyleClass().add("newLinkFolderHeader");			
-	  //===============================================================
+			  header0.getStyleClass().add("newLinkFolderHeader");
+
+	  //=================================================================
 
 
 	  //[TextAreas]
@@ -347,7 +353,6 @@ public class MainPage{
 			//Create the .txt with the name the user has entered
 			  try{
 
-
 				//Create the File using the name entered
 				  File newLinkFolderTxt = new File( linkFolderPath );
 				  newLinkFolderTxt.createNewFile();
@@ -361,7 +366,7 @@ public class MainPage{
 				//[TEST WRITE!!]
 				//	Append some strings containing links to the file to mimic links
 				  Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com\tTue/Wed\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-				  Files.writeString(Path.of(linkFolderPath), "https://www.google.com\tMon/Tue\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+				  Files.writeString(Path.of(linkFolderPath), "https://www.google.com\tEveryday\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 
 
 				//Increment the counter for the number of files
@@ -564,6 +569,21 @@ public class MainPage{
 			  goBackButton.getStyleClass().add("cancelButton");
 
 
+		//[Labels]
+		//=================================================================
+
+		  //Welcome Label
+			Label welcomeLabel = new Label("Manage & Open LinkFolder(s)");
+
+		  //Alert-Label
+			changesAlertLabel = new Label("");
+
+		  //Set the CSS for the Labels
+			welcomeLabel.getStyleClass().add("welcomeHeader");
+			changesAlertLabel.getStyleClass().add("changesAlertLabel");
+		//=================================================================
+
+
 		//[Action-Event Handling for Manage & Edit LinkFolder Buttons]
 		//=========================================================================
 
@@ -624,6 +644,25 @@ public class MainPage{
 			  //Update the contents of the TableView
 				PopulateLinkFolderSpreadSheet();
 
+
+//[NEW!!]
+			  //Inform the user of the update (if the text is not already full)
+				if(changesAlertLabel.getText().isEmpty()){
+
+				  //Set a 2-second timer to display a notification to the user about this				
+					PauseTransition shortTextDisplay = new PauseTransition(Duration.seconds(2));
+
+				  //Set the temp-notification
+					changesAlertLabel.setText("*LinkFolder has been Deleted");
+
+				  //Will execute when timer is up (clear notification)
+					shortTextDisplay.setOnFinished(event -> { changesAlertLabel.setText(""); });
+
+				  //Activate
+					shortTextDisplay.play();
+
+				}
+
 			});
 
 
@@ -639,7 +678,7 @@ public class MainPage{
 			  smallButtonBox.getStyleClass().add("buttonAlign");
 
 		//[VBox for Manage & Edit a LinkFolder]
-		  manageEditFolderBox = new VBox(10, linkFolderSpreadSheet, smallButtonBox, goBackButton);
+		  manageEditFolderBox = new VBox(10, welcomeLabel, changesAlertLabel, linkFolderSpreadSheet, smallButtonBox, goBackButton);
 		  manageEditFolderBox.getStyleClass().add("buttonAlign");
 
 	  }

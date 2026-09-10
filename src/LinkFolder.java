@@ -526,19 +526,16 @@ public class LinkFolder{
 
 
 //[TO DO!!]
-//  Add handlers for the text input of  [Days of Week]  whether it is empty, contains the default text (use "N/A" instead of daysOf...Txt.getText() )
-//      & when it does contain dates we are to execute the link
-//========================================================================================================================================================
+//  Add a handler to catch mistakes in the user's date format, if any exist ('formatting' being:  Mon/Tue/etc. )
 
-//[NEW!!]
-              //[N/A Fill/Return Check]
+              //['Everyday' Fill/Return Check]
                 if( daysOfWeekToExecuteLinkTxt.getText().equals("Days of Week To Execute Link") || daysOfWeekToExecuteLinkTxt.getText().isEmpty() ){
 
                   //Update  updatedLinesLinkFolderFile  <ArrayList String[]>  to contain/stage the new link to be saved
-                    updatedLinesLinkFolderFile.add( String.join("\t", addLinkToLinkFolderTxt.getText(), "N/A") );
+                    updatedLinesLinkFolderFile.add( String.join("\t", addLinkToLinkFolderTxt.getText(), "Everyday") );
 
                   //Add the new Link to the TableView/LinkFolderSpreadsheet
-                    linkFolderSpreadSheet.getItems().add(new String[]{addLinkToLinkFolderTxt.getText(), "N/A", "false"});
+                    linkFolderSpreadSheet.getItems().add(new String[]{addLinkToLinkFolderTxt.getText(), "Everyday", "false"});
 
 
                   //Do not continue
@@ -554,8 +551,6 @@ public class LinkFolder{
 
               //Add the new Link to the TableView/LinkFolderSpreadsheet
                 linkFolderSpreadSheet.getItems().add(new String[]{addLinkToLinkFolderTxt.getText(), daysOfWeekToExecuteLinkTxt.getText(), "false"});
-
-//========================================================================================================================================================
 
 
             });
