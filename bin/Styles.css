@@ -41,7 +41,6 @@
 }
 
 
-
 .linkFolderNameInput{
 
 	-fx-font-size: 14px;
@@ -119,10 +118,8 @@
 
 	-fx-alignment: center;
 
+
 /*
-	-fx-min-width: 30px;
-	-fx-pref-width: 30px;
-	-fx-max-width: 30px;
 */
 
 }
@@ -133,6 +130,37 @@
 
 }
 
+
+.daysTextBox {
+
+    -fx-padding: 0;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+
+    -fx-font-size: 12px;
+
+}
+
+
+.daysTextBox.content{
+
+	-fx-padding: 0px;
+
+}
+
+.daysTextBox .scroll-pane {
+
+    -fx-padding: 0;
+	-fx-hbar-policy: never;
+    -fx-vbar-policy: never;
+
+}
+
+.daysTextBox .scroll-pane .viewport {
+
+    -fx-padding: 0;
+
+}
 
 
 .removeLinkColumn{

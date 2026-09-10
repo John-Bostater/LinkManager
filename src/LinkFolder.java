@@ -44,6 +44,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableRow;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.Node;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -222,8 +223,68 @@ public class LinkFolder{
               //Set the CSS of the Column
                 tableColumn0.getStyleClass().add("linksColumn");
 
+
+
+//[LEFT OFF HERE!!]
+
+
+//[NEW!!]
+//  Updating the Day's of Week Executed
+
           //[Days Column]
             tableColumn1.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[1]));
+
+
+          //[Days Column]: TextArea/Box 
+            tableColumn1.setCellFactory(col -> new TableCell<Object[], String>() {
+
+              //TextBox for the day's of Week Text Area
+                TextArea daysTextBox = new TextArea();
+
+
+              //Action-event handling & Set CSS
+                {
+
+                  //Action-event handling
+                    //Code here...
+
+//[IDEAS]
+//  - When a user clicks upon the textArea, highlight all text
+//
+//  - When a user edits the text in a textArea the new text should stage a change!
+//      (look at Adding a Link action-handlers for how to do this)
+
+
+                  //Set CSS styling
+                    getStyleClass().add("buttonAlign");
+                    getStyleClass().add("daysTextBox");
+
+
+                  //Hard Set styling for TextBox/Area
+                    daysTextBox.setWrapText(false);
+                    daysTextBox.setPrefHeight(5);
+                    daysTextBox.setMinHeight(0);
+                    daysTextBox.setMaxHeight(Double.MAX_VALUE);
+                }
+
+
+              //Update the Item
+              @Override
+                protected void updateItem(String item, boolean empty) {    
+
+                  //Constructor
+                    super.updateItem(item, empty);
+
+
+                  //Set graphic
+                    if(empty){ setGraphic(null); } 
+
+                  //Set graphic
+                    else{ daysTextBox.setText(item); setGraphic(daysTextBox); }
+
+                }
+
+            });
               //Set the CSS of the Column
                 tableColumn1.getStyleClass().add("daysColumn");
 
@@ -460,13 +521,33 @@ public class LinkFolder{
                 else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
 
 
-//[LEFT OFF HERE!!]
+              //Update the Label alerting the user there are changes to be saved (only if it is empty {i.e. nothing new to be saved})
+                if(changesAlertLabel.getText().isEmpty()){ changesAlertLabel.setText("*Changes to be Saved"); }
 
 
 //[TO DO!!]
 //  Add handlers for the text input of  [Days of Week]  whether it is empty, contains the default text (use "N/A" instead of daysOf...Txt.getText() )
 //      & when it does contain dates we are to execute the link
 //========================================================================================================================================================
+
+//[NEW!!]
+              //[N/A Fill/Return Check]
+                if( daysOfWeekToExecuteLinkTxt.getText().equals("Days of Week To Execute Link") || daysOfWeekToExecuteLinkTxt.getText().isEmpty() ){
+
+                  //Update  updatedLinesLinkFolderFile  <ArrayList String[]>  to contain/stage the new link to be saved
+                    updatedLinesLinkFolderFile.add( String.join("\t", addLinkToLinkFolderTxt.getText(), "N/A") );
+
+                  //Add the new Link to the TableView/LinkFolderSpreadsheet
+                    linkFolderSpreadSheet.getItems().add(new String[]{addLinkToLinkFolderTxt.getText(), "N/A", "false"});
+
+
+                  //Do not continue
+                    return;
+
+                }
+
+
+              //Else, add what the user has added
 
               //Update  updatedLinesLinkFolderFile  <ArrayList String[]>  to contain/stage the new link to be saved
                 updatedLinesLinkFolderFile.add( String.join("\t", addLinkToLinkFolderTxt.getText(), daysOfWeekToExecuteLinkTxt.getText()) );
@@ -476,9 +557,6 @@ public class LinkFolder{
 
 //========================================================================================================================================================
 
-
-              //Update the Label alerting the user there are changes to be saved (only if it is empty {i.e. nothing new to be saved})
-                if(changesAlertLabel.getText().isEmpty()){ changesAlertLabel.setText("*Changes to be Saved"); }
 
             });
 
@@ -821,6 +899,10 @@ public class LinkFolder{
 
         //Open the Link the user has double Clicked
           try{
+
+
+//[ERRORS COULD OCCUR HERE]
+//  File Path errors could occur when searching for: CreateShortcut.exe  based on where the final compilation:  LinkManager.exe  is placed
 
             //Start a Console-less Process to run WindowlessRun.exe with the args:  <Link Here>  N  
             //  N meaning Execute Link as is

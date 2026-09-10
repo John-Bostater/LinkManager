@@ -49,9 +49,6 @@ public class WindowlessRun{
 		if(args[1] == "N"){ Console.WriteLine("OPENING LINK!!: " + args[0]); OpenLink(args[0]); }
 
 
-//[TO DO!!]
-//	Finish the branch below for processing all links passed!
-
 	  //[Open ALL Links in a LinkFolder]
 		else if(args[1] == "Y"){
 
@@ -62,7 +59,6 @@ public class WindowlessRun{
 			  //Access all lines of the file (past starting index 0) & Open/Process the link via our method
 				string[] allLinks = File.ReadAllLines(args[0]);
 
-//[NEW!!]
 			  //Gather the current day of the week
 				string dayOfTheWeek = DateTime.Now.DayOfWeek.ToString();
 
@@ -78,8 +74,6 @@ public class WindowlessRun{
 
 
 //[LEFT OFF HERE!!]
-				  ///*
-
 
 				  //Else if, check the date with today's to see if we are allowed to execute 
 				  // Split  allLinks[i].Split('\t')[1]  with  '/'  to get the Days of Week we are to execute
@@ -100,8 +94,6 @@ public class WindowlessRun{
 						}
 
 					}
-
-					//*/
 
 				}
 

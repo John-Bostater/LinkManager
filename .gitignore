@@ -7,3 +7,5 @@ src/Uninstall.cs
 *.json
 *.zip
 bin/*
+dist/*
+LinkManager
