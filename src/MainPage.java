@@ -385,7 +385,7 @@ public class MainPage{
 			  }
 
 			//Catch Errors with IO
-			  catch(IOException ioError){}
+			  catch(IOException ioError){ changesAlertLabel.setText("LinkFolder File Data Corrupted"); }
 
 
 			//[DEBUG!!]

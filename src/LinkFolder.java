@@ -22,11 +22,9 @@
 [Data Entry Fields]: 
   - LinkFolder Name
 
-  - Links
-
+  - Link(s)
+ 
   - Time/Days of the week we perform Execution for a specific Link
-
-  - If the user would like to have a link run everytime a user opens all links at once or to have certain ones execute on certain days of the week
 
 */
 
@@ -265,20 +263,25 @@ public class LinkFolder{
                       //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
                         linkFolderSpreadSheet.getItems().get(getIndex())[1] = daysTextBox.getText();
 
+//[NEW!!]
 
                       //Populate the updated lines of the LinkFolderFile
-                        if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); }
+                        if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
+
+                      //Else, Add updatedLinesLinkFolder (BEFORE WE UPDATE IT) to undoLinesLinkFolderFile 
+                        else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
 
 
-                      //Update the Corresponding row of the updated data
-                        updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(getIndex())[0], daysTextBox.getText()) );
+                      //Update the day(s) textBox data (if it is empty)
+                        if(daysTextBox.getText().isEmpty()){ updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(getIndex())[0], "Everyday") ); }
+
+                      //Else Update the Corresponding row of the updated data
+                        else{ updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(getIndex())[0], daysTextBox.getText()) ); }
 
 
                       //[DEBUG!!]
-                        System.out.println("[UPDATED] CORRESPONDING ROW: " + updatedLinesLinkFolderFile.get(getIndex()+1));
-
-                      //[DEBUG!!]
-                        System.out.println("LinkFolder Row: " + linkFolderSpreadSheet.getItems().get(getIndex())[1]);
+                      //  Print the last version before changes
+                        System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
 
 
                       //If the Label already states changes to be saved, return
@@ -611,11 +614,6 @@ public class LinkFolder{
             });
 
 
-//[TO DO!!]
-//  Make a Button that will open all Links
-
-
-//[NEW!!]
           //Button to Create a Shortcut on the user's Desktop for the LinkFolder (this shortcut opens all Links in the folder for the day)
             createShortcutButton.setOnAction(e -> {
 
@@ -775,6 +773,10 @@ public class LinkFolder{
 
                   //Clear the contents of the undoLinesLinkFolderFileArray (if they exist)
                     undoLinesLinkFolderFileArray.clear();
+
+//[NEW!!]
+                  //Clear & RePopulate the linkFolderSpreadSheet
+                    linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet();
 
 
                   //[DEBUG!!]
