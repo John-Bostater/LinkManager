@@ -46,6 +46,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.Node;
+import javafx.scene.input.KeyCode;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.image.Image;
@@ -224,14 +225,7 @@ public class LinkFolder{
                 tableColumn0.getStyleClass().add("linksColumn");
 
 
-
-//[LEFT OFF HERE!!]
-
-
-//[NEW!!]
-//  Updating the Day's of Week Executed
-
-          //[Days Column]
+          //[Days Column]: Data
             tableColumn1.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[1]));
 
 
@@ -245,14 +239,60 @@ public class LinkFolder{
               //Action-event handling & Set CSS
                 {
 
-                  //Action-event handling
-                    //Code here...
+//[NEW!!]
 
 //[IDEAS]
 //  - When a user clicks upon the textArea, highlight all text
 //
 //  - When a user edits the text in a textArea the new text should stage a change!
 //      (look at Adding a Link action-handlers for how to do this)
+
+
+//[TO DO]
+//  Compare newly written text with that of the last saved text for the same row
+//    (allows us to stage updates/a save to the user's entered dates)
+
+
+//[LEFT OFF HERE!!]
+
+                  //Action-event handling (a user unfocuses from the textArea)
+                    daysTextBox.setOnKeyReleased(keyEntered -> {
+
+                      //Rows/Strings to remove from the TableView & LinkFolder File ()
+                        if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
+
+
+                      //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
+                        linkFolderSpreadSheet.getItems().get(getIndex())[1] = daysTextBox.getText();
+
+
+                      //Populate the updated lines of the LinkFolderFile
+                        if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); }
+
+
+                      //Update the Corresponding row of the updated data
+                        updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(getIndex())[0], daysTextBox.getText()) );
+
+
+                      //[DEBUG!!]
+                        System.out.println("[UPDATED] CORRESPONDING ROW: " + updatedLinesLinkFolderFile.get(getIndex()+1));
+
+                      //[DEBUG!!]
+                        System.out.println("LinkFolder Row: " + linkFolderSpreadSheet.getItems().get(getIndex())[1]);
+
+
+                      //If the Label already states changes to be saved, return
+                        if(changesAlertLabel.getText().equals("*Changes to be Saved")){ return; }
+
+                      //Else, Update the Label to state that:  *there are changes to be saved
+                        changesAlertLabel.setText("*Changes to be Saved");
+
+
+//[TO DO!!]
+//Set a flag when the user updates the days of week so we can undo/set the Day(s) to execute text back to it's original state  [Undo] button
+
+  
+                    });
 
 
                   //Set CSS styling
@@ -711,6 +751,9 @@ public class LinkFolder{
 
           //Save changes to the .txt file
             saveButton.setOnAction(e -> {
+
+              //[Return Check]: If there are no changes to be saved
+                if(changesAlertLabel.getText().isEmpty()){ return; }
 
 
               //Write the contents of the secondArray to the LinkFolder's .TXT file (this will be the same for every)

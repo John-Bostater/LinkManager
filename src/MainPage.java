@@ -94,7 +94,7 @@ public class MainPage{
 
 
 	//Object for the Settings Page
-	  //Code here...
+	  //private SettingsPage settingsPage;
 
 
 	//SpreadSheet/TableView containing existing LinkFolder(s)
@@ -645,7 +645,6 @@ public class MainPage{
 				PopulateLinkFolderSpreadSheet();
 
 
-//[NEW!!]
 			  //Inform the user of the update (if the text is not already full)
 				if(changesAlertLabel.getText().isEmpty()){
 
@@ -682,6 +681,7 @@ public class MainPage{
 		  manageEditFolderBox.getStyleClass().add("buttonAlign");
 
 	  }
+
 
 	//Populate/Update the LinkFolderSpreadSheet
 	  private void PopulateLinkFolderSpreadSheet(){
@@ -832,6 +832,5 @@ public class MainPage{
 	  }
 
 	//------------------------------------------------------------------------------------------------------------------
-//*/
 
 }
