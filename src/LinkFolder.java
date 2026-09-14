@@ -599,10 +599,7 @@ public class LinkFolder{
             });
 
 
-//[TO DO!!]
-//  Check the date of the link we want to execute & only execute if it aligns with today's date (TO IMPLEMENT)
-
-          //Open the Link Selected
+          //Open the Link Selected (Should work regardless of date given? {current state})
             openLinkButton.setOnAction(e -> {
 
               //[Return Check]
@@ -620,11 +617,18 @@ public class LinkFolder{
               //Start a process with the executable to Create the Shortcut (IF the shortcut file DNE already)
                 try{
 
-//[ERRORS COULD OCCUR HERE]
-//  File Path errors could occur when searching for: CreateShortcut.exe  (since the )
+
+//[ERRORS HERE!!]
+//  File Path errors could occur when searching for: CreateShortcut.exe if you do NOT implement code from [FINAL RELEASE]  & get rid of code from  [PRE-RELEASE RUN]
 
                   //Create the Command & capture output
+
+                  //[PRE-RELEASE RUN]
                     String consoleLessCommand = new String( new ProcessBuilder("..\\executables\\CreateShortcut.exe", String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), mainTitle.getText())).start().getInputStream().readAllBytes() );
+
+                  //[UNCOMMENT FOR FINAL RELEASE]
+                    //String consoleLessCommand = new String( new ProcessBuilder("executables\\CreateShortcut.exe", String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), mainTitle.getText())).start().getInputStream().readAllBytes() );
+
 
                   //Check the output of the command
                     System.out.println(consoleLessCommand);
@@ -941,18 +945,22 @@ public class LinkFolder{
           try{
 
 
-//[ERRORS COULD OCCUR HERE]
+//[ERRORS HERE!!]
 //  File Path errors could occur when searching for: CreateShortcut.exe  based on where the final compilation:  LinkManager.exe  is placed
 
             //Start a Console-less Process to run WindowlessRun.exe with the args:  <Link Here>  N  
             //  N meaning Execute Link as is
+
+            //[PRE-RELEASE RUN]
               String consoleLessCommand = new String( new ProcessBuilder("..\\executables\\WindowlessRun.exe", givenLink, givenFlag).start().getInputStream().readAllBytes() );
+
+            //[UNCOMMENT FOR FINAL RELEASE]
+              //String consoleLessCommand = new String( new ProcessBuilder("executables\\WindowlessRun.exe", givenLink, givenFlag).start().getInputStream().readAllBytes() );
+
 
             //Check the output of the command
               System.out.println(consoleLessCommand);
 
-            //[DEBUG!!]
-              //System.out.println("Directory we are working from: " + System.getProperty("user.dir"));
           }
 
         //Catch any errors with the process attempt

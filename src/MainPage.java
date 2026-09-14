@@ -510,8 +510,14 @@ public class MainPage{
 				  //	Diagnostic
 					if(linkFolder == null && primeStage != null){ linkFolder = new LinkFolder(primeStage, this); }
 
-				  //Open the LinkFolder Selected
-					linkFolder.OpenLinkFolder(linkFolderDirString + tableRow.getItem()[0] + ".txt"); 
+
+				  //Corrupt File Catch
+				  //	Open the LinkFolder Selected
+					try{ linkFolder.OpenLinkFolder(linkFolderDirString + tableRow.getItem()[0] + ".txt"); }
+
+				  //Error Catch
+					catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", tableRow.getItem()[0]) ); }
+
 
 				}	
 
@@ -603,7 +609,10 @@ public class MainPage{
 				if(linkFolder == null && primeStage != null){ linkFolder = new LinkFolder(primeStage, this); }
 
 			  //Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
-				linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt");
+				try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); }
+
+			  //Catch File Errors
+				catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); }
 
 			});
 

@@ -48,11 +48,8 @@ public class InstallLinkManager{
 		if(!Directory.Exists(zipDestinationPath+@"\LinkManager")){
 
 		  //Unzip the Program's Folder and move it to AppData\Local\
-			ZipFile.ExtractToDirectory("..\\LinkManager.zip", zipDestinationPath);
+			ZipFile.ExtractToDirectory("LinkManager.zip", zipDestinationPath);
 			
-		  //[DEBUG TEST]
-			//ZipFile.ExtractToDirectory(@"..\LinkManager.zip", zipDestinationPath);
-
 
 		  //Create a Shortcut for the Application on the Desktop via:  CreateShortcut.exe 
 		  //	{this can create the main .exe(s) shorcut as well as the LinkFolder shortcuts to open All links within a folder on a double-click}
@@ -65,17 +62,10 @@ public class InstallLinkManager{
 			dynamic programShortcut = shell.CreateShortcut($@"C:\Users\{Environment.UserName}\OneDrive\Desktop\LinkManager.lnk");
 
 
-		  ///*[Target Executable: LinkManager.exe]
-			programShortcut.TargetPath =  $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\executables\LinkManager.exe";
+		  //[Target Executable: LinkManager.exe]
+			programShortcut.TargetPath =  $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\LinkManager.exe";
 			programShortcut.WorkingDirectory = $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\executables";
-		  //*/
 
-
-		  /*[DEBUG TEST]
-			programShortcut.TargetPath =  $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\executables\Test.exe";
-			programShortcut.WorkingDirectory = $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\executables";
-			programShortcut.Arguments = "HelloThereM8ie";
-		  //*/
 
 		  //[Save the Shortcut]
 			programShortcut.Save();
