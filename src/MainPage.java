@@ -149,13 +149,13 @@ public class MainPage{
 
 		//Welcome Label
 		  Label header0 = new Label("Welcome"); 
-			//Set the CSS for the Label
-			  header0.getStyleClass().add("welcomeHeader");
 		
 		//Sub-message
 		  Label header1 = new Label("How would you like to proceed?");
-			//Set the CSS for the Label
-			  header1.getStyleClass().add("subHeader");
+
+		//Set the CSS for the Labels
+		  header0.getStyleClass().add("welcomeHeader");
+		  header1.getStyleClass().add("subHeader");
 
 	  //==========================================================================================================================
 
@@ -167,6 +167,7 @@ public class MainPage{
 		  Button continueBtn = new Button("Continue");
 		  Button tutorialBtn = new Button("Tutorial");
 		  Button exitBtn = new Button("Exit");
+
 	  //=============================================================================================
 
 			
@@ -767,6 +768,14 @@ public class MainPage{
 
 		  //[Button to go Back to Main Page]
 			Button goBack = new Button("Go Back");
+
+
+		  //Set the CSS for the Labels
+			createLinkFolderBtn.getStyleClass().add("regularButton");
+			manageLinkFoldersBtn.getStyleClass().add("regularButton");
+			moreInfoBtn.getStyleClass().add("regularButton");
+			settingsBtn.getStyleClass().add("regularButton");
+			goBack.getStyleClass().add("exitButton1");
 
 		//============================================================================================
 

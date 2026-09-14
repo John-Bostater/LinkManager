@@ -42,6 +42,8 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableRow;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.Node;
 import javafx.scene.input.KeyCode;
@@ -237,22 +239,6 @@ public class LinkFolder{
               //Action-event handling & Set CSS
                 {
 
-//[NEW!!]
-
-//[IDEAS]
-//  - When a user clicks upon the textArea, highlight all text
-//
-//  - When a user edits the text in a textArea the new text should stage a change!
-//      (look at Adding a Link action-handlers for how to do this)
-
-
-//[TO DO]
-//  Compare newly written text with that of the last saved text for the same row
-//    (allows us to stage updates/a save to the user's entered dates)
-
-
-//[LEFT OFF HERE!!]
-
                   //Action-event handling (a user unfocuses from the textArea)
                     daysTextBox.setOnKeyReleased(keyEntered -> {
 
@@ -262,8 +248,6 @@ public class LinkFolder{
 
                       //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
                         linkFolderSpreadSheet.getItems().get(getIndex())[1] = daysTextBox.getText();
-
-//[NEW!!]
 
                       //Populate the updated lines of the LinkFolderFile
                         if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
@@ -291,10 +275,6 @@ public class LinkFolder{
                         changesAlertLabel.setText("*Changes to be Saved");
 
 
-//[TO DO!!]
-//Set a flag when the user updates the days of week so we can undo/set the Day(s) to execute text back to it's original state  [Undo] button
-
-  
                     });
 
 
@@ -630,6 +610,14 @@ public class LinkFolder{
                     //String consoleLessCommand = new String( new ProcessBuilder("executables\\CreateShortcut.exe", String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), mainTitle.getText())).start().getInputStream().readAllBytes() );
 
 
+//[LEFT OFF HERE!!]
+
+//[NEW!!]
+                  //If there are changes to be saved update the changesAlertLabel
+                  //  Handle a changes alert label too (using a ternary operator for that)
+                    TemporaryChangeAlert("Desktop Shortcut Successfully Created", 2, changesAlertLabel.getText().equals("*Changes to be Saved") ? true : false);
+
+
                   //Check the output of the command
                     System.out.println(consoleLessCommand);
 
@@ -755,6 +743,7 @@ public class LinkFolder{
             saveButton.setOnAction(e -> {
 
               //[Return Check]: If there are no changes to be saved
+              //  May have to add another check for  updatedLinesLinkFolderFile  either being NULL or EMPTY
                 if(changesAlertLabel.getText().isEmpty()){ return; }
 
 
@@ -778,7 +767,6 @@ public class LinkFolder{
                   //Clear the contents of the undoLinesLinkFolderFileArray (if they exist)
                     undoLinesLinkFolderFileArray.clear();
 
-//[NEW!!]
                   //Clear & RePopulate the linkFolderSpreadSheet
                     linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet();
 
@@ -1009,6 +997,48 @@ public class LinkFolder{
 
             //Catch Any Errors with accessing the Array
               catch(Exception arrayError){ System.out.println("ERROR! Corrupted Data in the LinkFolder's WebLink"); }
+
+          }
+
+      }
+
+
+//[NEW!!]
+
+    //Temporarily display an Alert
+      private void TemporaryChangeAlert(String changeAlert, int changeDuration, boolean changesFlag){
+
+        //Changes are staged, so set the text back
+          if(changesFlag){
+
+            //Set a 2-second timer to display a notification to the user about this				
+              PauseTransition shortTextDisplay = new PauseTransition(Duration.seconds(changeDuration));
+
+            //Set the temp-notification
+              changesAlertLabel.setText(changeAlert);
+
+            //Will execute when timer is up (clear notification)
+              shortTextDisplay.setOnFinished(event -> { changesAlertLabel.setText("*Changes to be Saved"); });
+
+            //Activate
+              shortTextDisplay.play();
+
+          }
+
+        //Else, set text back to empty
+          else{
+
+            //Set a 2-second timer to display a notification to the user about this				
+              PauseTransition shortTextDisplay = new PauseTransition(Duration.seconds(changeDuration));
+
+            //Set the temp-notification
+              changesAlertLabel.setText(changeAlert);
+
+            //Will execute when timer is up (clear notification)
+              shortTextDisplay.setOnFinished(event -> { changesAlertLabel.setText(""); });
+
+            //Activate
+              shortTextDisplay.play();
 
           }
 
