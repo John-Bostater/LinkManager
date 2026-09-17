@@ -216,7 +216,13 @@
 
 .regularButton:hover{
 
-	-fx-background-color: #007bff91;
+	-fx-background-color: #3e9bff;
+
+}
+
+.regularButton:focused{
+
+	-fx-background-color: #3e9bff;
 
 }
 
@@ -234,6 +240,12 @@
 }
 
 .continueButton:hover{
+
+	-fx-background-color: #00b300;
+
+}
+
+.continueButton:focused{
 
 	-fx-background-color: #00b300;
 
@@ -259,6 +271,12 @@
 
 }
 
+.exitButton:focused{
+
+	-fx-background-color: #a50d0d;
+
+}
+
 
 .exitButton0{
 
@@ -274,6 +292,12 @@
 }
 
 .exitButton0:hover{
+
+	-fx-background-color: #a50d0d;
+
+}
+
+.exitButton0:focused{
 
 	-fx-background-color: #a50d0d;
 
@@ -297,6 +321,12 @@
 
 }
 
+.exitButton1:focused{
+
+	-fx-background-color: #a50d0d;
+
+}
+
 
 .cancelButton{
 
@@ -311,6 +341,12 @@
 }
 
 .cancelButton:hover{
+
+	-fx-background-color: #a50d0d;
+
+}
+
+.cancelButton:focused{
 
 	-fx-background-color: #a50d0d;
 

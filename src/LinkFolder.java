@@ -47,6 +47,7 @@ import javafx.util.Duration;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.Node;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.image.Image;
@@ -176,9 +177,8 @@ public class LinkFolder{
           //Activate The Insert Link Input Box
             Button addLinkToFolderButton = new Button("Add Link to Folder");
 
-//[NEW!!]
           //Create a Shortcut for the LinkFolder on the User's desktop
-            Button createShortcutButton = new Button("Desktop Shortcut to Open all Links");
+            Button createShortcutButton = new Button("Desktop Shortcut to Open all Available Links");
 
           //Open the Link that has been selected
             Button openLinkButton = new Button("Open the Selected Link");
@@ -560,6 +560,9 @@ public class LinkFolder{
                   //Add the new Link to the TableView/LinkFolderSpreadsheet
                     linkFolderSpreadSheet.getItems().add(new String[]{addLinkToLinkFolderTxt.getText(), "Everyday", "false"});
 
+//[NEW!!]
+                  //Clear the Enter Link TextArea
+                    addLinkToLinkFolderTxt.clear();
 
                   //Do not continue
                     return;
@@ -575,6 +578,28 @@ public class LinkFolder{
               //Add the new Link to the TableView/LinkFolderSpreadsheet
                 linkFolderSpreadSheet.getItems().add(new String[]{addLinkToLinkFolderTxt.getText(), daysOfWeekToExecuteLinkTxt.getText(), "false"});
 
+
+//[NEW!!]
+              //Clear the Enter Link TextArea
+                addLinkToLinkFolderTxt.clear();
+
+            });
+
+
+
+//[LEFT OFF HERE!!]
+
+//[NEW!!]
+
+          //[Entered Key Blocking]: Renaming a LinkFolder
+          //  Blocking:  Return/Enter  key/selecting [Submit] for the user
+            renameLinkFolderTxt.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+
+              //Do NOT let the user enter '/n'/ENTER into the TextArea
+              //  Switch focus to the Submit Button if the user tries & the name isn't empty
+                if(keyPressed.getCode() == KeyCode.ENTER){ keyPressed.consume(); if( !(renameLinkFolderTxt.getText().isEmpty()) ){ submitLinkFolderNameButton.requestFocus(); } }
+
+              //Else, do nothing
 
             });
 
@@ -610,9 +635,6 @@ public class LinkFolder{
                     //String consoleLessCommand = new String( new ProcessBuilder("executables\\CreateShortcut.exe", String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), mainTitle.getText())).start().getInputStream().readAllBytes() );
 
 
-//[LEFT OFF HERE!!]
-
-//[NEW!!]
                   //If there are changes to be saved update the changesAlertLabel
                   //  Handle a changes alert label too (using a ternary operator for that)
                     TemporaryChangeAlert("Desktop Shortcut Successfully Created", 2, changesAlertLabel.getText().equals("*Changes to be Saved") ? true : false);
@@ -1002,8 +1024,6 @@ public class LinkFolder{
 
       }
 
-
-//[NEW!!]
 
     //Temporarily display an Alert
       private void TemporaryChangeAlert(String changeAlert, int changeDuration, boolean changesFlag){

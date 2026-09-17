@@ -28,6 +28,8 @@
 
 	- Allow the user to access Tutorial Videos from the MainPage
 
+	- Allow users to make duplicates/copies of LinkFolder(s)
+
 */
 
 
@@ -42,6 +44,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.Clipboard;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TableColumn;
@@ -79,7 +82,7 @@ public class MainPage{
 	  private Scene newLinkFolderNamePage;
 
 	//[Label(s)]
-	  private Label changesAlertLabel;
+	  private Label changesAlertLabel, changesAlertLabel0;
 
 
 	//[TextAreas]
@@ -249,6 +252,10 @@ public class MainPage{
 			//Set the CSS for the Label
 			  header0.getStyleClass().add("newLinkFolderHeader");
 
+		//Changes Alert Label
+		  changesAlertLabel0 = new Label("");
+			  changesAlertLabel0.getStyleClass().add("changesAlertLabel");
+
 	  //=================================================================
 
 
@@ -294,7 +301,8 @@ public class MainPage{
 		  buttonsSection.setPadding(new Insets(10, 0, 10, 0));
 			
 	    //Set up the main layout of the GUI 
-		  mainLayout = new VBox(20, header0, buttonsSection);
+		  //mainLayout = new VBox(20, header0, buttonsSection);
+		  mainLayout = new VBox(20, header0, changesAlertLabel0, buttonsSection);
 		    //Set all of the relevant Labels, Photos, and Buttons into center alignment
 			  mainLayout.setPadding(new Insets(10));
 			  mainLayout.setAlignment(Pos.CENTER);
@@ -328,7 +336,23 @@ public class MainPage{
 		  });
 
 
-	    //Load the scene for the LinkFolder Manager
+//[NEW!!]
+//	Do NOT let the user enter in [Enter] / [Return] keys
+
+		//[Entered Key Blocking]: Creating a new LinkFolder
+		//  Blocking:  Return/Enter  key/selecting [Submit] for the user
+		  linkFolderNameTxtBox.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+
+			//Do NOT let the user enter '/n'/ENTER into the TextArea
+			//  Switch focus to the Submit Button if the user tries & the name isn't empty
+			  if(keyPressed.getCode() == KeyCode.ENTER){ keyPressed.consume(); if( !(linkFolderNameTxtBox.getText().isEmpty()) ){ acceptTxtBtn.requestFocus(); } }
+
+			//Else, do nothing
+
+		  });
+
+
+	    //Accept the Name that the user has submitted for a new creating a new LinkFolder
 	  	  acceptTxtBtn.setOnAction(e -> {
 
 
@@ -336,6 +360,9 @@ public class MainPage{
 //	Make sure the user does not enter the name of a linkfolder that already exists
 //		(otherwise it will rewrite all of the file data for the specified LinkFolder)
 
+//[NEW!!]
+			//Return Check if the user enters/tries to submit empty text
+			  if(linkFolderNameTxtBox.getText().isEmpty()){ changesAlertLabel0.setText("*Error, Empty Text Box"); return; }
 
 			//Collect the name of the folder that the user has created (in case they don't use the normal naming conventions)
 			  linkFolderName = linkFolderNameTxtBox.getText();
@@ -744,7 +771,7 @@ public class MainPage{
 		//============================================================================================
 
 		  //[Main Header Label]
-			Label mainHeaderLbl = new Label("Main Page");
+			Label mainHeaderLbl = new Label("Link Manager");
 			//Set the Font of the Label
 			  mainHeaderLbl.getStyleClass().add("welcomeHeader");
 		//============================================================================================
