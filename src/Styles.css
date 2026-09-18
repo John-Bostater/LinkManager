@@ -169,6 +169,37 @@
 }
 
 
+.linkTextBox {
+
+    -fx-padding: 0;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+
+    -fx-font-size: 12px;
+
+}
+
+.linkTextBox.content{
+
+	-fx-padding: 0px;
+
+}
+
+.linkTextBox .scroll-pane {
+
+    -fx-padding: 0;
+	-fx-hbar-policy: never;
+    -fx-vbar-policy: never;
+
+}
+
+.linkTextBox .scroll-pane .viewport {
+
+    -fx-padding: 0;
+
+}
+
+
 .removeLinkColumn{
 
 	-fx-min-width: 75px;

@@ -232,7 +232,6 @@ public class LinkFolder{
 
           //Inform the columns on what String(s) to source
 
-
 //[FIRST TO DO!!]
 //  Make  tableColumn0  the same as  tableColumn1!
 //    (we are going to make links editable via a TextBox in the column similar to the 'daysTextBox'/column)
@@ -240,13 +239,99 @@ public class LinkFolder{
 
           //[Links Column]
             tableColumn0.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[0]));
+
+
+//[LEFT OFF HERE!!]
+
+
+          //[Days Column]: TextArea/Box 
+            tableColumn0.setCellFactory(col -> new TableCell<Object[], String>() {
+
+              //TextBox for the day's of Week Text Area
+                TextArea linkTextBox = new TextArea();
+
+
+              //Action-event handling & Set CSS
+                {
+
+                  //Action-event handling (a user unfocuses from the textArea)
+                    linkTextBox.setOnKeyReleased(keyEntered -> {
+
+
+                      //Rows/Strings to remove from the TableView & LinkFolder File ()
+                        if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
+
+
+                      //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
+                        linkFolderSpreadSheet.getItems().get(getIndex())[0] = linkTextBox.getText();
+
+                      //Populate the updated lines of the LinkFolderFile
+                        if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
+
+                      //Else, Add updatedLinesLinkFolder (BEFORE WE UPDATE IT) to undoLinesLinkFolderFile 
+                        else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
+
+
+//[REMOVE?!?!?]
+//  Empty Link TextArea Check
+//                        if(linkTextBox.getText().isEmpty()){ updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(getIndex())[0], "Everyday") ); }
+
+
+                      //Update the Corresponding row with the updated data
+                        updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", linkTextBox.getText(), (String)linkFolderSpreadSheet.getItems().get(getIndex())[1]) );
+
+
+                      //[DEBUG!!]
+                      //  Print the last version before changes
+                        //System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
+
+
+                      //If the Label already states changes to be saved, return
+                        if(changesAlertLabel.getText().equals("*Changes to be Saved")){ return; }
+
+                      //Else, Update the Label to state that:  *there are changes to be saved
+                        changesAlertLabel.setText("*Changes to be Saved");
+
+
+                    });
+
+
+                  //Set CSS styling
+                    getStyleClass().add("buttonAlign");
+                    getStyleClass().add("linkTextBox");
+
+
+                  //Hard Set styling for TextBox/Area
+                    linkTextBox.setWrapText(false);
+                    linkTextBox.setPrefHeight(5);
+                    linkTextBox.setMinHeight(0);
+                    linkTextBox.setMaxHeight(Double.MAX_VALUE);
+                }
+
+
+              //Update the Item
+              @Override
+                protected void updateItem(String item, boolean empty) {    
+
+                  //Constructor
+                    super.updateItem(item, empty);
+
+
+                  //Set graphic
+                    if(empty){ setGraphic(null); } 
+
+                  //Set graphic
+                    else{ linkTextBox.setText(item); setGraphic(linkTextBox); }
+
+                }
+
+            });
               //Set the CSS of the Column
                 tableColumn0.getStyleClass().add("linksColumn");
 
 
           //[Days Column]: Data
             tableColumn1.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[1]));
-
 
           //[Days Column]: TextArea/Box 
             tableColumn1.setCellFactory(col -> new TableCell<Object[], String>() {
@@ -292,7 +377,6 @@ public class LinkFolder{
 
                       //Else, Update the Label to state that:  *there are changes to be saved
                         changesAlertLabel.setText("*Changes to be Saved");
-
 
                     });
 
@@ -532,8 +616,6 @@ public class LinkFolder{
             });
 
 
-//[LEFT OFF HERE!!]
-
           //[Entered Key Blocking]: Entering the day(s) of week to execute a link
           //  Blocking:  Return/Enter  key/selecting [Submit] for the user
             addLinkToLinkFolderTxt.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
@@ -718,10 +800,10 @@ public class LinkFolder{
                 else if(linkRowsToRemove == null ){ linkRowsToRemove = new ArrayList<>(); }
 
 
-  //[TO DO!!]
-  //
-  //  Change linkRowsToRemove to an ArrayList<short> to store the index of the rows we want to remove (this will match the .txt making removal easier when this index is +1)
-  //    Reverse parse this list to remove those specific index(s) from the String[] containng the files contents
+//[TO DO!!]
+//
+//  Change linkRowsToRemove to an ArrayList<short> to store the index of the rows we want to remove (this will match the .txt making removal easier when this index is +1)
+//    Reverse parse this list to remove those specific index(s) from the String[] containng the files contents
 
 
               //Collect all of the row Objects we want to remove
@@ -797,6 +879,9 @@ public class LinkFolder{
             });
 
 
+//[TO DO!!]
+//  Parse 'updatedLinesLinkFolderFile'  and remove any row(s) containing empty links!!
+
           //Save changes to the .txt file
             saveButton.setOnAction(e -> {
 
@@ -808,6 +893,11 @@ public class LinkFolder{
               //Write the contents of the secondArray to the LinkFolder's .TXT file (this will be the same for every)
               //  The Second array will contain the updated content of the LinkFolder
                 try{
+
+//[TO DO!!]
+//Cleanup updatedLinesLinkFolderFile of it's empty row values here
+                    //Code here..
+
 
                   //Write the New File data to the LinkFolder we currently have open
                     Files.writeString(Path.of(linkFolderFilePath), String.join("\n", updatedLinesLinkFolderFile.toArray(new String[0])));
@@ -836,7 +926,6 @@ public class LinkFolder{
                     System.out.println("CONTENTS SAVED"); 
 
                 }
-
 
               //Catch Errors
                 catch(Exception error){ System.out.println("Error Saving File Contents: " + error); }
