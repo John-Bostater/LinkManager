@@ -28,7 +28,7 @@
 
 	- Allow the user to access Tutorial Videos from the MainPage
 
-	- Allow users to make duplicates/copies of LinkFolder(s)
+	- Allow users to make duplicates/copies of LinkFolder(s)  [Manage & Edit LinkFolders]
 
 */
 
@@ -336,7 +336,8 @@ public class MainPage{
 		  });
 
 
-//[NEW!!]
+
+//[TO DO!!]
 //	Do NOT let the user enter in [Enter] / [Return] keys
 
 		//[Entered Key Blocking]: Creating a new LinkFolder
@@ -356,11 +357,11 @@ public class MainPage{
 	  	  acceptTxtBtn.setOnAction(e -> {
 
 
+
 //[TO DO!!!]
 //	Make sure the user does not enter the name of a linkfolder that already exists
 //		(otherwise it will rewrite all of the file data for the specified LinkFolder)
 
-//[NEW!!]
 			//Return Check if the user enters/tries to submit empty text
 			  if(linkFolderNameTxtBox.getText().isEmpty()){ changesAlertLabel0.setText("*Error, Empty Text Box"); return; }
 
@@ -586,6 +587,15 @@ public class MainPage{
   //Method(s) of the Portals Object/Class
   //------------------------------------------------------------------------------------------------------------------
 
+
+
+//[LEFT OFF HERE!!]
+
+
+//[TO DO!!]
+//	- Allow users to make duplicates/copies of LinkFolder(s)  [Manage & Edit LinkFolders]
+
+
 	//Create the VBox for the Manage Edit Folder selection
 	//	Since we deallocate the VBox so often & call this method from two other locations
 	  private void CreateNewManageEditFolderBox(){
@@ -607,7 +617,7 @@ public class MainPage{
 		//=================================================================
 
 		  //Welcome Label
-			Label welcomeLabel = new Label("Manage & Open LinkFolder(s)");
+			Label welcomeLabel = new Label("Manage & Open LinkFolders");
 
 		  //Alert-Label
 			changesAlertLabel = new Label("");

@@ -14,10 +14,18 @@
   A user can rename LinkFolders
 
 
-[IMPORTANT]:
+[What 'Link(s)' LinkFolder works with]:
 
-  Either create a button that allows a user to save their changes or automatically save the user's changes everytime they make a change to a field
-  
+  - web links:  http(s)
+
+  - Shortcut(s):  .lnk
+
+  - Executable(s):  .exe
+
+  - Batch Script(s):  .bat
+
+  - //OTHER TYPES HERE!!
+
 
 [Data Entry Fields]: 
   - LinkFolder Name
@@ -163,6 +171,11 @@ public class LinkFolder{
 
           //Set CSS of TextAreas
             renameLinkFolderTxt.getStyleClass().add("renameLinkFolderInput");
+
+
+//[TO DO!!]
+//  Make the input Link Box & Days of Week to Execute Box(s) bigger as copy pasting long links creating a scrollbar makes the links unreadable
+
             addLinkToLinkFolderTxt.getStyleClass().add("linkFolderNameInput");
             daysOfWeekToExecuteLinkTxt.getStyleClass().add("linkFolderNameInput");
         //====================================================================================================
@@ -218,6 +231,12 @@ public class LinkFolder{
 
 
           //Inform the columns on what String(s) to source
+
+
+//[FIRST TO DO!!]
+//  Make  tableColumn0  the same as  tableColumn1!
+//    (we are going to make links editable via a TextBox in the column similar to the 'daysTextBox'/column)
+
 
           //[Links Column]
             tableColumn0.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[0]));
@@ -508,13 +527,40 @@ public class LinkFolder{
                 inputFieldBox.getChildren().add(addLinkToFolderInputBox);
 
               //[DEBUG!!]
-                System.out.println("Loading up:  addLinkToFolderInputBox");
+                //System.out.println("Loading up: " + addLinkToLinkFolderTxt.getText());
 
             });
 
 
+//[LEFT OFF HERE!!]
+
+          //[Entered Key Blocking]: Entering the day(s) of week to execute a link
+          //  Blocking:  Return/Enter  key/selecting [Submit] for the user
+            addLinkToLinkFolderTxt.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+
+              //Do NOT let the user enter '/n'/ENTER into the TextArea
+              //  Switch focus to the Submit Button if the user tries & the name isn't empty
+                if(keyPressed.getCode() == KeyCode.ENTER){ keyPressed.consume(); if( !(addLinkToLinkFolderTxt.getText().isEmpty()) ){ submitLinkButton.requestFocus(); } }
+
+              //Else, do nothing
+
+            });
+
           //Clear any default text: Add Link Here
             addLinkToLinkFolderTxt.setOnMouseClicked(e -> { if(addLinkToLinkFolderTxt.getText().equals("Add Link Here")){ addLinkToLinkFolderTxt.setText(""); } });
+
+
+          //[Entered Key Blocking]: Entering the day(s) of week to execute a link
+          //  Blocking:  Return/Enter  key/selecting [Submit] for the user
+            daysOfWeekToExecuteLinkTxt.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+
+              //Do NOT let the user enter '/n'/ENTER into the TextArea
+              //  Switch focus to the Submit Button if the user tries & the name isn't empty
+                if(keyPressed.getCode() == KeyCode.ENTER){ keyPressed.consume(); if( !(daysOfWeekToExecuteLinkTxt.getText().isEmpty()) ){ submitLinkButton.requestFocus(); } }
+
+              //Else, do nothing
+
+            });
 
           //Clear any default text: Days of Week to Execute Link
             daysOfWeekToExecuteLinkTxt.setOnMouseClicked(e -> { if(daysOfWeekToExecuteLinkTxt.getText().equals("Days of Week To Execute Link")){ daysOfWeekToExecuteLinkTxt.setText(""); } });
@@ -524,8 +570,9 @@ public class LinkFolder{
             submitLinkButton.setOnAction(e0 -> {
 
 //[TO DO!!]
-//  Add handlers if the user leaves the [Days of Week to Execute Link   empty or contains default text]
-//    Set the Days of Week to Execute link empty if the above case is true (a user doesn't always need to specify when)
+//  Add a handler to catch mistakes in the user's date format, if any exist ('formatting' being:  Mon/Tue/etc. ), if there are errors, we will use "Everyday"
+//    Add a handler to make sure weblinks (https) & machine path(s) (C:\)  follow correct syntax/exist!
+//    Parse  Link  &  Days of Week txt & ensure correct syntax is being used!!
 
 
               //Check if a Link has been Entered, this can be either a Web Link ("http || https") OR a link to a Local App (".exe || .lnk")
@@ -548,9 +595,6 @@ public class LinkFolder{
                 if(changesAlertLabel.getText().isEmpty()){ changesAlertLabel.setText("*Changes to be Saved"); }
 
 
-//[TO DO!!]
-//  Add a handler to catch mistakes in the user's date format, if any exist ('formatting' being:  Mon/Tue/etc. )
-
               //['Everyday' Fill/Return Check]
                 if( daysOfWeekToExecuteLinkTxt.getText().equals("Days of Week To Execute Link") || daysOfWeekToExecuteLinkTxt.getText().isEmpty() ){
 
@@ -560,7 +604,6 @@ public class LinkFolder{
                   //Add the new Link to the TableView/LinkFolderSpreadsheet
                     linkFolderSpreadSheet.getItems().add(new String[]{addLinkToLinkFolderTxt.getText(), "Everyday", "false"});
 
-//[NEW!!]
                   //Clear the Enter Link TextArea
                     addLinkToLinkFolderTxt.clear();
 
@@ -569,8 +612,7 @@ public class LinkFolder{
 
                 }
 
-
-              //Else, add what the user has added
+              //Else, add what the user has added (do a Day(s) of Week Syntax check here!)
 
               //Update  updatedLinesLinkFolderFile  <ArrayList String[]>  to contain/stage the new link to be saved
                 updatedLinesLinkFolderFile.add( String.join("\t", addLinkToLinkFolderTxt.getText(), daysOfWeekToExecuteLinkTxt.getText()) );
@@ -579,17 +621,11 @@ public class LinkFolder{
                 linkFolderSpreadSheet.getItems().add(new String[]{addLinkToLinkFolderTxt.getText(), daysOfWeekToExecuteLinkTxt.getText(), "false"});
 
 
-//[NEW!!]
               //Clear the Enter Link TextArea
                 addLinkToLinkFolderTxt.clear();
 
             });
 
-
-
-//[LEFT OFF HERE!!]
-
-//[NEW!!]
 
           //[Entered Key Blocking]: Renaming a LinkFolder
           //  Blocking:  Return/Enter  key/selecting [Submit] for the user
@@ -779,18 +815,21 @@ public class LinkFolder{
                   //Update read of the LinkFolder file's contents
                     linesOfLinkFolderFile = updatedLinesLinkFolderFile.toArray(new String[0]); 
 
-                  //Update the Label informing the user
-                    if(changesAlertLabel.getText().equals("*Changes to be Saved")){ changesAlertLabel.setText(""); }
-
-                  //Remove any existing items from the HBox: inputFieldBox
-                    if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
-
-
                   //Clear the contents of the undoLinesLinkFolderFileArray (if they exist)
                     undoLinesLinkFolderFileArray.clear();
 
                   //Clear & RePopulate the linkFolderSpreadSheet
                     linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet();
+
+                  //Clear the TextBox for adding a new link
+                    addLinkToLinkFolderTxt.clear();
+
+
+                  //Update the Label informing the user
+                    if(changesAlertLabel.getText().equals("*Changes to be Saved")){ changesAlertLabel.setText(""); }
+
+                  //Remove any existing items from the HBox: inputFieldBox
+                    if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
 
 
                   //[DEBUG!!]

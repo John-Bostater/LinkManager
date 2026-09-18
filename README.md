@@ -27,4 +27,20 @@ The Desktop application will allow users to:
 
 - Save a **LinkFolder** shortcut to the user's desktop to allow them to open every link contained within it! (use command line arguments to do this via the command line?, we'l have to see) These shortcuts may end up being a .bat with a single command
 
+
+
+# [What LinkFolder works with]:
+
+- web links:  http(s)
+
+- Shortcut(s):  .lnk
+
+- Executable(s):  .exe
+
+- Batch Script(s):  .bat
+
+- & more!
+
+
+
 Track **LinkFolder**(s) with JSON
