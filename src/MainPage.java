@@ -232,7 +232,7 @@ public class MainPage{
 
 
 	  //Create the 'Enter name for New LinkFolder' Scene/Page (below this line)
-	  //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+	  //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 
 	  //Count all of the LinkFolders the user has created previously (helps with default naming)
@@ -542,7 +542,7 @@ public class MainPage{
 
 				  //Corrupt File Catch
 				  //	Open the LinkFolder Selected
-					try{ linkFolder.OpenLinkFolder(linkFolderDirString + tableRow.getItem()[0] + ".txt"); }
+					try{ linkFolder.OpenLinkFolder(linkFolderDirString + tableRow.getItem()[0] + ".txt"); linkFolderSpreadSheet.refresh(); }
 
 				  //Error Catch
 					catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", tableRow.getItem()[0]) ); }
@@ -647,7 +647,7 @@ public class MainPage{
 				if(linkFolder == null && primeStage != null){ linkFolder = new LinkFolder(primeStage, this); }
 
 			  //Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
-				try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); }
+				try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); }
 
 			  //Catch File Errors
 				catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); }

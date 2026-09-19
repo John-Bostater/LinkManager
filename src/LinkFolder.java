@@ -118,7 +118,10 @@ public class LinkFolder{
       private ArrayList<ArrayList<String>> undoLinesLinkFolderFileArray;
 
     //Track the number/index of a row the user has currently selected
-      short rowSelectedToOpen = -1;
+      private short rowSelectedToOpen = -1;
+
+    //Flags
+      private boolean linksEditableFlag = false;
 
   //-----------------------------------------------------------------------------------------
 
@@ -196,6 +199,10 @@ public class LinkFolder{
           //Open the Link that has been selected
             Button openLinkButton = new Button("Open the Selected Link");
 
+//[NEW!!]
+          //Set all Link's in the LinkFolder as editable
+            Button setLinksAsEditableButton = new Button("Set Links As Editable");
+
           //Remove all of the links that have been marked (radio buttons pressed)
             Button removeLinksButton = new Button("Remove All Marked Links");
 
@@ -229,33 +236,35 @@ public class LinkFolder{
             TableColumn<Object[], String> tableColumn1 = new TableColumn<>("Day(s) of Week");
             TableColumn<Object[], RadioButton> tableColumn2 = new TableColumn<>("Remove");
 
-
-          //Inform the columns on what String(s) to source
-
-//[FIRST TO DO!!]
-//  Make  tableColumn0  the same as  tableColumn1!
-//    (we are going to make links editable via a TextBox in the column similar to the 'daysTextBox'/column)
+          //Define the content of the Columns
 
 
           //[Links Column]
             tableColumn0.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[0]));
 
-
-//[LEFT OFF HERE!!]
-
-
-          //[Days Column]: TextArea/Box 
+          //[Links Column]: TextArea/Box 
             tableColumn0.setCellFactory(col -> new TableCell<Object[], String>() {
 
-              //TextBox for the day's of Week Text Area
+              //TextBox for the Link's Text Area
                 TextArea linkTextBox = new TextArea();
 
 
               //Action-event handling & Set CSS
                 {
 
+//[NEW!!]
+                  //Hard set the styling (allows us to turn on & off TextArea(s))
+                    linkTextBox.setStyle("-fx-background-color: transparent;" + "-fx-control-inner-background: transparent;" + "-fx-text-inner-color: black;");
+
+
                   //Action-event handling (a user unfocuses from the textArea)
                     linkTextBox.setOnKeyReleased(keyEntered -> {
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  Add a return check if the user uses navigational arrows (Left Right), presses CTRL, SHIFT, etc!
+//    {since this accidentally stages changes}
 
 
                       //Rows/Strings to remove from the TableView & LinkFolder File ()
@@ -272,18 +281,8 @@ public class LinkFolder{
                         else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
 
 
-//[REMOVE?!?!?]
-//  Empty Link TextArea Check
-//                        if(linkTextBox.getText().isEmpty()){ updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(getIndex())[0], "Everyday") ); }
-
-
                       //Update the Corresponding row with the updated data
                         updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", linkTextBox.getText(), (String)linkFolderSpreadSheet.getItems().get(getIndex())[1]) );
-
-
-                      //[DEBUG!!]
-                      //  Print the last version before changes
-                        //System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
 
 
                       //If the Label already states changes to be saved, return
@@ -297,15 +296,24 @@ public class LinkFolder{
 
 
                   //Set CSS styling
-                    getStyleClass().add("buttonAlign");
                     getStyleClass().add("linkTextBox");
+
+                  //Set ClassName/Object for the TextArea/Box
+                    linkTextBox.getStyleClass().add("linkTextBox");
 
 
                   //Hard Set styling for TextBox/Area
                     linkTextBox.setWrapText(false);
                     linkTextBox.setPrefHeight(5);
-                    linkTextBox.setMinHeight(0);
+                    linkTextBox.setMinHeight(5);
                     linkTextBox.setMaxHeight(Double.MAX_VALUE);
+  
+
+                  //Set the Link TextArea as NON editable by default
+                    linkTextBox.setEditable(false);
+                    linkTextBox.setMouseTransparent(true);
+                    linkTextBox.setFocusTraversable(false);
+
                 }
 
 
@@ -346,6 +354,11 @@ public class LinkFolder{
                   //Action-event handling (a user unfocuses from the textArea)
                     daysTextBox.setOnKeyReleased(keyEntered -> {
 
+//[TO DO!!]
+//  Add a return check if the user uses navigational arrows (Left Right), presses CTRL, SHIFT, etc!
+//    {since this accidentally stages changes}
+
+
                       //Rows/Strings to remove from the TableView & LinkFolder File ()
                         if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
 
@@ -382,7 +395,6 @@ public class LinkFolder{
 
 
                   //Set CSS styling
-                    getStyleClass().add("buttonAlign");
                     getStyleClass().add("daysTextBox");
 
 
@@ -734,6 +746,82 @@ public class LinkFolder{
             });
 
 
+
+//[LEFT OFF HERE!!]
+
+//[NEW!!]
+//*
+
+          //Button to allow the user to make all of the links in the LinkFolder editable
+            setLinksAsEditableButton.setOnAction(e -> {
+
+
+              //Do NOT Create a method, just do all the logic here
+              //  All making a Link non-editable does is allow a user to be able to open selected links
+              //    & switch between that & making links editable/activating the:  linkTextBox
+
+
+              //Do a flag check, if flag is ON make all links NOT Editable
+                if(linksEditableFlag){
+
+                  //[DEBUG!!]
+                    System.out.println("Links Set as NOT Editable");
+
+                  //Access the linkFolderSpreadSheet and find LinkTextArea(s) via the class applied
+                    for(Node parsedNode : linkFolderSpreadSheet.lookupAll(".linkTextBox")){
+
+
+                      //Identify TextArea(s)
+                        if(parsedNode instanceof TextArea linkTextBox){
+
+                          //Update the Styling & set the TextArea as  Non-Selectable
+                            linkTextBox.setStyle("-fx-background-color: transparent;" + "-fx-control-inner-background: transparent;" + "-fx-text-inner-color: black;");
+                            linkTextBox.setEditable(false);
+                            linkTextBox.setMouseTransparent(true);
+                            linkTextBox.setFocusTraversable(false);
+
+                        }
+
+                    }
+
+
+                  //Update the flag (Links are NOW Editable)
+                    linksEditableFlag = false; 
+
+                  //Do a return!!
+                    return; 
+                }
+
+              //Else, Flag is OFF make all links EDITABLE
+
+              //[DEBUG!!]
+                System.out.println("Links Set as EDITABLE");
+
+              //Access the linkFolderSpreadSheet and find LinkTextArea(s) via the class applied
+                for(Node parsedNode : linkFolderSpreadSheet.lookupAll(".linkTextBox")) {
+
+                  //Identify TextArea(s)
+                    if(parsedNode instanceof TextArea linkTextBox){
+
+                      //Update the Styling & set the TextArea as  Non-Selectable
+                        linkTextBox.setEditable(true);
+                        linkTextBox.setMouseTransparent(false);
+                        linkTextBox.setFocusTraversable(true);
+//                        linkTextBox.setStyle("-fx-background-color: white;" + "-fx-control-inner-background: white;" + "-fx-text-inner-color: black;");
+                        linkTextBox.setStyle("-fx-background-color: transparent;" + "-fx-control-inner-background: transparent;" + "-fx-text-inner-color: black;");
+
+                    }
+
+                }
+
+              //Update the flag (Links are NOW Editable)
+                linksEditableFlag = true; 
+
+            });
+
+//*/
+
+
           //Button to Create a Shortcut on the user's Desktop for the LinkFolder (this shortcut opens all Links in the folder for the day)
             createShortcutButton.setOnAction(e -> {
 
@@ -937,7 +1025,7 @@ public class LinkFolder{
             undoButton.setOnAction(e -> {
 
               //Return case for no data to undo
-                if(undoLinesLinkFolderFileArray.isEmpty()){ System.out.println("NO NEW UNDO STAGED"); return; }
+                if(undoLinesLinkFolderFileArray.isEmpty()){ System.out.println("NO NEW UNDO STAGED"); linkFolderSpreadSheet.refresh(); return; }
 
               //Remove any existing items from the HBox: inputFieldBox
                 if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
@@ -980,10 +1068,10 @@ public class LinkFolder{
 
 
         //Align the Items with HBox(s) & VBox(s)
-        //===============================================================================================================
+        //=========================================================================================================================================================================
 
           //HBox to Align the Functionality Buttons (Go Above the TableView)
-            HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkToFolderButton, createShortcutButton, openLinkButton, removeLinksButton);
+            HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkToFolderButton, createShortcutButton, openLinkButton, setLinksAsEditableButton, removeLinksButton);
               //Set the CSS
                 functionalityButtonBox.getStyleClass().add("buttonAlign");
 
@@ -1010,7 +1098,7 @@ public class LinkFolder{
               //Set the CSS
                 inputFieldBox.getStyleClass().add("buttonAlign");
 
-        //===============================================================================================================
+        //=========================================================================================================================================================================
 
 
         //Define & set the scene
