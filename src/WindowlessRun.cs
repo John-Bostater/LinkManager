@@ -73,9 +73,8 @@ public class WindowlessRun{
 					if( allLinks[i].Split('\t')[1].Contains("Everyday") ){ OpenLink(allLinks[i].Split('\t')[0]); }
 
 
-				  //Else if, check the date with today's to see if we are allowed to execute 
-				  // Split  allLinks[i].Split('\t')[1]  with  '/'  to get the Days of Week we are to execute
-					else if( allLinks[i].Split('\t')[1].Contains("/") ){
+				  //Else, check the date with today's to see if we are allowed to execute (since:  'Everyday'  is the default)
+					else{
 
 					  //Collect all of the dates, parse, execute when there is a match (return) so we don't waste time parsing the rest
 						string[] daysToExecute = allLinks[i].Split('\t')[1].Split('/');
@@ -85,7 +84,7 @@ public class WindowlessRun{
 						foreach(string dayParsed in daysToExecute){
 
 						  //Match in dates check
-							if( dayOfTheWeek.Contains(dayParsed) ){ OpenLink(allLinks[i].Split('\t')[0]); return; }
+							if( dayParsed.Contains(dayOfTheWeek) || dayOfTheWeek.Contains(dayParsed) ){ OpenLink(allLinks[i].Split('\t')[0]); }
 
 						  //Else, continue
 

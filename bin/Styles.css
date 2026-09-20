@@ -49,6 +49,25 @@
 }
 
 
+.editableStatusLabelOff{
+
+	-fx-font-size: 12px;
+	-fx-text-fill: red;
+	-fx-font-style: italic;
+	-fx-font-family: 'Times New Roman';
+
+}
+
+.editableStatusLabelOn{
+
+	-fx-font-size: 12px;
+	-fx-text-fill: green;
+	-fx-font-style: italic;
+	-fx-font-family: 'Times New Roman';
+
+}
+
+
 .linkFolderNameInput{
 
 	-fx-font-size: 14px;
@@ -79,10 +98,43 @@
 }
 
 
+.buttonAlign{
+
+	-fx-alignment: center;
+
+}
+
+
+/*[LinkFolderSpreadSheet]
+*********************************************************************************************************************/
+
 .linkSpreadSheet{
 
 	/* Width = summation of the widths of columns 0 to columnN	*/
 
+/*
+	-fx-min-width: 450px;
+	-fx-max-width: 450px;
+
+	-fx-min-height: 250px;
+	-fx-max-height: 250px;
+
+
+	-fx-min-width: 600px;
+	-fx-max-width: 600px;
+*/
+
+	-fx-min-width: 500px;
+	-fx-max-width: 500px;	
+
+	-fx-min-height: 300px;
+	-fx-max-height: 300px;
+
+}
+
+.linkSpreadSheet0{
+
+	/* Width = summation of the widths of columns 0 to columnN	*/
 	-fx-min-width: 450px;
 	-fx-max-width: 450px;
 	
@@ -92,22 +144,24 @@
 }
 
 
-.buttonAlign{
-
-	-fx-alignment: center;
-
-}
-
-
+/*LINKFOLDER*/
 .linksColumn{
 
-	-fx-min-width: 250px;
-	-fx-pref-width: 250px;
-	-fx-max-width: 250px;
+/*
+
+	-fx-min-width: 375px;
+	-fx-pref-width: 375px;
+	-fx-max-width: 375px;
+*/
+
+
+	-fx-min-width: 300px;
+	-fx-pref-width: 300px;
+	-fx-max-width: 300px;
 
 }
 
-
+/*MANAGE LINKFOLDERS*/
 .linksColumn0{
 
 	-fx-min-width: 375px;
@@ -119,21 +173,40 @@
 
 .daysColumn{
 
+/*
+
+	-fx-min-width: 150px;
+	-fx-pref-width: 150px;
+	-fx-max-width: 150px;
+
+*/
 	-fx-min-width: 125px;
 	-fx-pref-width: 125px;
 	-fx-max-width: 125px;
 
 	-fx-alignment: center;
 
-
-/*
-*/
-
 }
 
 .daysColumn .label{
 
 	-fx-text-fill: blue;
+
+}
+
+.removeLinkColumn{
+
+/*
+*/
+	-fx-min-width: 75px;
+	-fx-pref-width: 75px;
+	-fx-max-width: 75px;
+
+}
+
+.removeLinkColumn .label{
+
+	-fx-text-fill: #c61212;
 
 }
 
@@ -200,20 +273,10 @@
 }
 
 
-.removeLinkColumn{
 
-	-fx-min-width: 75px;
-	-fx-pref-width: 75px;
-	-fx-max-width: 75px;
 
-}
-
-.removeLinkColumn .label{
-
-	-fx-text-fill: #c61212;
-
-}
-
+/*[Header(s)]
+*********************************************************************************************************************/
 
 .newLinkFolderHeader{
 
@@ -235,6 +298,9 @@
 
 }
 
+
+/*[Button(s)]
+*********************************************************************************************************************/
 
 .regularButton{
 

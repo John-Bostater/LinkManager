@@ -7,6 +7,9 @@ REM [Date]: 7/24/26
 REM [Description]: Uninstall the program & all of it's data
 
 
+REM Have this script move itself back by one directory, it will now be in (C:\Users\%USERNAME%\AppData\Local\) then delete the LinkManager Dir
+REM		After deleting that DIR, Self-destruct this script
+
 REM Delete Application files & folder relating to the program  (if it exists)
 if exist "C:\Users\%USERNAME%\AppData\Local\LinkManager" (
 

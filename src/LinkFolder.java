@@ -84,7 +84,7 @@ public class LinkFolder{
       private Scene linkFolderScene;
 
     //Labels
-      private Label mainTitle, changesAlertLabel, linkNameLabel, urlNameLabel, dayNameLabel, removeLinkLabel;
+      private Label mainTitle, changesAlertLabel, linkNameLabel, editableStatusLabel, dayNameLabel, removeLinkLabel;
 
     //TableView/SpreadSheet
       private TableView<Object[]> linkFolderSpreadSheet;
@@ -147,7 +147,7 @@ public class LinkFolder{
 
 
         //[Labels]
-        //============================================================
+        //=======================================================================
 
           //[Main Title] - The LinkFolder's name
             mainTitle = new Label("<LinkFolder Name>");
@@ -157,7 +157,11 @@ public class LinkFolder{
             changesAlertLabel = new Label("");
               changesAlertLabel.getStyleClass().add("changesAlertLabel");
 
-        //============================================================
+          //[Editable Link(s) Status Label]
+            editableStatusLabel = new Label("Off");
+              editableStatusLabel.getStyleClass().add("editableStatusLabelOff");
+
+        //=======================================================================
 
 
         //[TextArea(s)]
@@ -199,7 +203,6 @@ public class LinkFolder{
           //Open the Link that has been selected
             Button openLinkButton = new Button("Open the Selected Link");
 
-//[NEW!!]
           //Set all Link's in the LinkFolder as editable
             Button setLinksAsEditableButton = new Button("Set Links As Editable");
 
@@ -252,7 +255,6 @@ public class LinkFolder{
               //Action-event handling & Set CSS
                 {
 
-//[NEW!!]
                   //Hard set the styling (allows us to turn on & off TextArea(s))
                     linkTextBox.setStyle("-fx-background-color: transparent;" + "-fx-control-inner-background: transparent;" + "-fx-text-inner-color: black;");
 
@@ -746,26 +748,27 @@ public class LinkFolder{
             });
 
 
-
 //[LEFT OFF HERE!!]
-
-//[NEW!!]
-//*
 
           //Button to allow the user to make all of the links in the LinkFolder editable
             setLinksAsEditableButton.setOnAction(e -> {
 
-
-              //Do NOT Create a method, just do all the logic here
-              //  All making a Link non-editable does is allow a user to be able to open selected links
-              //    & switch between that & making links editable/activating the:  linkTextBox
-
+//[TO DO!!]
+//   Have a Green/Red Text for displaying the status of the Links being editable:  GREEN = YES, EDITABLE   RED = NO, NOT EDITABLE
 
               //Do a flag check, if flag is ON make all links NOT Editable
                 if(linksEditableFlag){
 
                   //[DEBUG!!]
-                    System.out.println("Links Set as NOT Editable");
+                    //System.out.println("Links Set as NOT Editable");
+
+//[NEW!!]
+                  //Update the On/Off Label to OFF
+                    editableStatusLabel.setText("Off");
+                      //Set the styling of the text to green via the CSS Class
+                        editableStatusLabel.getStyleClass().add("editableStatusLabelOff");
+                        editableStatusLabel.getStyleClass().remove("editableStatusLabelOn");
+
 
                   //Access the linkFolderSpreadSheet and find LinkTextArea(s) via the class applied
                     for(Node parsedNode : linkFolderSpreadSheet.lookupAll(".linkTextBox")){
@@ -795,7 +798,14 @@ public class LinkFolder{
               //Else, Flag is OFF make all links EDITABLE
 
               //[DEBUG!!]
-                System.out.println("Links Set as EDITABLE");
+                //System.out.println("Links Set as EDITABLE");
+
+//[NEW!!]
+              //Update the On/Off Label to ON
+                editableStatusLabel.setText("On");
+                  //Set the styling of the text to green via the CSS Class
+                    editableStatusLabel.getStyleClass().add("editableStatusLabelOn");
+                    editableStatusLabel.getStyleClass().remove("editableStatusLabelOff");
 
               //Access the linkFolderSpreadSheet and find LinkTextArea(s) via the class applied
                 for(Node parsedNode : linkFolderSpreadSheet.lookupAll(".linkTextBox")) {
@@ -807,7 +817,6 @@ public class LinkFolder{
                         linkTextBox.setEditable(true);
                         linkTextBox.setMouseTransparent(false);
                         linkTextBox.setFocusTraversable(true);
-//                        linkTextBox.setStyle("-fx-background-color: white;" + "-fx-control-inner-background: white;" + "-fx-text-inner-color: black;");
                         linkTextBox.setStyle("-fx-background-color: transparent;" + "-fx-control-inner-background: transparent;" + "-fx-text-inner-color: black;");
 
                     }
@@ -818,8 +827,6 @@ public class LinkFolder{
                 linksEditableFlag = true; 
 
             });
-
-//*/
 
 
           //Button to Create a Shortcut on the user's Desktop for the LinkFolder (this shortcut opens all Links in the folder for the day)
@@ -1070,8 +1077,17 @@ public class LinkFolder{
         //Align the Items with HBox(s) & VBox(s)
         //=========================================================================================================================================================================
 
+//[NEW!!]
+          //VBox for the editable Button & it's Label
+            VBox editableLinkButtonBox = new VBox(5, setLinksAsEditableButton, editableStatusLabel);
+              //Set the Styling
+                editableLinkButtonBox.setAlignment(Pos.CENTER);
+                editableLinkButtonBox.setStyle("-fx-padding: 20px 0px 0px 0px;");
+
+
           //HBox to Align the Functionality Buttons (Go Above the TableView)
-            HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkToFolderButton, createShortcutButton, openLinkButton, setLinksAsEditableButton, removeLinksButton);
+//            HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkToFolderButton, createShortcutButton, openLinkButton, setLinksAsEditableButton, removeLinksButton);
+            HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkToFolderButton, createShortcutButton, openLinkButton, editableLinkButtonBox, removeLinksButton);
               //Set the CSS
                 functionalityButtonBox.getStyleClass().add("buttonAlign");
 

@@ -562,7 +562,7 @@ public class MainPage{
 
 	  //Set the CSS Class for the SpreadSheet & The Resize Policy
 		linkFolderSpreadSheet.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-		  linkFolderSpreadSheet.getStyleClass().add("linkSpreadSheet");
+		  linkFolderSpreadSheet.getStyleClass().add("linkSpreadSheet0");
 
 	  //Get rid of default Row selection color
 		linkFolderSpreadSheet.setSelectionModel(null);
