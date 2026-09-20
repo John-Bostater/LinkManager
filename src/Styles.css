@@ -82,6 +82,13 @@
 
 }
 
+.linkFolderNameInput .scroll-pane{
+
+	-fx-hbar-policy: never;	
+	-fx-vbar-policy: never;	
+
+}
+
 
 .renameLinkFolderInput{
 
@@ -94,6 +101,13 @@
 	-fx-min-height: 30px;
 	-fx-pref-height: 30px;
 	-fx-max-height: 30px;
+
+}
+
+.renameLinkFolderInput .scroll-pane{
+
+	-fx-hbar-policy: never;	
+	-fx-vbar-policy: never;	
 
 }
 

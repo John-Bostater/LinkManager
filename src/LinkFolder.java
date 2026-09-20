@@ -178,11 +178,6 @@ public class LinkFolder{
 
           //Set CSS of TextAreas
             renameLinkFolderTxt.getStyleClass().add("renameLinkFolderInput");
-
-
-//[TO DO!!]
-//  Make the input Link Box & Days of Week to Execute Box(s) bigger as copy pasting long links creating a scrollbar makes the links unreadable
-
             addLinkToLinkFolderTxt.getStyleClass().add("linkFolderNameInput");
             daysOfWeekToExecuteLinkTxt.getStyleClass().add("linkFolderNameInput");
         //====================================================================================================
@@ -264,9 +259,16 @@ public class LinkFolder{
 
 //[LEFT OFF HERE!!]
 
-//[TO DO!!]
-//  Add a return check if the user uses navigational arrows (Left Right), presses CTRL, SHIFT, etc!
-//    {since this accidentally stages changes}
+
+//[NEW!!]
+//  (Make this a method later on?)
+                      //Key-Blocking/Stage-Blocking
+                      //  [Shift]  [Ctrl]  [Left]  [Right]
+                        if(    (keyEntered.getCode() == KeyCode.LEFT) || (keyEntered.getCode() == KeyCode.RIGHT)
+                            || (keyEntered.getCode() == KeyCode.UP) || (keyEntered.getCode() == KeyCode.DOWN)
+                            || (keyEntered.getCode() == KeyCode.SHIFT) || (keyEntered.getCode() == KeyCode.CONTROL)
+                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A)
+                        ){ System.out.println("Blocked Key"); return; }
 
 
                       //Rows/Strings to remove from the TableView & LinkFolder File ()
@@ -356,9 +358,14 @@ public class LinkFolder{
                   //Action-event handling (a user unfocuses from the textArea)
                     daysTextBox.setOnKeyReleased(keyEntered -> {
 
-//[TO DO!!]
-//  Add a return check if the user uses navigational arrows (Left Right), presses CTRL, SHIFT, etc!
-//    {since this accidentally stages changes}
+//[NEW!!]
+                      //Key-Blocking/Stage-Blocking
+                      //  [Shift]  [Ctrl]  [Left]  [Right]
+                        if(    (keyEntered.getCode() == KeyCode.LEFT) || (keyEntered.getCode() == KeyCode.RIGHT)
+                            || (keyEntered.getCode() == KeyCode.UP) || (keyEntered.getCode() == KeyCode.DOWN)
+                            || (keyEntered.getCode() == KeyCode.SHIFT) || (keyEntered.getCode() == KeyCode.CONTROL)
+                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A)
+                        ){ System.out.println("Blocked Key"); return; }
 
 
                       //Rows/Strings to remove from the TableView & LinkFolder File ()
@@ -506,9 +513,6 @@ public class LinkFolder{
 
                       //[DEBUG!!]
                         System.out.println("Double Clicking on a Link!\n");
-
-//[TO DO!!]
-//  Check the date of the link we want to execute & only execute if it aligns with today's date (TO IMPLEMENT)
 
 
                       //Call upon method for opening a given Link
@@ -748,8 +752,6 @@ public class LinkFolder{
             });
 
 
-//[LEFT OFF HERE!!]
-
           //Button to allow the user to make all of the links in the LinkFolder editable
             setLinksAsEditableButton.setOnAction(e -> {
 
@@ -762,7 +764,6 @@ public class LinkFolder{
                   //[DEBUG!!]
                     //System.out.println("Links Set as NOT Editable");
 
-//[NEW!!]
                   //Update the On/Off Label to OFF
                     editableStatusLabel.setText("Off");
                       //Set the styling of the text to green via the CSS Class
@@ -800,7 +801,6 @@ public class LinkFolder{
               //[DEBUG!!]
                 //System.out.println("Links Set as EDITABLE");
 
-//[NEW!!]
               //Update the On/Off Label to ON
                 editableStatusLabel.setText("On");
                   //Set the styling of the text to green via the CSS Class
@@ -1064,6 +1064,21 @@ public class LinkFolder{
               //Repopulate the Rows & UpdatedLines
                 PopulateLinkFolderSpreadSheet(); PopulateUpdatedLines();
 
+
+//[TO DO!!]
+//  Remove Below code if it's just too much (clears up phantom selection error tho)
+
+              //Refresh the SpreadSheet (sometimes creates a phantom selection)
+                linkFolderSpreadSheet.refresh();
+
+              //Update Link Editability status
+                editableStatusLabel.setText("Off");
+                  editableStatusLabel.getStyleClass().remove("editableStatusLabelOn");
+                  editableStatusLabel.getStyleClass().add("editableStatusLabelOff");
+
+              //Turn off flag too
+                linksEditableFlag = false;
+
             });
 
 
@@ -1077,7 +1092,6 @@ public class LinkFolder{
         //Align the Items with HBox(s) & VBox(s)
         //=========================================================================================================================================================================
 
-//[NEW!!]
           //VBox for the editable Button & it's Label
             VBox editableLinkButtonBox = new VBox(5, setLinksAsEditableButton, editableStatusLabel);
               //Set the Styling
@@ -1086,7 +1100,6 @@ public class LinkFolder{
 
 
           //HBox to Align the Functionality Buttons (Go Above the TableView)
-//            HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkToFolderButton, createShortcutButton, openLinkButton, setLinksAsEditableButton, removeLinksButton);
             HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkToFolderButton, createShortcutButton, openLinkButton, editableLinkButtonBox, removeLinksButton);
               //Set the CSS
                 functionalityButtonBox.getStyleClass().add("buttonAlign");
