@@ -259,8 +259,6 @@ public class LinkFolder{
 
 //[LEFT OFF HERE!!]
 
-
-//[NEW!!]
 //  (Make this a method later on?)
                       //Key-Blocking/Stage-Blocking
                       //  [Shift]  [Ctrl]  [Left]  [Right]
@@ -357,8 +355,6 @@ public class LinkFolder{
 
                   //Action-event handling (a user unfocuses from the textArea)
                     daysTextBox.setOnKeyReleased(keyEntered -> {
-
-//[NEW!!]
                       //Key-Blocking/Stage-Blocking
                       //  [Shift]  [Ctrl]  [Left]  [Right]
                         if(    (keyEntered.getCode() == KeyCode.LEFT) || (keyEntered.getCode() == KeyCode.RIGHT)
@@ -755,14 +751,10 @@ public class LinkFolder{
           //Button to allow the user to make all of the links in the LinkFolder editable
             setLinksAsEditableButton.setOnAction(e -> {
 
-//[TO DO!!]
-//   Have a Green/Red Text for displaying the status of the Links being editable:  GREEN = YES, EDITABLE   RED = NO, NOT EDITABLE
 
-              //Do a flag check, if flag is ON make all links NOT Editable
+              //Do a flag check, if flag is ON make all  [Links NOT Editable]
                 if(linksEditableFlag){
 
-                  //[DEBUG!!]
-                    //System.out.println("Links Set as NOT Editable");
 
                   //Update the On/Off Label to OFF
                     editableStatusLabel.setText("Off");
@@ -773,7 +765,6 @@ public class LinkFolder{
 
                   //Access the linkFolderSpreadSheet and find LinkTextArea(s) via the class applied
                     for(Node parsedNode : linkFolderSpreadSheet.lookupAll(".linkTextBox")){
-
 
                       //Identify TextArea(s)
                         if(parsedNode instanceof TextArea linkTextBox){
@@ -796,10 +787,8 @@ public class LinkFolder{
                     return; 
                 }
 
-              //Else, Flag is OFF make all links EDITABLE
 
-              //[DEBUG!!]
-                //System.out.println("Links Set as EDITABLE");
+              //Else, Flag is OFF make all  [Links EDITABLE]
 
               //Update the On/Off Label to ON
                 editableStatusLabel.setText("On");
@@ -974,9 +963,6 @@ public class LinkFolder{
             });
 
 
-//[TO DO!!]
-//  Parse 'updatedLinesLinkFolderFile'  and remove any row(s) containing empty links!!
-
           //Save changes to the .txt file
             saveButton.setOnAction(e -> {
 
@@ -989,9 +975,12 @@ public class LinkFolder{
               //  The Second array will contain the updated content of the LinkFolder
                 try{
 
-//[TO DO!!]
-//Cleanup updatedLinesLinkFolderFile of it's empty row values here
-                    //Code here..
+                  //Catch Errors/empty rows & remove them
+                  //  Parse all of the [updatedLinesLinkFolderFile]  from index 1 onward (0th contains the LinkFolder's Name)
+                    for(short i=1; i < updatedLinesLinkFolderFile.size(); i++){ if(updatedLinesLinkFolderFile.get(i).length() <= 9){ updatedLinesLinkFolderFile.remove(i); } }
+
+                  //[Do a Check of the final item]  (check for size 2 bc of 0th line containing the LinkFolder's title)
+                    if(updatedLinesLinkFolderFile.size() == 2 && updatedLinesLinkFolderFile.get(1).length() <= 9){ System.out.println("REMOVING LAST ROW"); updatedLinesLinkFolderFile.remove(1); }
 
 
                   //Write the New File data to the LinkFolder we currently have open
@@ -1015,6 +1004,22 @@ public class LinkFolder{
 
                   //Remove any existing items from the HBox: inputFieldBox
                     if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
+
+
+//[TO DO!!]
+//  Remove Below code if it's just too much (clears up phantom selection error tho)
+
+                  //Refresh the SpreadSheet (sometimes creates a phantom selection)
+                    linkFolderSpreadSheet.refresh();
+
+//[NEW!!]
+                  //Update Link Editability status
+                    editableStatusLabel.setText("Off");
+                      editableStatusLabel.getStyleClass().remove("editableStatusLabelOn");
+                      editableStatusLabel.getStyleClass().add("editableStatusLabelOff");
+
+                  //Turn off flag too
+                    linksEditableFlag = false;
 
 
                   //[DEBUG!!]
@@ -1070,6 +1075,8 @@ public class LinkFolder{
 
               //Refresh the SpreadSheet (sometimes creates a phantom selection)
                 linkFolderSpreadSheet.refresh();
+
+//[NEW!!]
 
               //Update Link Editability status
                 editableStatusLabel.setText("Off");

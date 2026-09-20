@@ -83,7 +83,8 @@ public class Main extends Application{
 
 heapMonitor.setDaemon(true);
 heapMonitor.start();
-*/
+
+//*/
 //==========================================
 
 

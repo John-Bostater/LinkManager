@@ -531,10 +531,6 @@ public class MainPage{
 			  //If a double-click is detected, Open the Selected LinkFolder
 				if(e0.getClickCount() == 2 && !tableRow.isEmpty()){ 
 
-				  //Set Old Scenes & Box(s) to null
-					mainPage = null; 
-					manageEditFolderBox = null; 
-
 				  //Create a new LinkFolder if necessary
 				  //	Diagnostic
 					if(linkFolder == null && primeStage != null){ linkFolder = new LinkFolder(primeStage, this); }
@@ -545,8 +541,10 @@ public class MainPage{
 					try{ linkFolder.OpenLinkFolder(linkFolderDirString + tableRow.getItem()[0] + ".txt"); linkFolderSpreadSheet.refresh(); }
 
 				  //Error Catch
-					catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", tableRow.getItem()[0]) ); }
+					catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", tableRow.getItem()[0]) ); return; }
 
+				  //Set the pages to null (LinkFolder successfully opened)
+					mainPage = null; manageEditFolderBox = null;
 
 				}	
 
@@ -713,7 +711,7 @@ public class MainPage{
 
 
 		  //[Go Back/Exit]
-			goBackButton.setOnAction(e-> { mainPage.setRoot(buttonBox); });
+			goBackButton.setOnAction(e-> { linkFolderSpreadSheet.refresh(); changesAlertLabel.setText(""); mainPage.setRoot(buttonBox); });
 
 		//=========================================================================
 
