@@ -97,8 +97,12 @@ public class MainPage{
 	  private LinkFolder linkFolder;
 
 
-	//Object for the Settings Page
-	  //private SettingsPage settingsPage;
+	//Object for the Settings Object:  Displaying Scene for editing settings
+	  //private Settings settingsObject;
+
+
+	//Object for the Tutorials Object:	Displaying Scene for Showing Tutorials or Selecting Tutorials to view
+	  //private Tutorials tutorialsObject;
 
 
 	//SpreadSheet/TableView containing existing LinkFolder(s)
@@ -342,10 +346,6 @@ public class MainPage{
 		  });
 
 
-
-//[TO DO!!]
-//	Do NOT let the user enter in [Enter] / [Return] keys
-
 		//[Entered Key Blocking]: Creating a new LinkFolder
 		//  Blocking:  Return/Enter  key/selecting [Submit] for the user
 		  linkFolderNameTxtBox.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
@@ -416,10 +416,6 @@ public class MainPage{
 			//Catch Errors with IO
 			  catch(IOException ioError){ changesAlertLabel.setText("LinkFolder File Data Corrupted"); }
 
-
-			//[DEBUG!!]
-			  //System.out.println(linkFolderName);  
-
 	  	  }); 
 	  	
 	  	
@@ -453,7 +449,6 @@ public class MainPage{
 	  //  Create a String of the Path for doing such
 		linkFolderDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\", System.getProperty("user.name"));	
 
-//[NEW!!]
 	  //String pointing to the Backup-LinkFolder(s) Directory (used later, but just creating it now)
 		backupFolderDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\Backup-LinkFolders\\", System.getProperty("user.name"));	
 
@@ -551,9 +546,8 @@ public class MainPage{
 				  //Set the pages to null (LinkFolder successfully opened)
 					mainPage = null; manageEditFolderBox = null;
 
-//[NEW!!]
 
-//[MAY REMOVE OR MAKE OPTIONAL SETTING LATER!!]
+//[IMPLEMENT A USER SETTINGS CHECK HERE]
 				  //Delete backup LinkFolders
 					//DeleteBackupLinkFolders();
 
@@ -598,20 +592,14 @@ public class MainPage{
 
 
 
-//[LEFT OFF HERE!!]
-
-
 //[TO DO!!]
 //	- Allow users to make duplicates/copies of LinkFolder(s)  [Manage & Edit LinkFolders]
-//
-//	- Save copy(s) of files the user has deleted (allow the to undo!)
 
 
 	//Create the VBox for the Manage Edit Folder selection
 	//	Since we deallocate the VBox so often & call this method from two other locations
 	  private void CreateNewManageEditFolderBox(){
 
-//[NEW!!]
 
 		//[Instantiation]
 		  if(deletedLinkFoldersStack == null){ deletedLinkFoldersStack = new Stack<>(); }
@@ -626,7 +614,6 @@ public class MainPage{
 		  //Button to Delete all Selected LinkFolder(s)
 			Button deleteLinkFoldersButton = new Button("Delete Selected LinkFolder(s)");
 
-//[NEW!!]
 		  //Button to Undo any Deletions the user has made
 			Button undoDeletionButton = new Button("Undo");
 
@@ -678,9 +665,8 @@ public class MainPage{
 			  //Set the pages to null (LinkFolder successfully opened)
 				mainPage = null; manageEditFolderBox = null;
 
-//[NEW!!]
 
-//[MAY REMOVE OR MAKE SETTING LATER!!]
+//[IMPLEMENT A USER SETTINGS CHECK HERE]
 			  //Delete backup LinkFolders
 				//DeleteBackupLinkFolders();
 
@@ -703,11 +689,6 @@ public class MainPage{
 				  //LinkFolder is marked for deletion
 					if(parsedRow[1] == "true"){
 
-//[NEW!!]
-
-//[TO DO!!]
-//	Push/Save the Names of the LinkFolder to our String Stack containing the names of deleted files for us to UNDO
-
 
 					  //[Move the File to the Backup/Deletion Dir]
 						try{ 
@@ -729,7 +710,6 @@ public class MainPage{
 							else{ System.out.println("The  BACKUP-LINKFOLDER  Directory already exists"); }
 
 
-//[NEW!!]			
 						  //Try & remove the name from the Stack if it already exists (does nothing if it DNE)
 							deletedLinkFoldersStack.remove( (String)parsedRow[0] );
 
@@ -740,15 +720,7 @@ public class MainPage{
 						  //Move the File to the backup directory
 							Files.move( Path.of(linkFolderDirString + parsedRow[0] + ".txt"), Path.of(backupFolderDirString, parsedRow[0] + ".txt"), StandardCopyOption.REPLACE_EXISTING ); 
 
-			
-
-//[DEBUG!!]
-//See if it worked
-  System.out.println("Deleted LinkFolder New Location: " + deletedLinkFoldersStack.peek());
-
-
 						}
-
 
 					  //Catch File Errors
 						catch(Exception e1){ System.out.println("Trying to delete a LinkFolder file that DNE"); }
@@ -787,7 +759,6 @@ public class MainPage{
 
 			});
 
-//[NEW!!]
 		  //[Undo Deleted Folders]
 			undoDeletionButton.setOnAction(e -> {
 
@@ -830,9 +801,6 @@ public class MainPage{
 
 		//=========================================================================
 
-			
-//[NEW!!]
-//	Updated with the new button (might change positioning of the new button!)
 
 		//HBox to Align Buttons
 		  HBox smallButtonBox = new HBox(10, openLinkFolderButton, undoDeletionButton);
@@ -1003,10 +971,11 @@ public class MainPage{
 	  }
 
 
-//[NEW!!]
+
+//[METHOD WE WILL DO A SETTINGS CHECK ON]
+
 	  //Method that will delete the 'Backup of Deleted LinkFolders'
 	  //  Will execute once the user either Exits  the [Manage & Edit LinkFolders]  Scene via [Exit] or Opening a [LinkFolder]: button & double-click
-///*
 		private void DeleteBackupLinkFolders(){
 
 		  //[Return check]  See if the Directory DNE, return if it doesn't
@@ -1032,7 +1001,7 @@ public class MainPage{
 			catch(Exception deletionError){ System.out.println("Backup Folder Deletion Error: " + deletionError); }
 
 		}
-//*/
+
 
 	//------------------------------------------------------------------------------------------------------------------
 

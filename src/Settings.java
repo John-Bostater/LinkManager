@@ -1,13 +1,14 @@
-
-
 /*
 [Author]: John Bostater
 
-[Start Date]: 9/21/26
+[Creation Date]: 9/21/26
+
+
+[Description]:
+	Settings Page/Object for allowing a user to edit certain program behaviors as they see fit
 
 
 [IDEAS FOR SETTINGS]
-
 
  - Implement a settings  where the user can choose to NOT have back-up LinkFolders clear themselves when the program ends. 
 
@@ -23,7 +24,7 @@ import java.io.*;
 
 
 
-public class SettingsPage{
+public class Settings{
 
 
 }
