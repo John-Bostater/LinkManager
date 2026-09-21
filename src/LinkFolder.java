@@ -249,7 +249,6 @@ public class LinkFolder{
 
               //Action-event handling & Set CSS
                 {
-
                   //Hard set the styling (allows us to turn on & off TextArea(s))
                     linkTextBox.setStyle("-fx-background-color: transparent;" + "-fx-control-inner-background: transparent;" + "-fx-text-inner-color: black;");
 
@@ -257,16 +256,13 @@ public class LinkFolder{
                   //Action-event handling (a user unfocuses from the textArea)
                     linkTextBox.setOnKeyReleased(keyEntered -> {
 
-//[LEFT OFF HERE!!]
-
-//  (Make this a method later on?)
                       //Key-Blocking/Stage-Blocking
                       //  [Shift]  [Ctrl]  [Left]  [Right]
                         if(    (keyEntered.getCode() == KeyCode.LEFT) || (keyEntered.getCode() == KeyCode.RIGHT)
                             || (keyEntered.getCode() == KeyCode.UP) || (keyEntered.getCode() == KeyCode.DOWN)
                             || (keyEntered.getCode() == KeyCode.SHIFT) || (keyEntered.getCode() == KeyCode.CONTROL)
                             || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A)
-                        ){ System.out.println("Blocked Key"); return; }
+                        ){ return; }
 
 
                       //Rows/Strings to remove from the TableView & LinkFolder File ()
@@ -355,13 +351,14 @@ public class LinkFolder{
 
                   //Action-event handling (a user unfocuses from the textArea)
                     daysTextBox.setOnKeyReleased(keyEntered -> {
+
                       //Key-Blocking/Stage-Blocking
                       //  [Shift]  [Ctrl]  [Left]  [Right]
                         if(    (keyEntered.getCode() == KeyCode.LEFT) || (keyEntered.getCode() == KeyCode.RIGHT)
                             || (keyEntered.getCode() == KeyCode.UP) || (keyEntered.getCode() == KeyCode.DOWN)
                             || (keyEntered.getCode() == KeyCode.SHIFT) || (keyEntered.getCode() == KeyCode.CONTROL)
                             || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A)
-                        ){ System.out.println("Blocked Key"); return; }
+                        ){ return; }
 
 
                       //Rows/Strings to remove from the TableView & LinkFolder File ()
@@ -510,6 +507,9 @@ public class LinkFolder{
                       //[DEBUG!!]
                         System.out.println("Double Clicking on a Link!\n");
 
+//[NEW!!]
+                      //Do NOT open the link if the flag (editable Links is ON, since we are editing Links NOT opening them)
+                        if(linksEditableFlag){ return; }
 
                       //Call upon method for opening a given Link
                         CallWindowlessRun( String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N" );
@@ -740,7 +740,7 @@ public class LinkFolder{
             openLinkButton.setOnAction(e -> {
 
               //[Return Check]
-                if(rowSelectedToOpen == -1){ return; }
+                if(rowSelectedToOpen == -1 || linksEditableFlag){ return; }
 
               //Else, call upon the method for opening the given Link
                 CallWindowlessRun( String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N" );
@@ -980,7 +980,7 @@ public class LinkFolder{
                     for(short i=1; i < updatedLinesLinkFolderFile.size(); i++){ if(updatedLinesLinkFolderFile.get(i).length() <= 9){ updatedLinesLinkFolderFile.remove(i); } }
 
                   //[Do a Check of the final item]  (check for size 2 bc of 0th line containing the LinkFolder's title)
-                    if(updatedLinesLinkFolderFile.size() == 2 && updatedLinesLinkFolderFile.get(1).length() <= 9){ System.out.println("REMOVING LAST ROW"); updatedLinesLinkFolderFile.remove(1); }
+                    if(updatedLinesLinkFolderFile.size() == 2 && updatedLinesLinkFolderFile.get(1).length() <= 9){ /*System.out.println("REMOVING LAST ROW");*/ updatedLinesLinkFolderFile.remove(1); }
 
 
                   //Write the New File data to the LinkFolder we currently have open
@@ -1006,13 +1006,9 @@ public class LinkFolder{
                     if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
 
 
-//[TO DO!!]
-//  Remove Below code if it's just too much (clears up phantom selection error tho)
-
                   //Refresh the SpreadSheet (sometimes creates a phantom selection)
                     linkFolderSpreadSheet.refresh();
 
-//[NEW!!]
                   //Update Link Editability status
                     editableStatusLabel.setText("Off");
                       editableStatusLabel.getStyleClass().remove("editableStatusLabelOn");
@@ -1023,7 +1019,7 @@ public class LinkFolder{
 
 
                   //[DEBUG!!]
-                    System.out.println("CONTENTS SAVED"); 
+                    //System.out.println("CONTENTS SAVED"); 
 
                 }
 
@@ -1037,7 +1033,7 @@ public class LinkFolder{
             undoButton.setOnAction(e -> {
 
               //Return case for no data to undo
-                if(undoLinesLinkFolderFileArray.isEmpty()){ System.out.println("NO NEW UNDO STAGED"); linkFolderSpreadSheet.refresh(); return; }
+                if(undoLinesLinkFolderFileArray.isEmpty()){ linkFolderSpreadSheet.refresh(); return; }
 
               //Remove any existing items from the HBox: inputFieldBox
                 if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
@@ -1070,13 +1066,8 @@ public class LinkFolder{
                 PopulateLinkFolderSpreadSheet(); PopulateUpdatedLines();
 
 
-//[TO DO!!]
-//  Remove Below code if it's just too much (clears up phantom selection error tho)
-
               //Refresh the SpreadSheet (sometimes creates a phantom selection)
                 linkFolderSpreadSheet.refresh();
-
-//[NEW!!]
 
               //Update Link Editability status
                 editableStatusLabel.setText("Off");

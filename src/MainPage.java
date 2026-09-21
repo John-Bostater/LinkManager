@@ -64,6 +64,7 @@ import java.util.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.StandardCopyOption;
 //--------------------------------------
 
 
@@ -115,7 +116,7 @@ public class MainPage{
 	  private String linkFolderName = "";
 
 	//String of the Dir for: LinkFolders
-	  private String linkFolderDirString;
+	  private String linkFolderDirString, backupFolderDirString;
 
 
 	//Track the row the user has selected to open
@@ -124,8 +125,13 @@ public class MainPage{
 
 	//[Booleans]
 
-	//Flag to prevent a double paste event
+	//	Flag to prevent a double paste event
 	  private boolean doublePaste = false;
+
+
+	//[Stack<String>] keep track of the names of "deleted" linkFolders so we can incrementally (undo) them.
+	  private Stack<String> deletedLinkFoldersStack;
+
 
   //----------------------------------------------
 
@@ -356,12 +362,6 @@ public class MainPage{
 	    //Accept the Name that the user has submitted for a new creating a new LinkFolder
 	  	  acceptTxtBtn.setOnAction(e -> {
 
-
-
-//[TO DO!!!]
-//	Make sure the user does not enter the name of a linkfolder that already exists
-//		(otherwise it will rewrite all of the file data for the specified LinkFolder)
-
 			//Return Check if the user enters/tries to submit empty text
 			  if(linkFolderNameTxtBox.getText().isEmpty()){ changesAlertLabel0.setText("*Error, Empty Text Box"); return; }
 
@@ -371,11 +371,11 @@ public class MainPage{
 			//Save the path to the Txt the user wants to view
 			  String linkFolderPath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderName);
 
-
 //[TO DO!!]
-//	If the file already exists & there is default naming applied, increment the number in the default: LinkFolder namning by +1?
+//	Find a way to fix the number issues & updating the length to the number of files in the directory?
 
 			//Do NOT proceed if the file already exists (warn the user via the warningLabel Label Object)
+			//	REApply default naming & Increment default LinkFolder naming +1
 			  if(Files.exists(Path.of(linkFolderPath))){ linkFolderNameTxtBox.setText( String.format("LinkFolder%s", lastLinkFolderNum++) ); return; }
 				
 
@@ -450,7 +450,12 @@ public class MainPage{
 			tableColumn0.getStyleClass().add("linksColumn0");
 
 	  //Populate the TableView/SpreadSheet with the name(s) of the Existing LinkFolder(s)
+	  //  Create a String of the Path for doing such
 		linkFolderDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\", System.getProperty("user.name"));	
+
+//[NEW!!]
+	  //String pointing to the Backup-LinkFolder(s) Directory (used later, but just creating it now)
+		backupFolderDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\Backup-LinkFolders\\", System.getProperty("user.name"));	
 
 
 	  //[Remove Column]
@@ -546,6 +551,12 @@ public class MainPage{
 				  //Set the pages to null (LinkFolder successfully opened)
 					mainPage = null; manageEditFolderBox = null;
 
+//[NEW!!]
+
+//[MAY REMOVE OR MAKE OPTIONAL SETTING LATER!!]
+				  //Delete backup LinkFolders
+					//DeleteBackupLinkFolders();
+
 				}	
 
 			});
@@ -592,23 +603,41 @@ public class MainPage{
 
 //[TO DO!!]
 //	- Allow users to make duplicates/copies of LinkFolder(s)  [Manage & Edit LinkFolders]
+//
+//	- Save copy(s) of files the user has deleted (allow the to undo!)
 
 
 	//Create the VBox for the Manage Edit Folder selection
 	//	Since we deallocate the VBox so often & call this method from two other locations
 	  private void CreateNewManageEditFolderBox(){
 
+//[NEW!!]
 
-		//Button to Open a Selected LinkFolder
-		  Button openLinkFolderButton = new Button("Open");
+		//[Instantiation]
+		  if(deletedLinkFoldersStack == null){ deletedLinkFoldersStack = new Stack<>(); }
 
-		//Button to Delete all Selected LinkFolder(s)
-		  Button deleteLinkFoldersButton = new Button("Delete Selected LinkFolder(s)");
 
-		//Buttons to Go Back (loads buttonBox)
-		  Button goBackButton = new Button("Exit");
-			//Set the Style
-			  goBackButton.getStyleClass().add("cancelButton");
+		//[Buttons]
+		//=================================================================
+
+		  //Button to Open a Selected LinkFolder
+			Button openLinkFolderButton = new Button("Open");
+
+		  //Button to Delete all Selected LinkFolder(s)
+			Button deleteLinkFoldersButton = new Button("Delete Selected LinkFolder(s)");
+
+//[NEW!!]
+		  //Button to Undo any Deletions the user has made
+			Button undoDeletionButton = new Button("Undo");
+
+		  //Buttons to Go Back (loads buttonBox)
+			Button goBackButton = new Button("Exit");
+
+
+		  //Set the Styling
+			goBackButton.getStyleClass().add("cancelButton");
+
+		//=================================================================
 
 
 		//[Labels]
@@ -636,10 +665,6 @@ public class MainPage{
 				if(linkFolderSpreadSheet.getItems().isEmpty() || rowSelectedToOpen == -1){ return; }			
 
 
-			  //Set Old Scenes & Box(s) to null
-				mainPage = null; 
-				manageEditFolderBox = null; 
-
 			  //Create a new LinkFolder if necessary
 			  //	Diagnostic
 				if(linkFolder == null && primeStage != null){ linkFolder = new LinkFolder(primeStage, this); }
@@ -648,7 +673,16 @@ public class MainPage{
 				try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); }
 
 			  //Catch File Errors
-				catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); }
+				catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); return; }
+
+			  //Set the pages to null (LinkFolder successfully opened)
+				mainPage = null; manageEditFolderBox = null;
+
+//[NEW!!]
+
+//[MAY REMOVE OR MAKE SETTING LATER!!]
+			  //Delete backup LinkFolders
+				//DeleteBackupLinkFolders();
 
 			});
 
@@ -669,8 +703,52 @@ public class MainPage{
 				  //LinkFolder is marked for deletion
 					if(parsedRow[1] == "true"){
 
-					  //Delete the File via it's Path
-						try{ Files.delete(Path.of(String.format(linkFolderDirString + parsedRow[0] + ".txt"))); }
+//[NEW!!]
+
+//[TO DO!!]
+//	Push/Save the Names of the LinkFolder to our String Stack containing the names of deleted files for us to UNDO
+
+
+					  //[Move the File to the Backup/Deletion Dir]
+						try{ 
+
+						  //Create the Back-Up directory if it does not already exist
+							if(!Files.exists(Path.of(backupFolderDirString))){
+
+
+							  //[DEBUG!!]
+								System.out.println("Creating  BACKUP-LINKFOLDER  Directory, since it DNE");
+
+							  //Create the Directory
+								Files.createDirectory(Path.of(backupFolderDirString));
+
+
+							}
+						
+						  //Else, the Directory already exists (Debug purposes only)
+							else{ System.out.println("The  BACKUP-LINKFOLDER  Directory already exists"); }
+
+
+//[NEW!!]			
+						  //Try & remove the name from the Stack if it already exists (does nothing if it DNE)
+							deletedLinkFoldersStack.remove( (String)parsedRow[0] );
+
+						  //Save the path of the File we have moved (@ it's new/backup location) so we can move it back when necessary
+							deletedLinkFoldersStack.push( (String)parsedRow[0] );
+
+
+						  //Move the File to the backup directory
+							Files.move( Path.of(linkFolderDirString + parsedRow[0] + ".txt"), Path.of(backupFolderDirString, parsedRow[0] + ".txt"), StandardCopyOption.REPLACE_EXISTING ); 
+
+			
+
+//[DEBUG!!]
+//See if it worked
+  System.out.println("Deleted LinkFolder New Location: " + deletedLinkFoldersStack.peek());
+
+
+						}
+
 
 					  //Catch File Errors
 						catch(Exception e1){ System.out.println("Trying to delete a LinkFolder file that DNE"); }
@@ -709,6 +787,43 @@ public class MainPage{
 
 			});
 
+//[NEW!!]
+		  //[Undo Deleted Folders]
+			undoDeletionButton.setOnAction(e -> {
+
+			  //[Return check]  No LinkFolder's have been deleted  or the LinkFolder we are to bring back DNE
+				if(deletedLinkFoldersStack.size() == 0 || !Files.exists(Path.of(backupFolderDirString + deletedLinkFoldersStack.peek() + ".txt")) )
+					{ System.out.println("No Deleted LinkFolder(s) to Bring Back! [Undo]"); return; }
+
+
+			  //[DEBUG!!]
+				System.out.println("UNDOING Folder DELETION!!");
+
+
+			  //[File-Moving attempt]  moving the  'Deleted LinkFolder'  from  BACKUP  to  LinkFolders
+				try{
+
+				  //Pop the Deleted LinkFolder(s) one-by-one from the stack containing Deleted/Moved LinkFolder path(s)
+				  //	Peek the Name the first time, then pop to both read & remove
+					Files.move( Path.of(backupFolderDirString + deletedLinkFoldersStack.peek() + ".txt"), Path.of(linkFolderDirString + deletedLinkFoldersStack.pop() + ".txt"), StandardCopyOption.REPLACE_EXISTING );
+
+				}
+
+			  //[Catch Errors]
+				catch(Exception undoError){ System.out.println("Error trying to restore a deleted LinkFolder: " + undoError); return; }
+
+
+			  //Delete existing data from the TableView	(as we are going to repopulate with updated data)
+				linkFolderSpreadSheet.getItems().clear();
+
+			  //Refresh the LinkFolderSpreadSheet (clears up any selected buttons/rows)
+				linkFolderSpreadSheet.refresh();
+
+			  //Update the contents of the TableView
+				PopulateLinkFolderSpreadSheet();
+
+			});
+
 
 		  //[Go Back/Exit]
 			goBackButton.setOnAction(e-> { linkFolderSpreadSheet.refresh(); changesAlertLabel.setText(""); mainPage.setRoot(buttonBox); });
@@ -716,14 +831,17 @@ public class MainPage{
 		//=========================================================================
 
 			
+//[NEW!!]
+//	Updated with the new button (might change positioning of the new button!)
+
 		//HBox to Align Buttons
-		  HBox smallButtonBox = new HBox(10, openLinkFolderButton, deleteLinkFoldersButton);
+		  HBox smallButtonBox = new HBox(10, openLinkFolderButton, undoDeletionButton);
 			//Set the CSS
 			  smallButtonBox.getStyleClass().add("buttonAlign");
 
 		//[VBox for Manage & Edit a LinkFolder]
-		  manageEditFolderBox = new VBox(10, welcomeLabel, changesAlertLabel, linkFolderSpreadSheet, smallButtonBox, goBackButton);
-		  manageEditFolderBox.getStyleClass().add("buttonAlign");
+		  manageEditFolderBox = new VBox(15, welcomeLabel, changesAlertLabel, deleteLinkFoldersButton, linkFolderSpreadSheet, smallButtonBox, goBackButton);
+			  manageEditFolderBox.getStyleClass().add("buttonAlign");
 
 	  }
 
@@ -883,6 +1001,38 @@ public class MainPage{
 		  primeStage.setScene(mainPage);
 		  primeStage.show();
 	  }
+
+
+//[NEW!!]
+	  //Method that will delete the 'Backup of Deleted LinkFolders'
+	  //  Will execute once the user either Exits  the [Manage & Edit LinkFolders]  Scene via [Exit] or Opening a [LinkFolder]: button & double-click
+///*
+		private void DeleteBackupLinkFolders(){
+
+		  //[Return check]  See if the Directory DNE, return if it doesn't
+			if(!Files.exists( Path.of(backupFolderDirString) )){ return; }
+
+
+		  //[DEBUG!!]
+			System.out.println("\nDeleting Backup LinkFolders!");			
+
+		  //Clear the Stack (If we haven't already)
+			deletedLinkFoldersStack.clear();
+
+
+		  //Run Command for deleting all the entirety of the Backup-LinkFolders Dir 
+			try{
+
+			  //Parse & Delete all files from the Directory before deleting the directory itself
+				Process deletionProcess = new ProcessBuilder("cmd", "/c", "rmdir", "/s", "/q", backupFolderDirString).start();
+
+			}
+
+		  //[Catch Errors]
+			catch(Exception deletionError){ System.out.println("Backup Folder Deletion Error: " + deletionError); }
+
+		}
+//*/
 
 	//------------------------------------------------------------------------------------------------------------------
 
