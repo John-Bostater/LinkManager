@@ -2,6 +2,9 @@ src/Test.cs
 src/Uninstall.cs
 *.bat
 !Uninstall.bat
+!compileAllExecutables.bat
+!finalCompile.bat
+!run.bat
 *.exe
 *.txt
 *.json

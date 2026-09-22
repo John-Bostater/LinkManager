@@ -15,8 +15,8 @@ The Desktop application will allow users to:
 
 - Remove Links from a **LinkFolder**
 
-- Save a **LinkFolder** as a Shortcut to the User's Desktop allowing them to open every link contained within it 
-	Desktop Shortcut will respect the Day(s) of week each link is set to open on.
+- Save a **LinkFolder** as a Shortcut to the User's Desktop allowing them to open every link contained within it.
+	The Desktop Shortcut will respect the Day(s) of the week each link is set to open on.
 
 <br>
 
@@ -24,7 +24,7 @@ The Desktop application will allow users to:
 
 # [What LinkFolder works with]:
 
-- web links:  http(s)
+- Web links:  http(s)
 
 - Shortcut(s):  .lnk
 
