@@ -13,20 +13,6 @@
 
   A user can rename LinkFolders
 
-
-[What 'Link(s)' LinkFolder works with]:
-
-  - web links:  http(s)
-
-  - Shortcut(s):  .lnk
-
-  - Executable(s):  .exe
-
-  - Batch Script(s):  .bat
-
-  - //OTHER TYPES HERE!!
-
-
 [Data Entry Fields]: 
   - LinkFolder Name
 
@@ -204,6 +190,15 @@ public class LinkFolder{
           //Remove all of the links that have been marked (radio buttons pressed)
             Button removeLinksButton = new Button("Remove All Marked Links");
 
+//[NEW!!]
+
+//[Note]: This could get confusing below..
+          //Button to go back one page (loads: Manage & Edit LinkFolders)
+            Button goBackButton = new Button("Go Back");
+
+
+//[TO DO!!]
+//  MOVE THIS BUTTON TO THE BOTTOM RIGHT OF THE PAGE!!
           //Exit the Scene (go Back to MainMenu/Page)
             Button exitSceneButton = new Button("Exit");
 
@@ -236,6 +231,18 @@ public class LinkFolder{
 
           //Define the content of the Columns
 
+
+//[TO DO!!]
+//  When editing Link(s) & Day(s) of the Week that a Link executes on the LinkFolderSpreadSheet
+//
+//    have a check between the source  linesLinkFolderFile[x].split('/t')[0]  &&  linkTextBox.getText()
+//
+//    have another check between the source  linesLinkFolderFile[x].split('/t')[1]  &&  daysTextBox.getText()
+//
+//  If there is a match between these values & no others remove  ("*Changes to be Saved") from changesAlertLabel
+//    then update/replace  updatedLinesLinkFolderFile  to the latest corresponding version in  undoLinesLinkFolderFile  (if it exists)
+//
+//  ^ hopefully that makes sense
 
           //[Links Column]
             tableColumn0.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[0]));
@@ -349,16 +356,28 @@ public class LinkFolder{
               //Action-event handling & Set CSS
                 {
 
-                  //Action-event handling (a user unfocuses from the textArea)
+                  //Key Blocking: Spaces replaced with  '/'  as this seperates Day(s) of week to execute
+                  //  User has entered a space, consume to ignore event/key
+                    daysTextBox.addEventFilter(KeyEvent.KEY_TYPED, keyEntered -> {
+
+                      //User has entered a space
+                        if(keyEntered.getCharacter().equals(" ")){ keyEntered.consume(); daysTextBox.setText(daysTextBox.getText() + "/"); daysTextBox.positionCaret(daysTextBox.getText().length()); return; }
+
+                    });
+
+                  //Action-event handling (a user enters text into the textarea)
                     daysTextBox.setOnKeyReleased(keyEntered -> {
 
-                      //Key-Blocking/Stage-Blocking
+                      //Stage/Key-Blocking
                       //  [Shift]  [Ctrl]  [Left]  [Right]
                         if(    (keyEntered.getCode() == KeyCode.LEFT) || (keyEntered.getCode() == KeyCode.RIGHT)
                             || (keyEntered.getCode() == KeyCode.UP) || (keyEntered.getCode() == KeyCode.DOWN)
                             || (keyEntered.getCode() == KeyCode.SHIFT) || (keyEntered.getCode() == KeyCode.CONTROL)
-                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A)
-                        ){ return; }
+                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A) //Ctrl + A  (Select All)
+                        ){ keyEntered.consume(); return; }
+
+                      //[Second Key-Blocking handler] (prevents changes being staged)
+                        else if(keyEntered.getCode() == KeyCode.SPACE){ keyEntered.consume(); return; }
 
 
                       //Rows/Strings to remove from the TableView & LinkFolder File ()
@@ -507,7 +526,6 @@ public class LinkFolder{
                       //[DEBUG!!]
                         System.out.println("Double Clicking on a Link!\n");
 
-//[NEW!!]
                       //Do NOT open the link if the flag (editable Links is ON, since we are editing Links NOT opening them)
                         if(linksEditableFlag){ return; }
 
@@ -658,17 +676,27 @@ public class LinkFolder{
 
             });
 
+          //[Space Key Blocking]: Handle spaces AFTER they have been typed (trying to do it as they were being presssed was being wonky for some reason)
+              daysOfWeekToExecuteLinkTxt.addEventFilter(KeyEvent.KEY_TYPED, keyPressed -> {
+
+                //Catch the Space Key via it's code
+                //Consume the Space, replace with a "/" and reposition the caret behind the new char "/"
+                  if(keyPressed.getCharacter().equals(" ")){ System.out.println("Here??"); keyPressed.consume(); daysOfWeekToExecuteLinkTxt.setText(daysOfWeekToExecuteLinkTxt.getText() + "/"); daysOfWeekToExecuteLinkTxt.positionCaret(daysOfWeekToExecuteLinkTxt.getText().length()); }
+              });
+
           //Clear any default text: Days of Week to Execute Link
             daysOfWeekToExecuteLinkTxt.setOnMouseClicked(e -> { if(daysOfWeekToExecuteLinkTxt.getText().equals("Days of Week To Execute Link")){ daysOfWeekToExecuteLinkTxt.setText(""); } });
 
-
-          //Insert a Link Submission Button Pressed (user is trying to save a Link they have entered into the TextBoxes)
-            submitLinkButton.setOnAction(e0 -> {
 
 //[TO DO!!]
 //  Add a handler to catch mistakes in the user's date format, if any exist ('formatting' being:  Mon/Tue/etc. ), if there are errors, we will use "Everyday"
 //    Add a handler to make sure weblinks (https) & machine path(s) (C:\)  follow correct syntax/exist!
 //    Parse  Link  &  Days of Week txt & ensure correct syntax is being used!!
+//
+//  Allow users to enter formatting of  Monday-Morning,  Monday-Afternoon,  Monday-Night, etc.
+
+          //Insert a Link Submission Button Pressed (user is trying to save a Link they have entered into the TextBoxes)
+            submitLinkButton.setOnAction(e0 -> {
 
 
               //Check if a Link has been Entered, this can be either a Web Link ("http || https") OR a link to a Local App (".exe || .lnk")
@@ -751,10 +779,8 @@ public class LinkFolder{
           //Button to allow the user to make all of the links in the LinkFolder editable
             setLinksAsEditableButton.setOnAction(e -> {
 
-
               //Do a flag check, if flag is ON make all  [Links NOT Editable]
                 if(linksEditableFlag){
-
 
                   //Update the On/Off Label to OFF
                     editableStatusLabel.setText("Off");
@@ -771,9 +797,7 @@ public class LinkFolder{
 
                           //Update the Styling & set the TextArea as  Non-Selectable
                             linkTextBox.setStyle("-fx-background-color: transparent;" + "-fx-control-inner-background: transparent;" + "-fx-text-inner-color: black;");
-                            linkTextBox.setEditable(false);
-                            linkTextBox.setMouseTransparent(true);
-                            linkTextBox.setFocusTraversable(false);
+                              linkTextBox.setEditable(false); linkTextBox.setMouseTransparent(true); linkTextBox.setFocusTraversable(false);
 
                         }
 
@@ -803,10 +827,8 @@ public class LinkFolder{
                     if(parsedNode instanceof TextArea linkTextBox){
 
                       //Update the Styling & set the TextArea as  Non-Selectable
-                        linkTextBox.setEditable(true);
-                        linkTextBox.setMouseTransparent(false);
-                        linkTextBox.setFocusTraversable(true);
                         linkTextBox.setStyle("-fx-background-color: transparent;" + "-fx-control-inner-background: transparent;" + "-fx-text-inner-color: black;");
+                          linkTextBox.setEditable(true); linkTextBox.setMouseTransparent(false); linkTextBox.setFocusTraversable(true);
 
                     }
 
@@ -1081,7 +1103,7 @@ public class LinkFolder{
 
 
           //[Exit the LinkFolder]: Take us back to MainPage (invoke method of MainPage.Java)
-            exitSceneButton.setOnAction(e -> { mainPageObject.DeleteLinkFolder(); mainPageObject.loadMainPage(); });
+            exitSceneButton.setOnAction(e -> { mainPageObject.DeleteLinkFolder(); mainPageObject.LoadMainPage(); });
               exitSceneButton.getStyleClass().add("exitButton0");
 
         //=====================================================================
@@ -1306,6 +1328,33 @@ public class LinkFolder{
           }
 
       }
+
+
+//[TO DO!!]
+//  Finish up this method when you get the chance
+
+    //Check the Syntax & return false if failure
+      private boolean DaysOfWeekSyntaxCheck(String daysOfWeekText){
+
+        /*[RULES]:
+
+          - NO SPACES
+          
+          - DAYS SEPARATED BY  '/'  or  '-'   <-- two separate paths of handling
+
+          - 
+
+        //*/
+
+
+        //Description here..
+          //Code here..
+
+
+        //Else, return false (non-compliance)
+          return false;
+      }
+
 
 
 //[EXTRA-TO DO(s) BELOW]
