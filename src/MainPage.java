@@ -35,21 +35,15 @@
 
 //[Libraries]
 //--------------------------------------
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.scene.input.*;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
 import javafx.stage.Stage;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
-import javafx.scene.input.Clipboard;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableRow;
 import javafx.animation.PauseTransition;
 import javafx.util.Duration;
 import javafx.scene.Node;
@@ -71,7 +65,7 @@ import java.nio.file.StandardCopyOption;
 public class MainPage{
 
   //[Elements]
-  //----------------------------------------------
+  //-------------------------------------------------------------------------------------------------------------
 
 	//Primary Stage 
 	  private Stage primeStage;
@@ -136,8 +130,7 @@ public class MainPage{
 	//[Stack<String>] keep track of the names of "deleted" linkFolders so we can incrementally (undo) them.
 	  private Stack<String> deletedLinkFoldersStack;
 
-
-  //----------------------------------------------
+  //-------------------------------------------------------------------------------------------------------------
 
 
   //Constructor of the Portals Object/Class
@@ -583,18 +576,12 @@ public class MainPage{
 		newLinkFolderNamePage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 
 	}
-  //------------------------------------------------------------------------------------------------------------------
 
+  //------------------------------------------------------------------------------------------------------------------
 
 
   //Method(s) of the Portals Object/Class
   //------------------------------------------------------------------------------------------------------------------
-
-
-
-//[TO DO!!]
-//	- Allow users to make duplicates/copies of LinkFolder(s)  [Manage & Edit LinkFolders]
-
 
 	//Create the VBox for the Manage Edit Folder selection
 	//	Since we deallocate the VBox so often & call this method from two other locations
@@ -613,7 +600,7 @@ public class MainPage{
 
 		  //Button to Delete all Selected LinkFolder(s)
 			Button deleteLinkFoldersButton = new Button("Delete Selected LinkFolder(s)");
-//[NEW!!]
+
 		  //Button to Duplicate LinkFolder(s) 
 			Button duplicateLinkFolderButton = new Button("Duplicate Selected LinkFolder");
 
@@ -762,7 +749,10 @@ public class MainPage{
 
 			});
 
-//[NEW!!]
+
+//[TO DO!!]
+//	You need to update the 0th line of the new copy file to contain:  "<LinkFolderName>-copy"  as it just contains the name of the folder we copied from as of now
+
 		  //[Duplicate the Selected Folder]
 			duplicateLinkFolderButton.setOnAction(e -> {
 
@@ -1015,7 +1005,6 @@ public class MainPage{
 	  }
 
 
-
 //[METHOD WE WILL DO A SETTINGS CHECK ON]
 
 	  //Method that will delete the 'Backup of Deleted LinkFolders'
@@ -1045,7 +1034,6 @@ public class MainPage{
 			catch(Exception deletionError){ System.out.println("Backup Folder Deletion Error: " + deletionError); }
 
 		}
-
 
 	//------------------------------------------------------------------------------------------------------------------
 

@@ -80,7 +80,7 @@ public class WindowlessRun{
 //	Chunk(s)/Dates will be separated via  '/'  ALWAYS.. There will NEVER be spaces for doing such
 //
 //		[Mon/Tue/Wed-Fri]   just as valid as   [Mon-Fri]   or   [Weekdays]
-
+//
 
 //[TO DO!!]
 //	CHECK IF A LINK (either website)  OR  LOCAL PROCESS  IS ALREADY RUNNING BEFORE WE TRY TO START IT!!
@@ -90,16 +90,12 @@ public class WindowlessRun{
 //[TO DO!!]
 //	If you want to be real fancy, set both the daysToExecute to lowercase as well as the dayOfTheWeek (this way we won't have issues with Capital & Non capital letters clashing)
 
-
 			  //Process all Links (starting at index: 1  onward) repect the time of day the link is to be executed
 				for(short i=1; i < allLinks.Length; i++){
 
-				  //[TO DO!!]
-				  //	Check the date first before opening the Link (if  Everyday  open link,  if dates match today  open link)
 
-				  //Open the Link if [Everyday] given 	(default for empty or unentered dates)
+				  //Open the Link if  [Everyday] given 	(default for empty or unentered dates)
 					if( allLinks[i].Split('\t')[1].Contains("Everyday") ){ OpenLink(allLinks[i].Split('\t')[0]); }
-
 
 				  //Else, check the date with today's to see if we are allowed to execute (since:  'Everyday'  is the default)
 					else{
@@ -147,6 +143,7 @@ public class WindowlessRun{
 		  });
 
 	  }
+
   //-------------------------------------------------------------------------------------------------------------------------
 
 }

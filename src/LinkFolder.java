@@ -26,33 +26,27 @@
 
 //[Libraries]
 //-------------------------------------------------
+import javafx.scene.control.*;
+import java.util.*;
+import javafx.scene.*;
+import javafx.scene.layout.*;
+import javafx.scene.Scene;
+import javafx.scene.Node;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.RadioButton;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableRow;
 import javafx.animation.PauseTransition;
 import javafx.util.Duration;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.Node;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
 //File I/O
 import java.io.*;	
-import java.util.*;
 import java.nio.file.Path;
 import java.nio.file.Files;
 //-------------------------------------------------
@@ -527,7 +521,6 @@ public class LinkFolder{
                       //[DEBUG!!]
                         System.out.println("Double Clicking on a Link!\n");
 
-//[NEW!!]
                       //Do NOT open the link if the flag (editable Links is ON, since we are editing Links NOT opening them)
                         if(linksEditableFlag){ return; }
 
@@ -683,7 +676,7 @@ public class LinkFolder{
 
                 //Catch the Space Key via it's code
                 //Consume the Space, replace with a "/" and reposition the caret behind the new char "/"
-                  if(keyPressed.getCharacter().equals(" ")){ System.out.println("Here??"); keyPressed.consume(); daysOfWeekToExecuteLinkTxt.setText(daysOfWeekToExecuteLinkTxt.getText() + "/"); daysOfWeekToExecuteLinkTxt.positionCaret(daysOfWeekToExecuteLinkTxt.getText().length()); }
+                  if(keyPressed.getCharacter().equals(" ")){ keyPressed.consume(); daysOfWeekToExecuteLinkTxt.setText(daysOfWeekToExecuteLinkTxt.getText() + "/"); daysOfWeekToExecuteLinkTxt.positionCaret(daysOfWeekToExecuteLinkTxt.getText().length()); }
               });
 
           //Clear any default text: Days of Week to Execute Link
