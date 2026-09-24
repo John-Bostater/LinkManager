@@ -9,6 +9,7 @@
 */
 
 
+
 .root{
 
 	-fx-background-color: #3A3A3A;
@@ -16,21 +17,8 @@
 }
 
 
-.welcomeHeader{
-
-	-fx-font-size: 55px;
-	-fx-text-fill: white;
-	-fx-font-weight: bold;
-	-fx-font-family: 'Times New Roman';
-
-/*
-	-fx-pref-width: 400px;
-*/
-
-	-fx-alignment: center;
-
-}
-
+/*[Labels]
+*****************************************************************/
 
 .changesAlertLabel{
 
@@ -67,6 +55,9 @@
 
 }
 
+
+/*[Inputs]
+*****************************************************************/
 
 .linkFolderNameInput{
 
@@ -111,6 +102,9 @@
 
 }
 
+
+/*[Alignment]
+*******************************************************************/
 
 .buttonAlign{
 
@@ -291,6 +285,22 @@
 
 /*[Header(s)]
 *********************************************************************************************************************/
+
+.welcomeHeader{
+
+	-fx-font-size: 55px;
+	-fx-text-fill: white;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+
+/*
+	-fx-pref-width: 400px;
+*/
+
+	-fx-alignment: center;
+
+}
+
 
 .newLinkFolderHeader{
 

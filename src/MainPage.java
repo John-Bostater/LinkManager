@@ -221,7 +221,7 @@ public class MainPage{
 	  //================================================================================================================
 	  	
 	    //Load the scene for the LinkFolder Manager
-	  	  continueBtn.setOnAction(e -> { loadMainPage(); }); 
+	  	  continueBtn.setOnAction(e -> { LoadMainPage(); }); 
 	  	
 	  	
 	    //End the program (More of a debug thing but why not keep it)
@@ -420,7 +420,7 @@ public class MainPage{
 	  	
 	  	
 		//Decline the New LinkFolder creation (go back to the MainPage)
-	  	  declineTxtBtn.setOnAction(e -> { loadMainPage(); });
+	  	  declineTxtBtn.setOnAction(e -> { LoadMainPage(); });
   
 	  //================================================================================================================
   
@@ -613,6 +613,9 @@ public class MainPage{
 
 		  //Button to Delete all Selected LinkFolder(s)
 			Button deleteLinkFoldersButton = new Button("Delete Selected LinkFolder(s)");
+//[NEW!!]
+		  //Button to Duplicate LinkFolder(s) 
+			Button duplicateLinkFolderButton = new Button("Duplicate Selected LinkFolder");
 
 		  //Button to Undo any Deletions the user has made
 			Button undoDeletionButton = new Button("Undo");
@@ -759,6 +762,42 @@ public class MainPage{
 
 			});
 
+//[NEW!!]
+		  //[Duplicate the Selected Folder]
+			duplicateLinkFolderButton.setOnAction(e -> {
+
+			  //[DEBUG!!]
+				System.out.println("Row Selected To Duplicate: " + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]);
+
+
+			  //Return if there is no folder selected (use rowSelectedToOpen)
+				if(rowSelectedToOpen == -1){ System.out.println("No LinkFolder Selected to Duplicate"); return; }
+
+
+			  //String to the path of the LinkFolder File we want to duplicate
+				String pathToLinkFolder = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]);
+					String pathToCopyLinkFolder = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s-copy.txt", System.getProperty("user.name"), linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]);
+
+
+			  //Make a copy of the LinkFolder (if the 'copy' version doesn't already exist)
+				try{ Files.copy(Path.of(pathToLinkFolder), Path.of(pathToCopyLinkFolder)); }
+
+			  //Catch Exceptions
+				catch(Exception fileError){ System.out.println("File Duplication Error: " + fileError); }
+
+
+			  //Clear the spreadsheet
+				linkFolderSpreadSheet.getItems().clear();
+
+			  //Repopulate the Spreadsheet
+				PopulateLinkFolderSpreadSheet();
+
+			  //Refresh
+				linkFolderSpreadSheet.refresh();
+
+			});
+
+
 		  //[Undo Deleted Folders]
 			undoDeletionButton.setOnAction(e -> {
 
@@ -807,8 +846,13 @@ public class MainPage{
 			//Set the CSS
 			  smallButtonBox.getStyleClass().add("buttonAlign");
 
+		//Box to align functionality
+		  HBox functionBox = new HBox(10, deleteLinkFoldersButton, duplicateLinkFolderButton);
+			//Set the CSS
+			  functionBox.getStyleClass().add("buttonAlign");
+
 		//[VBox for Manage & Edit a LinkFolder]
-		  manageEditFolderBox = new VBox(15, welcomeLabel, changesAlertLabel, deleteLinkFoldersButton, linkFolderSpreadSheet, smallButtonBox, goBackButton);
+		  manageEditFolderBox = new VBox(15, welcomeLabel, changesAlertLabel, functionBox, linkFolderSpreadSheet, smallButtonBox, goBackButton);
 			  manageEditFolderBox.getStyleClass().add("buttonAlign");
 
 	  }
@@ -858,7 +902,7 @@ public class MainPage{
 
 
 	//[Main Page Load]
-	  public void loadMainPage(){
+	  public void LoadMainPage(){
 
 
 		//[Labels]
