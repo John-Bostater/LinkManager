@@ -63,39 +63,15 @@ public class WindowlessRun{
 				string dayOfTheWeek = DateTime.Now.DayOfWeek.ToString();
 
 
-//[TO DO!!]
-//
-//  Be able to execute formatting of  Monday-Morning,  Monday-Afternoon,  Monday-Night, etc.
-//
-//  Be able to execute formatting of  Monday-Friday  Monday-Friday-Night(s), etc.
-//
-//	Be able to handle date assignments:  Weekdays  Weekends
-//
-//	Handle date formatting/execution via:  [a number system]:{0 == sunday, 6 == saturday}  [an array of int(s) for dates] [an array of int(s) for times of day (Morning, Afternoon, Night, etc.)]
-//		[a Switch-Case forhandling dates & Time of Day]
-//
-//
-//[Note about formatting]:
-//
-//	Chunk(s)/Dates will be separated via  '/'  ALWAYS there will NEVER be spaces for doing such
-//
-//		Mon/Tue/Wed-Fri
-//
-
-//[TO DO!!]
-//	CHECK IF A LINK (either website)  OR  LOCAL PROCESS  IS ALREADY RUNNING BEFORE WE TRY TO START IT!!
-//		(do NOT proceed if it is already running)
-
-
-//[TO DO!!]
-//	If you want to be real fancy, set both the daysToExecute to lowercase as well as the dayOfTheWeek (this way we won't have issues with Capital & Non capital letters clashing)
-
 			  //Process all Links (starting at index: 1  onward) repect the time of day the link is to be executed
 				for(short i=1; i < allLinks.Length; i++){
 
+				  //[TO DO!!]
+				  //	Check the date first before opening the Link (if  Everyday  open link,  if dates match today  open link)
 
-				  //Open the Link if  [Everyday] given 	(default for empty or unentered dates)
+				  //Open the Link if no date was given
 					if( allLinks[i].Split('\t')[1].Contains("Everyday") ){ OpenLink(allLinks[i].Split('\t')[0]); }
+
 
 				  //Else, check the date with today's to see if we are allowed to execute (since:  'Everyday'  is the default)
 					else{
@@ -143,7 +119,6 @@ public class WindowlessRun{
 		  });
 
 	  }
-
   //-------------------------------------------------------------------------------------------------------------------------
 
 }

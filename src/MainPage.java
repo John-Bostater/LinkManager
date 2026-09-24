@@ -221,7 +221,7 @@ public class MainPage{
 	  //================================================================================================================
 	  	
 	    //Load the scene for the LinkFolder Manager
-	  	  continueBtn.setOnAction(e -> { LoadMainPage(); }); 
+	  	  continueBtn.setOnAction(e -> { loadMainPage(); }); 
 	  	
 	  	
 	    //End the program (More of a debug thing but why not keep it)
@@ -420,7 +420,7 @@ public class MainPage{
 	  	
 	  	
 		//Decline the New LinkFolder creation (go back to the MainPage)
-	  	  declineTxtBtn.setOnAction(e -> { LoadMainPage(); });
+	  	  declineTxtBtn.setOnAction(e -> { loadMainPage(); });
   
 	  //================================================================================================================
   
@@ -724,6 +724,7 @@ public class MainPage{
 
 					  //Catch File Errors
 						catch(Exception e1){ System.out.println("Trying to delete a LinkFolder file that DNE"); }
+
 					}
 
 				}
@@ -848,7 +849,7 @@ public class MainPage{
 
 
 	//[Welcome Page Load]
-	  public void LoadWelcomePage() {
+	  public void loadWelcomePage() {
 
 		//Set the Scene of the Stage & Display it
 			primeStage.setScene(welcomePage);
@@ -857,7 +858,7 @@ public class MainPage{
 
 
 	//[Main Page Load]
-	  public void LoadMainPage(){
+	  public void loadMainPage(){
 
 
 		//[Labels]
@@ -936,7 +937,7 @@ public class MainPage{
 
 
 		  //Go Back (Set all of the global Objects to 'null' and go back)
-			goBack.setOnAction(e -> { LoadWelcomePage(); });
+			goBack.setOnAction(e -> { loadWelcomePage(); });
 		//======================================================================================
 
 

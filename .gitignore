@@ -10,7 +10,7 @@ src/Uninstall.cs
 *.json
 *.zip
 bin/*
-dist
+dist/*
 LinkManager
 LinkFolder-Backup
 Release
