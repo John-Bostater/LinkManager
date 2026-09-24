@@ -35,15 +35,21 @@
 
 //[Libraries]
 //--------------------------------------
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
-import javafx.scene.input.*;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
 import javafx.stage.Stage;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.Clipboard;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableRow;
 import javafx.animation.PauseTransition;
 import javafx.util.Duration;
 import javafx.scene.Node;
@@ -65,7 +71,7 @@ import java.nio.file.StandardCopyOption;
 public class MainPage{
 
   //[Elements]
-  //-------------------------------------------------------------------------------------------------------------
+  //----------------------------------------------
 
 	//Primary Stage 
 	  private Stage primeStage;
@@ -79,19 +85,21 @@ public class MainPage{
 	//[Label(s)]
 	  private Label changesAlertLabel, changesAlertLabel0;
 
+
 	//[TextAreas]
 	  private TextArea linkFolderNameTxtBox;
 
 	//[Files]
 	  private File linkFolderFile;
 
-
 	//Object for the LinkFolder
 	//	(This object will be reassigned everytime the user loads or creates a new LinkFolder to Manage, make sure to garbage collect unused/old allocations)
 	  private LinkFolder linkFolder;
 
+
 	//Object for the Settings Object:  Displaying Scene for editing settings
 	  //private Settings settingsObject;
+
 
 	//Object for the Tutorials Object:	Displaying Scene for Showing Tutorials or Selecting Tutorials to view
 	  //private Tutorials tutorialsObject;
@@ -128,7 +136,8 @@ public class MainPage{
 	//[Stack<String>] keep track of the names of "deleted" linkFolders so we can incrementally (undo) them.
 	  private Stack<String> deletedLinkFoldersStack;
 
-  //-------------------------------------------------------------------------------------------------------------
+
+  //----------------------------------------------
 
 
   //Constructor of the Portals Object/Class
@@ -383,9 +392,6 @@ public class MainPage{
 				  Files.writeString(Path.of(linkFolderPath), linkFolderName + "\n");
 				  
 
-//[Remove before final release?]:
-//	Or maybe make this the default & have a setting to turn this off?
-
 				//[TEST WRITE!!]
 				//	Append some strings containing links to the file to mimic links
 				  Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com\tTue/Wed\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
@@ -585,8 +591,10 @@ public class MainPage{
   //------------------------------------------------------------------------------------------------------------------
 
 
+
 //[TO DO!!]
 //	- Allow users to make duplicates/copies of LinkFolder(s)  [Manage & Edit LinkFolders]
+
 
 	//Create the VBox for the Manage Edit Folder selection
 	//	Since we deallocate the VBox so often & call this method from two other locations
@@ -604,12 +612,7 @@ public class MainPage{
 			Button openLinkFolderButton = new Button("Open");
 
 		  //Button to Delete all Selected LinkFolder(s)
-			Button deleteLinkFoldersButton = new Button("Delete Marked LinkFolder(s)");
-
-//[NEW!!]
-		  //Button to Duplicate LinkFolder(s) 
-			Button duplicateLinkFolderButton = new Button("Duplicate Selected LinkFolder");
-
+			Button deleteLinkFoldersButton = new Button("Delete Selected LinkFolder(s)");
 
 		  //Button to Undo any Deletions the user has made
 			Button undoDeletionButton = new Button("Undo");
@@ -735,6 +738,7 @@ public class MainPage{
 			  //Update the contents of the TableView
 				PopulateLinkFolderSpreadSheet();
 
+
 			  //Inform the user of the update (if the text is not already full)
 				if(changesAlertLabel.getText().isEmpty()){
 
@@ -753,43 +757,6 @@ public class MainPage{
 				}
 
 			});
-
-
-//[NEW!!]
-		  //[Duplicate the Selected Folder]
-			duplicateLinkFolderButton.setOnAction(e -> {
-
-			  //[DEBUG!!]
-				System.out.println("Row Selected To Duplicate: " + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]);
-
-
-			  //Return if there is no folder selected (use rowSelectedToOpen)
-				if(rowSelectedToOpen == -1){ System.out.println("No LinkFolder Selected to Duplicate"); return; }
-
-
-			  //String to the path of the LinkFolder File we want to duplicate
-				String pathToLinkFolder = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]);
-					String pathToCopyLinkFolder = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s-copy.txt", System.getProperty("user.name"), linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]);
-
-
-			  //Make a copy of the LinkFolder (if the 'copy' version doesn't already exist)
-				try{ Files.copy(Path.of(pathToLinkFolder), Path.of(pathToCopyLinkFolder)); }
-
-			  //Catch Exceptions
-				catch(Exception fileError){ System.out.println("File Duplication Error: " + fileError); }
-
-
-			  //Clear the spreadsheet
-				linkFolderSpreadSheet.getItems().clear();
-
-			  //Repopulate the Spreadsheet
-				PopulateLinkFolderSpreadSheet();
-
-			  //Refresh
-				linkFolderSpreadSheet.refresh();
-
-			});
-
 
 		  //[Undo Deleted Folders]
 			undoDeletionButton.setOnAction(e -> {
@@ -839,14 +806,8 @@ public class MainPage{
 			//Set the CSS
 			  smallButtonBox.getStyleClass().add("buttonAlign");
 
-		//Box to align functionality
-		  HBox functionBox = new HBox(10, deleteLinkFoldersButton, duplicateLinkFolderButton);
-			//Set the CSS
-			  functionBox.getStyleClass().add("buttonAlign");
-
-
 		//[VBox for Manage & Edit a LinkFolder]
-		  manageEditFolderBox = new VBox(15, welcomeLabel, changesAlertLabel, functionBox, linkFolderSpreadSheet, smallButtonBox, goBackButton);
+		  manageEditFolderBox = new VBox(15, welcomeLabel, changesAlertLabel, deleteLinkFoldersButton, linkFolderSpreadSheet, smallButtonBox, goBackButton);
 			  manageEditFolderBox.getStyleClass().add("buttonAlign");
 
 	  }

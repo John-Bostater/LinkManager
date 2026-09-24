@@ -49,8 +49,8 @@ This will Automatically uninstall the LinkFolder program & have the batch script
 
 
 # Why I created this Application
-I created this program as I like being able to click upon a single item on my Desktop that performs multiple actions.
-Instead of having to manually open up my programs for the day (vs code, chrome, etc.) I instead was using batch scripts for doing such.
+I created this program as I like being able to click upon one thing & have it execute multiple actions.
+Instead of having to load up my programs for the day (vs code, chrome, etc.) I instead was using batch scripts for doing such.
 I didn't like having to manage the batch scripts & their links via a text editor, so I instead had the idea of creating this Application for doing such.
 
 Having a GUI for saving links to Folders & being able to execute them & the day(s) of week they execute is useful for my everyday uses of new workflows, picking up where i left off, etc.

@@ -77,9 +77,9 @@ public class WindowlessRun{
 //
 //[Note about formatting]:
 //
-//	Chunk(s)/Dates will be separated via  '/'  ALWAYS.. There will NEVER be spaces for doing such
+//	Chunk(s)/Dates will be separated via  '/'  ALWAYS there will NEVER be spaces for doing such
 //
-//		[Mon/Tue/Wed-Fri]   just as valid as   [Mon-Fri]   or   [Weekdays]
+//		Mon/Tue/Wed-Fri
 //
 
 //[TO DO!!]

@@ -20,22 +20,8 @@ import java.io.*;
 //------------------------------------
 
 
+//[Object for loading & displaying tutorials]
 public class Tutorials{
 
-  //[Constructor]
-  //---------------------------------------------------------------------------------
-
-    //Create the Scene & Action-Event Handlers for buttons, textfield inputs, etc.
-	  public Tutorials(Stage primaryStage){
-
-	  }
-
-  //---------------------------------------------------------------------------------
-
-
-  //[Methods]
-  //--------------------------------------------
-
-  //--------------------------------------------
 
 }
