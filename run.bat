@@ -16,6 +16,9 @@ REM call compileAllExecutables.bat
 REM Clear the terminal
 cls
 
+REM Create the Directory for binary Java Files (if it DNE already)
+if not exist bin mkdir bin
+
 
 REM Change Directory to src
 cd src
@@ -37,5 +40,8 @@ REM Finish creating and run the program
 java --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml -verbose:gc Main
 
 
-REM Navigate back to the Main Directory: ArizonaMedical
+REM Navigate back to the Main Directory: LinkManager
 cd ..
+
+REM Clear/Remove the [bin] directory (temp)
+rmdir /s /q bin
