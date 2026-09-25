@@ -445,12 +445,6 @@ public class MainPage{
 		backupFolderDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\Backup-LinkFolders\\", System.getProperty("user.name"));	
 
 
-
-//[TO DO!!]
-//  Select/Highlight the row the user has pressed the button for (as if they selected a link to remove) & vice versa
-//    i.e.  Gray when a Link is selected for removal   white for when its turned back off (not marked for removal/user changed their mind)
-
-
 	  //[Remove Column]
 	  //  Remove the Link Via a RadioButton (the link & it's information will be save in case the user would like to)
 		tableColumn1.setCellFactory(col -> new TableCell<Object[], RadioButton>() {
@@ -554,7 +548,6 @@ public class MainPage{
 				if(tableRow.isEmpty()){ return; }
 
 
-
 			  //Set the Highlight/Background color only when this Row is selected 
 				tableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: lightgray;");
 
@@ -562,9 +555,8 @@ public class MainPage{
 				tableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;");
 
 
-//[NEW!!]
-
 //[IMPLEMENT A USER SETTINGS CHECK HERE]
+
 			  //Selecting a Row as if to Open or Duplicate will set the Removal button to FALSE if it is actived/set for removal
 			  //	Make this an optional setting if it causes issues or just doesn't feel right to the user
 			  //------------------------------------------------------------------------------------------------------------------------------------

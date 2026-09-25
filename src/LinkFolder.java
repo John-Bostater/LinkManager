@@ -351,6 +351,7 @@ public class LinkFolder{
 
               //Action-event handling & Set CSS
                 {
+
                   //Key Blocking: Spaces replaced with  '/'  as this seperates Day(s) of week to execute
                   //  User has entered a space, consume to ignore event/key
                     daysTextBox.addEventFilter(KeyEvent.KEY_TYPED, keyEntered -> {
@@ -469,8 +470,49 @@ public class LinkFolder{
 //  Select/Highlight the row the user has pressed the button for (as if they selected a link to remove) & vice versa
 //    i.e.  Gray when a Link is selected for removal   transparent for when its turned back off (not marked for removal/user changed their mind)
 //  Highlight this row if "true", set back to default coloring/transparent if set to "false"
+                      //String containing the row's button data
+                        String rowRadioButtonData = (String)linkFolderSpreadSheet.getItems().get(getIndex())[2];
 
 
+                      //Parse all of the Rows to update all unselected rows back to default
+                        for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+                          //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+                            if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){  
+
+                              //Access the TableCell in the desired row and column
+                                TableCell<?, ?> daysTableCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
+
+                              //Access the TextArea inside the TableCell
+                                TextArea daysTextArea = (TextArea)daysTableCell.getGraphic();
+
+                              //Highlight this row if "true", set back to default coloring/transparent if set to "false"
+                                if(rowRadioButtonData.equals("true") && parsedTableRow.getIndex() == getIndex()){
+
+                                  //Set the Background color of the columns (different from the TextArea within it)
+                                    parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: #ffcccc;");
+                                      parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: #ffcccc;");
+
+                                  //Change the TextArea's text color
+                                    daysTextArea.setStyle("-fx-control-inner-background: #ffcccc;");
+
+                                }
+
+                              //Else, set back to Transparent
+                                else if(rowRadioButtonData.equals("false") && parsedTableRow.getIndex() == getIndex()){
+
+                                  //Set the Background color of the columns (different from the textArea(s) within them)
+                                    parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;");
+                                      parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;");
+
+                                  //Remove the styling we added (defaults back to the CSS class we applied originially)
+                                    daysTextArea.setStyle("");
+
+                                }
+
+                            }
+
+                        }
 
                     });
 
@@ -500,28 +542,98 @@ public class LinkFolder{
               //Action-Event Handling
                 tableRow.setOnMouseClicked(e0 -> {
 
-                  //Save the row # that the user has selected
-                    rowSelectedToOpen = (short)tableRow.getIndex();
-
-
-                  //Parse all of the Rows to update all unselected rows back to default
-                    for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
-
-                      //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
-                        if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); }
-
-                    }
-
-
                   //[Only Highlight for Non empty rows]
                     if(tableRow.isEmpty()){ return; }
 
 
+                  //Save the row # that the user has selected
+                    rowSelectedToOpen = (short)tableRow.getIndex();
+
+
+//[IMPLEMENT A USER SETTINGS CHECK HERE]
+                  //Selecting a Row as if to Open or Duplicate will set the Removal button to FALSE if it is actived/set for removal
+                  //	Make this an optional setting if it causes issues or just doesn't feel right to the user
+                  //------------------------------------------------------------------------------------------------------------------------------------
+
+                    //Access the Row's Second Column/TableCell containing the Removal RadioButton
+                      TableCell<?, ?> rowsTableCell = (TableCell<?, ?>)tableRow.getChildrenUnmodifiable().get(2);
+
+                    //Gather the RadioButton
+                      RadioButton rowRadioButton = (RadioButton)rowsTableCell.getGraphic();
+
+                    //Continue if the row's RadioButton is not null
+                      if(rowRadioButton != null){ 
+
+                        //Set the Selection back to false/off
+                          rowRadioButton.setSelected(false); 
+
+                        //Collect the Object for the Column containing the RadioButtons 'String Flag'
+                          Object[] rowData = tableRow.getItem();
+
+                        //If the RowData is NOT null, set the String Data false
+                          rowData[2] = "false";
+
+                      }
+
+                  //------------------------------------------------------------------------------------------------------------------------------------
+
+
+                  //Parse all of the Rows to update all unselected rows back to default coloring
+                    for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+
+                      //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+                        if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){ 
+
+                          //Row Data as an Object
+                            Object[] rowData = (Object[])parsedTableRow.getItem();
+
+
+                          //Instead or return 'continue' onto the next instance
+                            if(rowData == null || rowData[1] == null){ continue; }
+
+                          //Access the TableCell in the desired row and column
+                            TableCell<?, ?> daysTableCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
+
+                          //Access the TextArea inside the TableCell
+                            TextArea daysTextArea = (TextArea)daysTableCell.getGraphic();
+
+
+                          //Highlight this row if "true", set back to default coloring/transparent if set to "false"
+                            if( ((String)rowData[2]).equals("true") ){
+
+                              //Set the Background color of the columns (different from the TextArea within it)
+                                parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: #ffcccc;");
+                                  parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: #ffcccc;");
+
+                              //Change the TextArea's text color
+                                daysTextArea.setStyle("-fx-control-inner-background: #ffcccc;");
+
+                            }
+
+                          //Else, set back to Transparent
+                            else if( ((String)rowData[2]).equals("false") ){
+
+                              //Set the Background color of the columns (different from the textArea(s) within them)
+                                parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("");
+                                  parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("");
+
+                              //Remove the styling we added (defaults back to the CSS class we applied originially)
+                                daysTextArea.setStyle("");
+
+                              //One more check
+                                if(parsedTableRow.getIndex() == tableRow.getIndex()){ daysTextArea.setStyle("-fx-control-inner-background: lightgray;"); }
+
+                            }
+
+                        }
+
+                    }
+
+
                   //Set the Highlight/Background color only when this Row is selected 
                     tableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: lightgray;");
-
-                  //ALWAYS KEEP THE SECOND COLUMN THE COLOR IT IS
-                    tableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;");
+                      tableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: lightgray;");
 
 
                   //If a double-click is detected, Open the Selected Link
@@ -605,8 +717,8 @@ public class LinkFolder{
                     linkFolderFileName = linesOfLinkFolderFile[0];
 
 
-                  //[TO DO!!]
-                  //  We might need to clear more data here (will find out what when debugging/stress testing)
+//[TO DO!!]
+//  We might need to clear more data here (will find out what when debugging/stress testing)
 
                   //Empty old data
                     linesOfLinkFolderFile = null;
@@ -622,7 +734,7 @@ public class LinkFolder{
                   //Update the Label informing the user
                     if(changesAlertLabel.getText().equals("*Changes to be Saved")){ changesAlertLabel.setText(""); }
 
-//[NEW!!]
+
                   //Remove the item from the input box
                     inputFieldBox.getChildren().clear();
 
