@@ -22,13 +22,12 @@
 
 	WindowlessRun.exe 	(this takes args which specify which links to open & from which folder)
 
+
 [TO DO]:
 
 	- Allow the user to uninstall the entire program/application from the App
 
 	- Allow the user to access Tutorial Videos from the MainPage
-
-	- Allow users to make duplicates/copies of LinkFolder(s)  [Manage & Edit LinkFolders]
 
 */
 
@@ -472,7 +471,7 @@ public class MainPage{
 				  //  All Rows Default to "false" when the page loads
 					linkFolderSpreadSheet.getItems().get(getIndex())[1] = linkFolderSpreadSheet.getItems().get(getIndex())[1].equals("false") ? "true" : "false";
 
-//[NEW!!]
+
 				  //String containing the row's button data
 					String rowRadioButtonData = (String)linkFolderSpreadSheet.getItems().get(getIndex())[1];
 
@@ -525,11 +524,9 @@ public class MainPage{
 				rowSelectedToOpen = (short)tableRow.getIndex();
 
 
-			  //Parse all of the Rows to update all unselected rows back to default
+			  //Parse all of the Rows to update all unselected rows back to default coloring
 				for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
 
-//[NEW!!]
-//	Fix conflicts between higlighting a row for removal, and higlighting a row as selection, as well as making 
 
 				  //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
 					if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){ 
@@ -557,11 +554,42 @@ public class MainPage{
 				if(tableRow.isEmpty()){ return; }
 
 
+
 			  //Set the Highlight/Background color only when this Row is selected 
 				tableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: lightgray;");
 
-			  //ALWAYS KEEP THE SECOND COLUMN THE COLOR IT IS
+			  //ALWAYS KEEP THE SECOND COLUMN THE COLOR IT IS, set the radio buttons selection to false
 				tableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;");
+
+
+//[NEW!!]
+
+//[IMPLEMENT A USER SETTINGS CHECK HERE]
+			  //Selecting a Row as if to Open or Duplicate will set the Removal button to FALSE if it is actived/set for removal
+			  //	Make this an optional setting if it causes issues or just doesn't feel right to the user
+			  //------------------------------------------------------------------------------------------------------------------------------------
+
+				  //Access the Row's Second Column/TableCell containing the Removal RadioButton
+					TableCell<?, ?> rowsTableCell = (TableCell<?, ?>)tableRow.getChildrenUnmodifiable().get(1);
+
+				  //Gather the RadioButton
+					RadioButton rowRadioButton = (RadioButton)rowsTableCell.getGraphic();
+
+				  //Continue if the row's RadioButton is not null
+					if(rowRadioButton != null){ 
+
+					  //Set the Selection back to false/off
+						rowRadioButton.setSelected(false); 
+
+					  //Collect the Object for the Column containing the RadioButtons 'String Flag'
+						Object[] rowData = tableRow.getItem();
+
+					  //If the RowData is NOT null, set the String Data false
+						rowData[1] = "false";
+
+					}
+
+			  //------------------------------------------------------------------------------------------------------------------------------------
 
 
 			  //If a double-click is detected, Open the Selected LinkFolder
@@ -715,10 +743,14 @@ public class MainPage{
 			deleteLinkFoldersButton.setOnAction(e-> {
 
 			  //[DEBUG!!]
-				System.out.println("Deleting Selected LinkFolders");
+				//System.out.println("Deleting Selected LinkFolders");
 
 			  //[Return Check]
 				if(linkFolderSpreadSheet.getItems().isEmpty()){ return; }
+
+
+			  //[Keep track of the # of rows marked for deletion]
+				short numRowsForDeletion = 0;
 
 			  //Parse all of the Rows and identify the ones that have been marked for deletion
 			  	for(Object[] parsedRow : linkFolderSpreadSheet.getItems()){
@@ -731,6 +763,9 @@ public class MainPage{
 					  //[Move the File to the Backup/Deletion Dir]
 						try{ 
 
+						  //Count the row
+							numRowsForDeletion++;
+
 						  //Create the Back-Up directory if it does not already exist
 							if(!Files.exists(Path.of(backupFolderDirString))){
 
@@ -740,7 +775,6 @@ public class MainPage{
 
 							  //Create the Directory
 								Files.createDirectory(Path.of(backupFolderDirString));
-
 
 							}
 						
@@ -758,6 +792,15 @@ public class MainPage{
 						  //Move the File to the backup directory
 							Files.move( Path.of(linkFolderDirString + parsedRow[0] + ".txt"), Path.of(backupFolderDirString, parsedRow[0] + ".txt"), StandardCopyOption.REPLACE_EXISTING ); 
 
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//	Make it so that a deleted  LinkFolder  also 'deletes' it's shortcut reference on the user's desktop (IF ONE EXISTS, ELSE DO NOTHING)
+
+						  //Check if the LinkFolder has a Shortcut reference (delete/move it if so)
+							//Code here..
+
 						}
 
 					  //Catch File Errors
@@ -766,6 +809,10 @@ public class MainPage{
 					}
 
 				}
+
+
+			  //[Second-Return Check]
+				if(numRowsForDeletion == 0){ return; }
 
 
 			  //Delete existing data from the TableView	(as we are going to repopulate with updated data)
@@ -798,15 +845,8 @@ public class MainPage{
 			});
 
 
-//[TO DO!!]
-//	You need to update the 0th line of the new copy file to contain:  "<LinkFolderName>-copy"  as it just contains the name of the folder we copied from as of now
-
 		  //[Duplicate the Selected Folder]
 			duplicateLinkFolderButton.setOnAction(e -> {
-
-			  //[DEBUG!!]
-				System.out.println("Row Selected To Duplicate: " + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]);
-
 
 			  //Return if there is no folder selected (use rowSelectedToOpen)
 				if(rowSelectedToOpen == -1){ System.out.println("No LinkFolder Selected to Duplicate"); return; }
@@ -816,8 +856,6 @@ public class MainPage{
 				String pathToLinkFolder = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]);
 					String pathToCopyLinkFolder = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s-copy.txt", System.getProperty("user.name"), linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]);
 
-
-//[LEFT OFF HERE!!]
 
 			  //Make a copy of the LinkFolder (if the 'copy' version doesn't already exist)
 				try{ 
@@ -852,12 +890,39 @@ public class MainPage{
 			});
 
 
+//[LEFT OFF HERE!!]
+
 //[TO DO!!]
-//	Finish the button below, set all rows background color to transparent
+//	Finish the button below, set all rows background color to transparent & set all Remove buttons to 'False'
 
 		  //[Unselect All Rows]
 			unselectAllRowsButton.setOnAction(e -> {
 
+			  //Track the rows parsed
+				short rowIndex = 0;
+
+
+			  //Parse all of the Rows to update all unselected rows back to default
+				for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+				  //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+					if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){  
+
+					  //String containing the row's button data
+						linkFolderSpreadSheet.getItems().get(rowIndex)[1] = "false";
+
+					  //Increment the counter
+						if(rowIndex+1 < linkFolderSpreadSheet.getItems().size()){ rowIndex++; }
+
+					}
+
+				}
+
+			  //Refresh the visual of the SpreadSheet back to default (removes all higlighting)
+				linkFolderSpreadSheet.refresh();
+
+			  //Set the row Selected to open back to -1 (none selected)
+				rowSelectedToOpen = -1;
 
 			});
 
@@ -880,6 +945,17 @@ public class MainPage{
 				  //Pop the Deleted LinkFolder(s) one-by-one from the stack containing Deleted/Moved LinkFolder path(s)
 				  //	Peek the Name the first time, then pop to both read & remove
 					Files.move( Path.of(backupFolderDirString + deletedLinkFoldersStack.peek() + ".txt"), Path.of(linkFolderDirString + deletedLinkFoldersStack.pop() + ".txt"), StandardCopyOption.REPLACE_EXISTING );
+
+
+//[LEFT OFF HERE!!]
+
+
+//[TO DO!!]
+//	Check if the LinkFolder we are recovering also has a shortcut reference, if so restore it!
+//	  (check  LinkFolders-Backup  to find this, as they will be moved there)
+
+				  //Description here..
+					//Code here..
 
 				}
 
