@@ -463,6 +463,15 @@ public class LinkFolder{
                       //  All Rows Default to "false" when the page loads
                         linkFolderSpreadSheet.getItems().get(getIndex())[2] = linkFolderSpreadSheet.getItems().get(getIndex())[2].equals("false") ? "true" : "false";
 
+//[TO DO!!]
+//  REFER TO  MainPage.java  FOR HOW THIS IS DONE!!
+//
+//  Select/Highlight the row the user has pressed the button for (as if they selected a link to remove) & vice versa
+//    i.e.  Gray when a Link is selected for removal   transparent for when its turned back off (not marked for removal/user changed their mind)
+//  Highlight this row if "true", set back to default coloring/transparent if set to "false"
+
+
+
                     });
 
                 }
@@ -613,9 +622,15 @@ public class LinkFolder{
                   //Update the Label informing the user
                     if(changesAlertLabel.getText().equals("*Changes to be Saved")){ changesAlertLabel.setText(""); }
 
+//[NEW!!]
+                  //Remove the item from the input box
+                    inputFieldBox.getChildren().clear();
 
                   //Then call the method OpenLinkFolder() with the new LinkFolder's path
                     OpenLinkFolder( linkFolderFilePath );
+
+                  //Inform the user of the updated name (any staged changes will be lost)
+                    TemporaryChangeAlert("*LinkFolder Successfully Renamed", 2);
 
                 }
 
@@ -772,7 +787,6 @@ public class LinkFolder{
           //Button to allow the user to make all of the links in the LinkFolder editable
             setLinksAsEditableButton.setOnAction(e -> {
 
-
               //Do a flag check, if flag is ON make all  [Links NOT Editable]
                 if(linksEditableFlag){
 
@@ -854,7 +868,7 @@ public class LinkFolder{
 
                   //If there are changes to be saved update the changesAlertLabel
                   //  Handle a changes alert label too (using a ternary operator for that)
-                    TemporaryChangeAlert("Desktop Shortcut Successfully Created", 2, changesAlertLabel.getText().equals("*Changes to be Saved") ? true : false);
+                    TemporaryChangeAlert("Desktop Shortcut Successfully Created", 2);
 
 
                   //Check the output of the command
@@ -1284,7 +1298,11 @@ public class LinkFolder{
 
 
     //Temporarily display an Alert
-      private void TemporaryChangeAlert(String changeAlert, int changeDuration, boolean changesFlag){
+      private void TemporaryChangeAlert(String changeAlert, int changeDuration){
+
+        //Determine if there are changes staged or not
+          boolean changesFlag = changesAlertLabel.getText().equals("*Changes to be Saved") ? true : false;
+
 
         //Changes are staged, so set the text back
           if(changesFlag){

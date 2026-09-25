@@ -446,6 +446,12 @@ public class MainPage{
 		backupFolderDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\Backup-LinkFolders\\", System.getProperty("user.name"));	
 
 
+
+//[TO DO!!]
+//  Select/Highlight the row the user has pressed the button for (as if they selected a link to remove) & vice versa
+//    i.e.  Gray when a Link is selected for removal   white for when its turned back off (not marked for removal/user changed their mind)
+
+
 	  //[Remove Column]
 	  //  Remove the Link Via a RadioButton (the link & it's information will be save in case the user would like to)
 		tableColumn1.setCellFactory(col -> new TableCell<Object[], RadioButton>() {
@@ -462,12 +468,30 @@ public class MainPage{
 			  //Action-Event Handling for button clicks
 				removalRadioButton.setOnAction(e -> {
 
-				  //[NEW IDEA TO TRY!!]
-				  //	Remove Rows the instant they are selected? (could be annoying for missclicks)
-
 				  //Ternary Operation to switch values between True * false
 				  //  All Rows Default to "false" when the page loads
 					linkFolderSpreadSheet.getItems().get(getIndex())[1] = linkFolderSpreadSheet.getItems().get(getIndex())[1].equals("false") ? "true" : "false";
+
+//[NEW!!]
+				  //String containing the row's button data
+					String rowRadioButtonData = (String)linkFolderSpreadSheet.getItems().get(getIndex())[1];
+
+
+				  //Parse all of the Rows to update all unselected rows back to default
+					for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+					  //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+						if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){  
+
+						  //Highlight this row if "true", set back to default coloring/transparent if set to "false"
+							if(rowRadioButtonData.equals("true") && parsedTableRow.getIndex() == getIndex()){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: #ffcccc;"); }
+
+						  //Else, set back to Transparent
+							else if(rowRadioButtonData.equals("false") && parsedTableRow.getIndex() == getIndex()){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); }
+
+						}
+
+					}
 
 				});
 
@@ -494,7 +518,7 @@ public class MainPage{
 			TableRow<Object[]> tableRow = new TableRow<>();
 
 
-		  //Action-Event Handling
+		  //Action-Event Handling: User clicks upon/selects a row
 			tableRow.setOnMouseClicked(e0 -> {
 
 			  //Save the row # that the user has selected (should they like to open the LinkFolder via the button "Open")
@@ -504,8 +528,27 @@ public class MainPage{
 			  //Parse all of the Rows to update all unselected rows back to default
 				for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
 
+//[NEW!!]
+//	Fix conflicts between higlighting a row for removal, and higlighting a row as selection, as well as making 
+
 				  //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
-					if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); }
+					if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){ 
+
+					  //Row Data as an Object
+						Object[] rowData = (Object[])parsedTableRow.getItem();
+
+
+					  //Instead or return 'continue' onto the next instance
+						if(rowData == null || rowData[1] == null){ continue; }
+
+
+					  //Highlight this row if "true", set back to default coloring/transparent if set to "false"
+						if( ((String)rowData[1]).equals("true") ){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: #ffcccc;"); }
+
+					  //Else, set back to Transparent
+						else if( ((String)rowData[1]).equals("false") ){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); }
+
+					}
 
 				}
 
@@ -603,6 +646,11 @@ public class MainPage{
 
 		  //Button to Duplicate LinkFolder(s) 
 			Button duplicateLinkFolderButton = new Button("Duplicate Selected LinkFolder");
+
+//[TO DO!!]
+//	Implement the button below, naming shows functionality
+		  //Button to Unselect all Selected folders (either for removal (red color) or just selected (gray color))
+			Button unselectAllRowsButton = new Button("Unselect All Rows");
 
 		  //Button to Undo any Deletions the user has made
 			Button undoDeletionButton = new Button("Undo");
@@ -769,8 +817,24 @@ public class MainPage{
 					String pathToCopyLinkFolder = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s-copy.txt", System.getProperty("user.name"), linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]);
 
 
+//[LEFT OFF HERE!!]
+
 			  //Make a copy of the LinkFolder (if the 'copy' version doesn't already exist)
-				try{ Files.copy(Path.of(pathToLinkFolder), Path.of(pathToCopyLinkFolder)); }
+				try{ 
+
+				  //Create a copy of the file & apply the naming
+					Files.copy(Path.of(pathToLinkFolder), Path.of(pathToCopyLinkFolder)); 
+
+				  //Access the copied file & update it's first line to the new title/naming
+					String[] linesOfCopyFile = Files.readAllLines(Path.of(pathToCopyLinkFolder)).toArray(new String[0]);
+
+				  //Edit the first line
+					linesOfCopyFile[0] = linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + "-copy";
+
+				  //Update the file
+					Files.writeString(Path.of(pathToCopyLinkFolder), String.join("\n", linesOfCopyFile));
+
+				}
 
 			  //Catch Exceptions
 				catch(Exception fileError){ System.out.println("File Duplication Error: " + fileError); }
@@ -784,6 +848,16 @@ public class MainPage{
 
 			  //Refresh
 				linkFolderSpreadSheet.refresh();
+
+			});
+
+
+//[TO DO!!]
+//	Finish the button below, set all rows background color to transparent
+
+		  //[Unselect All Rows]
+			unselectAllRowsButton.setOnAction(e -> {
+
 
 			});
 
@@ -837,7 +911,7 @@ public class MainPage{
 			  smallButtonBox.getStyleClass().add("buttonAlign");
 
 		//Box to align functionality
-		  HBox functionBox = new HBox(10, deleteLinkFoldersButton, duplicateLinkFolderButton);
+		  HBox functionBox = new HBox(10, deleteLinkFoldersButton, duplicateLinkFolderButton, unselectAllRowsButton);
 			//Set the CSS
 			  functionBox.getStyleClass().add("buttonAlign");
 
