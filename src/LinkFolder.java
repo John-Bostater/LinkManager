@@ -24,8 +24,6 @@
 
 [Other TO DO(s)]
 
- - Find a way to save staged changes by detecting the user input of:  Ctrl + S
-
  - Find a way to undo staged changes by detecting the user input of:  Ctrl + Z
 
  - Find a way to redo staged changes by detecting the user input of:  Ctrl + Y
@@ -201,7 +199,7 @@ public class LinkFolder{
 
 //[Note]: This could get confusing below..
           //Button to go back one page (loads: Manage & Edit LinkFolders)
-//            Button goBackButton = new Button("Go Back");
+//            Button exitButton = new Button("Exit");
 
 //[TO DO!!]
 //  MOVE THIS BUTTON TO THE BOTTOM RIGHT OF THE PAGE!!
@@ -443,7 +441,6 @@ public class LinkFolder{
 
                   //Constructor
                     super.updateItem(item, empty);
-
 
                   //Set graphic
                     if(empty){ setGraphic(null); } 
@@ -1233,7 +1230,6 @@ public class LinkFolder{
             });
 
 
-//[NEW!!]
           //[Exit the LinkFolder]: Take us back to Manage & Edit LinkFolder(s)
             goBackButton.setOnAction(e -> { mainPageObject.DeleteLinkFolder(); mainPageObject.LoadManageEditLinkFolder(); mainPageObject.LoadMainPage(); });
               goBackButton.getStyleClass().add("exitButton0");
@@ -1241,7 +1237,7 @@ public class LinkFolder{
 
 //[TO DO!!]
 //  Create a new button to exit to the MainPage, use the following code below! (edit as needed)
-//            goBackButton.setOnAction(e -> { mainPageObject.DeleteLinkFolder(); mainPageObject.LoadMainPage(); });
+//            exitButton.setOnAction(e -> { mainPageObject.DeleteLinkFolder(); mainPageObject.LoadMainPage(); });
 
         //=====================================================================
 
@@ -1301,8 +1297,6 @@ public class LinkFolder{
 
         //==============================================================================================================================
 
-
-//[NEW!!]
 
         //[Action-Event Handling for the Scene]
         //  Can listen for keys entered by the user (any item, button, textArea, etc. being selected doesn't disrupt the key listener)

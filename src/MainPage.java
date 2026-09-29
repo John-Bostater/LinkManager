@@ -646,8 +646,6 @@ public class MainPage{
   //Method(s) of the Portals Object/Class
   //------------------------------------------------------------------------------------------------------------------
 
-//[NEW!!]
-
 	//Create the Main Page
 	  public void CreateMainPage(){
 
@@ -780,8 +778,6 @@ public class MainPage{
 		  //Button to Duplicate LinkFolder(s) 
 			Button duplicateLinkFolderButton = new Button("Duplicate Selected LinkFolder");
 
-//[TO DO!!]
-//	Implement the button below, naming shows functionality
 		  //Button to Unselect all Selected folders (either for removal (red color) or just selected (gray color))
 			Button unselectAllRowsButton = new Button("Unselect All Rows");
 
@@ -883,9 +879,6 @@ public class MainPage{
 
 							}
 						
-						  //Else, the Directory already exists (Debug purposes only)
-							else{ System.out.println("The  BACKUP-LINKFOLDER  Directory already exists"); }
-
 
 						  //Try & remove the name from the Stack if it already exists (does nothing if it DNE)
 							deletedLinkFoldersStack.remove( (String)parsedRow[0] );
@@ -897,14 +890,13 @@ public class MainPage{
 						  //Move the File to the backup directory
 							Files.move( Path.of(linkFolderDirString + parsedRow[0] + ".txt"), Path.of(backupFolderDirString, parsedRow[0] + ".txt"), StandardCopyOption.REPLACE_EXISTING ); 
 
-
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//	Make it so that a deleted  LinkFolder  also 'deletes' it's shortcut reference on the user's desktop (IF ONE EXISTS, ELSE DO NOTHING)
-
 						  //Check if the LinkFolder has a Shortcut reference (delete/move it if so)
-							//Code here..
+						
+						  //String holding reference to the desktop shortcut (if it exists)
+							String desktopShortcutPath = String.format("C:\\Users\\%s\\OneDrive\\Desktop\\%s.lnk", System.getProperty("user.name"), parsedRow[0]);
+
+						  //Check if the LinkFolder exists, move it if so
+							if(Files.exists(Path.of(desktopShortcutPath))){ Files.move( Path.of(desktopShortcutPath), Path.of(backupFolderDirString, parsedRow[0] + ".lnk"), StandardCopyOption.REPLACE_EXISTING ); }
 
 						}
 
@@ -995,11 +987,6 @@ public class MainPage{
 			});
 
 
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//	Finish the button below, set all rows background color to transparent & set all Remove buttons to 'False'
-
 		  //[Unselect All Rows]
 			unselectAllRowsButton.setOnAction(e -> {
 
@@ -1040,27 +1027,25 @@ public class MainPage{
 					{ System.out.println("No Deleted LinkFolder(s) to Bring Back! [Undo]"); return; }
 
 
-			  //[DEBUG!!]
-				System.out.println("UNDOING Folder DELETION!!");
-
-
 			  //[File-Moving attempt]  moving the  'Deleted LinkFolder'  from  BACKUP  to  LinkFolders
 				try{
 
+				  //Gather the name by popping the stack
+					String linkFolderName = deletedLinkFoldersStack.pop();
+
+
 				  //Pop the Deleted LinkFolder(s) one-by-one from the stack containing Deleted/Moved LinkFolder path(s)
 				  //	Peek the Name the first time, then pop to both read & remove
-					Files.move( Path.of(backupFolderDirString + deletedLinkFoldersStack.peek() + ".txt"), Path.of(linkFolderDirString + deletedLinkFoldersStack.pop() + ".txt"), StandardCopyOption.REPLACE_EXISTING );
+					Files.move( Path.of(backupFolderDirString + linkFolderName + ".txt"), Path.of(linkFolderDirString + linkFolderName + ".txt"), StandardCopyOption.REPLACE_EXISTING );
 
 
-//[LEFT OFF HERE!!]
+				  //Check if the LinkFolder has a Shortcut reference (delete/move it if so)
+				
+				  //String holding reference to the desktop shortcut (if it exists)
+					String destFolder = String.format("C:\\Users\\%s\\OneDrive\\Desktop\\%s.lnk", System.getProperty("user.name"), linkFolderName);
 
-
-//[TO DO!!]
-//	Check if the LinkFolder we are recovering also has a shortcut reference, if so restore it!
-//	  (check  LinkFolders-Backup  to find this, as they will be moved there)
-
-				  //Description here..
-					//Code here..
+				  //Check if the LinkFolder exists, move it if so
+					if(Files.exists(Path.of(backupFolderDirString, linkFolderName + ".lnk"))){ Files.move( Path.of(backupFolderDirString, linkFolderName + ".lnk"), Path.of(destFolder), StandardCopyOption.REPLACE_EXISTING ); }
 
 				}
 
@@ -1120,9 +1105,6 @@ public class MainPage{
 				//  Split the name @ .txt & use to gather the name w/o .txt via index 0
 				  if(parsedFile.getName().contains(".txt")){ linkFolderSpreadSheet.getItems().add(new String[]{parsedFile.getName().split(".txt")[0], "false"}); }
 
-
-				//[DEBUG!!]: name of the file W/O extension (i.e. .txt)
-				  /*System.out.println("First Name: " + parsedFile.getName().split(".txt")[0]);*/
 			  }
 
 		  }
@@ -1158,10 +1140,8 @@ public class MainPage{
 	  }
 
 
-//[NEW!!]
 	//Load [Manage & Edit]
 	  public void LoadManageEditLinkFolder(){
-
 
 		//Create the main page if it DNE
 		  if(mainPage == null){ CreateMainPage(); }
