@@ -646,6 +646,119 @@ public class MainPage{
   //Method(s) of the Portals Object/Class
   //------------------------------------------------------------------------------------------------------------------
 
+//[NEW!!]
+
+	//Create the Main Page
+	  public void CreateMainPage(){
+
+
+		//[Labels]
+		//============================================================================================
+
+		  //[Main Header Label]
+			Label mainHeaderLbl = new Label("Link Manager");
+			//Set the Font of the Label
+			  mainHeaderLbl.getStyleClass().add("welcomeHeader");
+		//============================================================================================
+
+
+		//[Buttons]
+		//============================================================================================
+
+		  //[Button for Creating a new Link Folder]
+			Button createLinkFolderBtn = new Button("Create a new Link Folder");
+
+		  //[Button For Directing to Link Folder Manager Page]
+			Button manageLinkFoldersBtn = new Button("Manage & edit Link Folder(s)");
+
+		  //[Button For More Tutorials/More Information]
+			Button moreInfoBtn = new Button("More Information/Tutorials");
+
+		  //[Button for Settings]
+		  //	Always start program on a certain page, dark/light mode, stuff like that
+			Button settingsBtn = new Button("Settings");
+
+		  //[Button to go Back to Main Page]
+			Button goBack = new Button("Go Back");
+
+
+		  //Set the CSS for the Labels
+			createLinkFolderBtn.getStyleClass().add("regularButton");
+			manageLinkFoldersBtn.getStyleClass().add("regularButton");
+			moreInfoBtn.getStyleClass().add("regularButton");
+			settingsBtn.getStyleClass().add("regularButton");
+			goBack.getStyleClass().add("exitButton1");
+
+		//============================================================================================
+
+
+		//[Action-Event Handling]
+		//======================================================================================
+
+		  //[Create a New Link Folder]
+		  //	this will open the object related to the linkfolder UI
+			createLinkFolderBtn.setOnAction(e -> {
+
+			  //Display a scene where it contains a text box for the user to enter the LinkFolder's name (it will contain a default name)
+			  //	then have two buttons:		
+			  //
+			  //	[Accept]: Create a .Txt with the name entered in the textbox scene shown & continue to the DisplayLinkFolder Method Below
+			  //	[Decline]: return the user to the previous page/welcome page
+				
+
+			  //Set the Scene of the Page and display it 
+				primeStage.setScene(newLinkFolderNamePage);
+				primeStage.show();
+
+			});
+
+
+		  //[Manage or Edit an existing LinkFolder]
+			manageLinkFoldersBtn.setOnAction(e -> {
+
+			  //Create the manageEditFolder Scene
+				if(manageEditFolderBox == null){ linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet(); CreateNewManageEditFolderBox(); }
+
+			  //Swap the buttonBox for the selectFolderToOpenBox
+				mainPage.setRoot(manageEditFolderBox);
+
+			});
+
+			//Call the Method:  OpenLinkFolder(String linkFolderPath)
+
+
+		  //Go Back (Set all of the global Objects to 'null' and go back)
+			goBack.setOnAction(e -> { loadWelcomePage(); });
+		//======================================================================================
+
+
+		//[Update Relevant Data]
+		//===========================================================================
+		
+		  //Update the new DefaultLink Folder TextArea
+			lastLinkFolderNum = (short)linkFolderFile.listFiles().length;
+			  linkFolderNameTxtBox.setText("LinkFolder" + lastLinkFolderNum); 
+
+		//===========================================================================
+
+
+		//[Scene & Alignments]
+		//============================================================================
+
+		  //[VBox for ordering buttons, text, etc.]
+			buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, moreInfoBtn, settingsBtn, goBack);
+			  //Align the vbox elements to be in the center
+				buttonBox.setAlignment(Pos.CENTER);
+				
+		  //Set Scene & it's dimensions
+			mainPage = new Scene(buttonBox, 1024, 768);
+			mainPage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+		//============================================================================
+
+	  }
+
+
+
 	//Create the VBox for the Manage Edit Folder selection
 	//	Since we deallocate the VBox so often & call this method from two other locations
 	  private void CreateNewManageEditFolderBox(){
@@ -1036,115 +1149,36 @@ public class MainPage{
 	//[Main Page Load]
 	  public void LoadMainPage(){
 
-
-		//[Labels]
-		//============================================================================================
-
-		  //[Main Header Label]
-			Label mainHeaderLbl = new Label("Link Manager");
-			//Set the Font of the Label
-			  mainHeaderLbl.getStyleClass().add("welcomeHeader");
-		//============================================================================================
-
-
-		//[Buttons]
-		//============================================================================================
-
-		  //[Button for Creating a new Link Folder]
-			Button createLinkFolderBtn = new Button("Create a new Link Folder");
-
-		  //[Button For Directing to Link Folder Manager Page]
-			Button manageLinkFoldersBtn = new Button("Manage & edit Link Folder(s)");
-
-		  //[Button For More Tutorials/More Information]
-			Button moreInfoBtn = new Button("More Information/Tutorials");
-
-		  //[Button for Settings]
-		  //	Always start program on a certain page, dark/light mode, stuff like that
-			Button settingsBtn = new Button("Settings");
-
-		  //[Button to go Back to Main Page]
-			Button goBack = new Button("Go Back");
-
-
-		  //Set the CSS for the Labels
-			createLinkFolderBtn.getStyleClass().add("regularButton");
-			manageLinkFoldersBtn.getStyleClass().add("regularButton");
-			moreInfoBtn.getStyleClass().add("regularButton");
-			settingsBtn.getStyleClass().add("regularButton");
-			goBack.getStyleClass().add("exitButton1");
-
-		//============================================================================================
-
-
-		//[Action-Event Handling]
-		//======================================================================================
-
-		  //[Create a New Link Folder]
-		  //	this will open the object related to the linkfolder UI
-			createLinkFolderBtn.setOnAction(e -> {
-
-			  //Display a scene where it contains a text box for the user to enter the LinkFolder's name (it will contain a default name)
-			  //	then have two buttons:		
-			  //
-			  //	[Accept]: Create a .Txt with the name entered in the textbox scene shown & continue to the DisplayLinkFolder Method Below
-			  //	[Decline]: return the user to the previous page/welcome page
-				
-
-			  //Set the Scene of the Page and display it 
-				primeStage.setScene(newLinkFolderNamePage);
-				primeStage.show();
-
-			});
-
-
-		  //[Manage or Edit an existing LinkFolder]
-			manageLinkFoldersBtn.setOnAction(e -> {
-
-			  //Create the manageEditFolder Scene
-				if(manageEditFolderBox == null){ linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet(); CreateNewManageEditFolderBox(); }
-
-			  //Swap the buttonBox for the selectFolderToOpenBox
-				mainPage.setRoot(manageEditFolderBox);
-
-			});
-
-			//Call the Method:  OpenLinkFolder(String linkFolderPath)
-
-
-		  //Go Back (Set all of the global Objects to 'null' and go back)
-			goBack.setOnAction(e -> { loadWelcomePage(); });
-		//======================================================================================
-
-
-		//[Update Relevant Data]
-		//===========================================================================
-		
-		  //Update the new DefaultLink Folder TextArea
-			lastLinkFolderNum = (short)linkFolderFile.listFiles().length;
-			  linkFolderNameTxtBox.setText("LinkFolder" + lastLinkFolderNum); 
-
-		//===========================================================================
-
-
-		//[Scene & Alignments]
-		//============================================================================
-
-		  //[VBox for ordering buttons, text, etc.]
-			buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, moreInfoBtn, settingsBtn, goBack);
-			  //Align the vbox elements to be in the center
-				buttonBox.setAlignment(Pos.CENTER);
-				
-		  //Set Scene & it's dimensions
-			mainPage = new Scene(buttonBox, 1024, 768);
-			mainPage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
-		//============================================================================
+		if(mainPage == null){ CreateMainPage(); }
 
 
 		//Set the Scene & display it
 		  primeStage.setScene(mainPage);
 		  primeStage.show();
 	  }
+
+
+//[NEW!!]
+	//Load [Manage & Edit]
+	  public void LoadManageEditLinkFolder(){
+
+
+		//Create the main page if it DNE
+		  if(mainPage == null){ CreateMainPage(); }
+
+
+		//Create the manageEditFolder Scene
+		  if(manageEditFolderBox == null){ linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet(); CreateNewManageEditFolderBox(); }
+
+		//Swap the buttonBox for the selectFolderToOpenBox
+		  mainPage.setRoot(manageEditFolderBox);
+
+
+		//Set the Scene & display
+		  primeStage.setScene(mainPage);
+		  primeStage.show();
+	  }
+
 
 
 //[METHOD WE WILL DO A SETTINGS CHECK ON]

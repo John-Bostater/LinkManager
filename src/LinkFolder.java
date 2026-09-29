@@ -21,6 +21,17 @@
  
   - Time/Days of the week we perform Execution for a specific Link
 
+
+[Other TO DO(s)]
+
+ - Find a way to save staged changes by detecting the user input of:  Ctrl + S
+
+ - Find a way to undo staged changes by detecting the user input of:  Ctrl + Z
+
+ - Find a way to redo staged changes by detecting the user input of:  Ctrl + Y
+
+ - Create a button that will open all links in the LinkFolder (regardless of date)
+
 */
 
 
@@ -190,12 +201,12 @@ public class LinkFolder{
 
 //[Note]: This could get confusing below..
           //Button to go back one page (loads: Manage & Edit LinkFolders)
-            Button goBackButton = new Button("Go Back");
+//            Button goBackButton = new Button("Go Back");
 
 //[TO DO!!]
 //  MOVE THIS BUTTON TO THE BOTTOM RIGHT OF THE PAGE!!
           //Exit the Scene (go Back to MainMenu/Page)
-            Button exitSceneButton = new Button("Exit");
+            Button goBackButton = new Button("Go Back");
 
           //Undo Changes
             Button undoButton = new Button("Undo");
@@ -238,6 +249,9 @@ public class LinkFolder{
 //    then update/replace  updatedLinesLinkFolderFile  to the latest corresponding version in  undoLinesLinkFolderFile  (if it exists)
 //
 //  ^ hopefully that makes sense
+//
+//  Basically if a user edits text but then edits it back to what it originally was we need to remove the Update notification label!
+
 
 
           //[Links Column]
@@ -464,12 +478,7 @@ public class LinkFolder{
                       //  All Rows Default to "false" when the page loads
                         linkFolderSpreadSheet.getItems().get(getIndex())[2] = linkFolderSpreadSheet.getItems().get(getIndex())[2].equals("false") ? "true" : "false";
 
-//[TO DO!!]
-//  REFER TO  MainPage.java  FOR HOW THIS IS DONE!!
-//
-//  Select/Highlight the row the user has pressed the button for (as if they selected a link to remove) & vice versa
-//    i.e.  Gray when a Link is selected for removal   transparent for when its turned back off (not marked for removal/user changed their mind)
-//  Highlight this row if "true", set back to default coloring/transparent if set to "false"
+
                       //String containing the row's button data
                         String rowRadioButtonData = (String)linkFolderSpreadSheet.getItems().get(getIndex())[2];
 
@@ -1104,6 +1113,9 @@ public class LinkFolder{
             });
 
 
+//[TO DO!!]
+//  Add a Syntax check handler here that makes sure all rows have compliant  day(s) formatting  before saving  (since they can be dynamically edited)
+
           //Save changes to the .txt file
             saveButton.setOnAction(e -> {
 
@@ -1221,9 +1233,15 @@ public class LinkFolder{
             });
 
 
-          //[Exit the LinkFolder]: Take us back to MainPage (invoke method of MainPage.Java)
-            exitSceneButton.setOnAction(e -> { mainPageObject.DeleteLinkFolder(); mainPageObject.LoadMainPage(); });
-              exitSceneButton.getStyleClass().add("exitButton0");
+//[NEW!!]
+          //[Exit the LinkFolder]: Take us back to Manage & Edit LinkFolder(s)
+            goBackButton.setOnAction(e -> { mainPageObject.DeleteLinkFolder(); mainPageObject.LoadManageEditLinkFolder(); mainPageObject.LoadMainPage(); });
+              goBackButton.getStyleClass().add("exitButton0");
+
+
+//[TO DO!!]
+//  Create a new button to exit to the MainPage, use the following code below! (edit as needed)
+//            goBackButton.setOnAction(e -> { mainPageObject.DeleteLinkFolder(); mainPageObject.LoadMainPage(); });
 
         //=====================================================================
 
@@ -1273,13 +1291,41 @@ public class LinkFolder{
         //==============================================================================================================================
 
           //[VBox for ordering all of the Scene Items/Objects]
-            VBox finalAlignment = new VBox(20, mainTitle, changesAlertLabel, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, exitSceneButton);
+            VBox finalAlignment = new VBox(20, mainTitle, changesAlertLabel, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, goBackButton);
               //Align the vbox elements to be in the center
                 finalAlignment.setAlignment(Pos.CENTER);
                 
           //Set Scene & it's dimensions
             linkFolderScene = new Scene(finalAlignment, 1024, 768);
             linkFolderScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+
+        //==============================================================================================================================
+
+
+//[NEW!!]
+
+        //[Action-Event Handling for the Scene]
+        //  Can listen for keys entered by the user (any item, button, textArea, etc. being selected doesn't disrupt the key listener)
+        //==============================================================================================================================
+
+          //[General Key-Listener for the entire scene]
+            linkFolderScene.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+
+              //[Save]: Ctrl + S
+                if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.S){
+
+                  //[DEBUG!!]
+                    System.out.println("SAVING SCENE via CTRL + S");
+
+                  //Activate the button to save changes
+                    saveButton.fire();
+
+                  //Ignore the input
+                    keyPressed.consume();
+
+                }
+
+            });
 
         //==============================================================================================================================
 
@@ -1478,11 +1524,6 @@ public class LinkFolder{
           return false;
       }
 
-
-//[EXTRA-TO DO(s) BELOW]
-
-    //[Open All Links]
-      //Code here..
 
   //---------------------------------------------------------------------------------------------------------------------------
 
