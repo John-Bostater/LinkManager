@@ -29,6 +29,8 @@
 
 	- Allow the user to access Tutorial Videos from the MainPage
 
+	- Allow the user to navigate the LinkFolderSpreadSheet of the  [Manage & Edit LinkFolder] Page  via the <Up> & <Down> Arrow keys!
+
 */
 
 

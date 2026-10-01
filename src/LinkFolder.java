@@ -30,6 +30,10 @@
 
  - Create a button that will open all links in the LinkFolder (regardless of date)
 
+ - Renaming a LinkFolder should also rename it's  Desktop Shortcut reference (if it exists)
+
+ - Allow a user to navigate the linkFolderSpreadsheet via the <UP> <Down>  <Left> & <Right>  Arrow keys (if possible)
+
 */
 
 
@@ -694,6 +698,9 @@ public class LinkFolder{
             });
 
 
+//[TO DO!!]
+//  If a user successfully renames the LinkFolder also rename it's  Desktop Shortcut too (if one exists)
+
           //Submit the name entered in the renameLinkFolder TextBox
             submitLinkFolderNameButton.setOnAction(e -> {
 
@@ -718,6 +725,10 @@ public class LinkFolder{
 
                   //Delete the old LinkFolder File @ linkFolderFilePath
                     Files.delete(Path.of(linkFolderFilePath));
+
+//[NEW!!]
+                  //Save the old name of the LinkFolderFile (check for Desktop Shortcut later)
+                    String oldLinkFolderFileName = mainTitle.getText();
 
                   //Save the new name of the LinkFolder File
                     linkFolderFileName = linesOfLinkFolderFile[0];
@@ -747,7 +758,40 @@ public class LinkFolder{
                   //Then call the method OpenLinkFolder() with the new LinkFolder's path
                     OpenLinkFolder( linkFolderFilePath );
 
-                  //Inform the user of the updated name (any staged changes will be lost)
+//[LEFT OFF HERE!!]
+
+//[NEW!!]
+                  //String containing the path to the user's desktop
+                    String userDesktopPathString = String.format("C:\\Users\\%s\\OneDrive\\Desktop\\", System.getProperty("user.name"));
+
+
+                  //If the LinkFolder has a Desktop Shortcut, create a new one with the new naming & delete the old
+                    if( Files.exists(Path.of(userDesktopPathString + oldLinkFolderFileName + ".lnk")) ){
+
+                      //Delete the old Shortcut & Create a new via:  CreateShortcut.exe
+                        Files.delete(Path.of(userDesktopPathString + oldLinkFolderFileName + ".lnk"));
+
+//[ERRORS HERE!!]
+//  File Path errors could occur when searching for: CreateShortcut.exe if you do NOT implement code from [FINAL RELEASE]  & get rid of code from  [PRE-RELEASE RUN]
+
+                      //Create a new Shortcut
+
+                      //[PRE-RELEASE RUN]
+                        String consoleLessCommand = new String( new ProcessBuilder("..\\executables\\CreateShortcut.exe", String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderFileName)).start().getInputStream().readAllBytes() );
+
+                      //[UNCOMMENT FOR FINAL RELEASE]
+                        //String consoleLessCommand = new String( new ProcessBuilder("executables\\CreateShortcut.exe", String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderFileName)).start().getInputStream().readAllBytes() );
+
+
+                      //Inform the user of the updated name (any staged changes will be lost)
+                        TemporaryChangeAlert("*LinkFolder & it's Desktop Shortcut Successfully Renamed", 2);
+
+                      //Return, do not continue
+                        return;
+
+                    }
+
+                  //Else, there is no Shortcut, proceed with regular update notification
                     TemporaryChangeAlert("*LinkFolder Successfully Renamed", 2);
 
                 }
@@ -827,7 +871,7 @@ public class LinkFolder{
 
               //Check if a Link has been Entered, this can be either a Web Link ("http || https") OR a link to a Local App (".exe || .lnk")
               //  Return if the Link inserted is NOT valid
-                if(addLinkToLinkFolderTxt.getText().isEmpty() /* || (!addLinkToLinkFolderTxt.getText().contains("http") && !addLinkToLinkFolderTxt.getText().contains("C:\\")) */ ){ return; }
+                if(addLinkToLinkFolderTxt.getText().isEmpty() /* || !(DaysOfWeekSyntaxCheck(addLinkToLinkFolderTxt.getText()))*/ ){ return; }
 
 
               //Create the updated lines of the LinkFolder file (if it has not been created already)
