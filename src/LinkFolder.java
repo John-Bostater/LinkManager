@@ -30,9 +30,9 @@
 
  - Create a button that will open all links in the LinkFolder (regardless of date)
 
- - Renaming a LinkFolder should also rename it's  Desktop Shortcut reference (if it exists)
-
  - Allow a user to navigate the linkFolderSpreadsheet via the <UP> <Down>  <Left> & <Right>  Arrow keys (if possible)
+
+ - A user pressing the Escape key will activate the  [Go Back] button  (or maybe the exit to main page button?)
 
 */
 
@@ -203,7 +203,7 @@ public class LinkFolder{
 
 //[Note]: This could get confusing below..
           //Button to go back one page (loads: Manage & Edit LinkFolders)
-//            Button exitButton = new Button("Exit");
+//            Button exitButton = new Button("Back to Main Page");
 
 //[TO DO!!]
 //  MOVE THIS BUTTON TO THE BOTTOM RIGHT OF THE PAGE!!
@@ -698,9 +698,6 @@ public class LinkFolder{
             });
 
 
-//[TO DO!!]
-//  If a user successfully renames the LinkFolder also rename it's  Desktop Shortcut too (if one exists)
-
           //Submit the name entered in the renameLinkFolder TextBox
             submitLinkFolderNameButton.setOnAction(e -> {
 
@@ -726,7 +723,6 @@ public class LinkFolder{
                   //Delete the old LinkFolder File @ linkFolderFilePath
                     Files.delete(Path.of(linkFolderFilePath));
 
-//[NEW!!]
                   //Save the old name of the LinkFolderFile (check for Desktop Shortcut later)
                     String oldLinkFolderFileName = mainTitle.getText();
 
@@ -758,9 +754,6 @@ public class LinkFolder{
                   //Then call the method OpenLinkFolder() with the new LinkFolder's path
                     OpenLinkFolder( linkFolderFilePath );
 
-//[LEFT OFF HERE!!]
-
-//[NEW!!]
                   //String containing the path to the user's desktop
                     String userDesktopPathString = String.format("C:\\Users\\%s\\OneDrive\\Desktop\\", System.getProperty("user.name"));
 
@@ -1362,6 +1355,11 @@ public class LinkFolder{
                     keyPressed.consume();
 
                 }
+
+//[TO DO!!]
+//  A user can exit the LinkFolder via pressing the [Escape] key  (just activates the  [Go Back]  button!)
+              //[Exit]: Escape           
+                else if(keyPressed.getCode() == KeyCode.ESCAPE){ goBackButton.fire(); }
 
             });
 

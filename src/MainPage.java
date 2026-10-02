@@ -344,6 +344,9 @@ public class MainPage{
 		//  Blocking:  Return/Enter  key/selecting [Submit] for the user
 		  linkFolderNameTxtBox.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
+//[TO DO!!]
+//	Just submit if the user presses enter? or maybe make this a user setting
+
 			//Do NOT let the user enter '/n'/ENTER into the TextArea
 			//  Switch focus to the Submit Button if the user tries & the name isn't empty
 			  if(keyPressed.getCode() == KeyCode.ENTER){ keyPressed.consume(); if( !(linkFolderNameTxtBox.getText().isEmpty()) ){ acceptTxtBtn.requestFocus(); } }
@@ -386,7 +389,8 @@ public class MainPage{
 				  Files.writeString(Path.of(linkFolderPath), linkFolderName + "\n");
 				  
 
-				//[TEST WRITE!!]
+//[TEST WRITE!!]
+//	REMOVE FOR FINAL VERSION
 				//	Append some strings containing links to the file to mimic links
 				  Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com\tTue/Wed\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 				  Files.writeString(Path.of(linkFolderPath), "https://www.google.com\tEveryday\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
@@ -651,7 +655,6 @@ public class MainPage{
 	//Create the Main Page
 	  public void CreateMainPage(){
 
-
 		//[Labels]
 		//============================================================================================
 
@@ -749,14 +752,104 @@ public class MainPage{
 			buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, moreInfoBtn, settingsBtn, goBack);
 			  //Align the vbox elements to be in the center
 				buttonBox.setAlignment(Pos.CENTER);
-				
+
 		  //Set Scene & it's dimensions
 			mainPage = new Scene(buttonBox, 1024, 768);
-			mainPage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+			  mainPage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 		//============================================================================
 
-	  }
 
+		//[Action-Event Handling for the MainPage Scene Itself]
+		//==============================================================================================================================
+		  //Can listen for keys entered by the user (any item, button, textArea, etc. being selected doesn't disrupt the key listener)
+			
+		  //[Main Page/Scene Key Handling]
+			mainPage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+
+
+//[Increment & Decrement] the value: rowSelected do NOT exceed or go under a certain bounds
+
+			  //[Up Arrow Key]
+				if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.UP){
+
+				  //[DEBUG!!]
+					System.out.println("USER HAS ENTERED UP KEY!!");
+
+
+				  //Increment the selected row
+					if(rowSelectedToOpen > 0){ rowSelectedToOpen--; }
+
+				  //Else if, the row has not been set yet, default to 0
+					else if(rowSelectedToOpen == -1){ rowSelectedToOpen = 0; }
+
+				  //Else, set back to 0 (there is overflow)
+					else{ rowSelectedToOpen = (short)(linkFolderSpreadSheet.getItems().size()-1); }
+
+
+				  //Call the method for higlighting the row accordingly
+					HighlightSpreadSheetRow();
+
+				}
+
+			  //[Down Arrow Key]
+				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.DOWN){
+
+				  //[DEBUG!!]
+					System.out.println("USER HAS ENTERED DOWN KEY!!");
+
+
+				  //Increment the selected row
+					if(rowSelectedToOpen+1 < (short)linkFolderSpreadSheet.getItems().size()){ rowSelectedToOpen++; }
+
+				  //Else, set back to 0 (there is overflow)
+					else{ rowSelectedToOpen = 0; }
+
+
+				  //Call the method for higlighting the row accordingly
+					HighlightSpreadSheetRow();
+				}
+
+
+//[TO DO!!]
+//	Try an  else-if  here that will open the LinkFolder selected if the user presses the ENTER key
+//		ONLY IF:   mainPage.getRoot == manageEditFolderBox
+			  //[Enter Key]
+				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1){
+
+				  //[DEBUG!!]
+					System.out.println("Opening Selected LinkFolder");
+
+				  //Create a new LinkFolder if necessary
+				  //	Diagnostic
+					if(linkFolder == null && primeStage != null){ linkFolder = new LinkFolder(primeStage, this); }
+
+				  //Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
+					try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); }
+
+				  //Catch File Errors
+					catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); return; }
+
+				  //Set the pages to null (LinkFolder successfully opened)
+					mainPage = null; manageEditFolderBox = null;
+
+				}
+
+
+//[TO DO!!]
+//	Make it so the LinkFolderSpreadSheet refreshes & set's all rows back to "false" while also setting  rowSelectedToOpen back to -1
+
+//[NEW!!]
+			  //[Escape Key]
+			  //	Set the root back to the Main Button Box (if we're in  [Manage & Edit LinkFolders] page/scene)
+				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ESCAPE){ mainPage.setRoot(buttonBox); }
+
+			  //Else, do nothing
+
+		  });
+
+		//==============================================================================================================================
+
+	  }
 
 
 	//Create the VBox for the Manage Edit Folder selection
@@ -1190,6 +1283,70 @@ public class MainPage{
 
 		  //[Catch Errors]
 			catch(Exception deletionError){ System.out.println("Backup Folder Deletion Error: " + deletionError); }
+
+		}
+
+//[NEW!!]
+
+	  //Method to Higlight the given row's LinkFolderSpreadSheet
+		private void HighlightSpreadSheetRow(){
+
+		  //Count the row iterations to higlight the correct one
+			short rowCount = 0;
+		
+
+		  //Parse all of the Rows to update all unselected rows back to default coloring
+			for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+
+			  //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+				if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){ 
+
+				  //Row Data as an Object
+					Object[] rowData = (Object[])parsedTableRow.getItem();
+
+
+				  //Instead of return 'continue' onto the next instance
+					if(rowData == null || rowData[1] == null){ continue; }
+
+
+				  //Highlight this row if "true", set back to default coloring/transparent if set to "false"
+					if( ((String)rowData[1]).equals("true") && rowCount != rowSelectedToOpen ){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: #ffcccc;"); }
+
+				  //Else if, set back to Transparent
+					else if( ((String)rowData[1]).equals("false") && rowCount != rowSelectedToOpen){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); }
+
+				  //Else if the row selected matches the index, highlight accordingly
+					else if(rowCount == rowSelectedToOpen){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: lightgray;"); } 
+
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//	Finish & Implement the following below
+/*
+				  //Unselect the row if its marked as true (i.e. the row is red)
+					else if( ((String)rowData[1]).equals("true") && rowCount == rowSelectedToOpen){
+
+					  //Set the row's background to transparent
+						parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); 
+
+					  //Set the rowData[1] back to "false"
+						//Code here...
+
+					  //Deactive the radio button (i.e.  unselect it/remove the black dot)
+						//Code here...
+
+					}
+//*/
+
+
+				}
+
+			  //Increment the # of rows parsed
+				rowCount++;
+
+			}
 
 		}
 
