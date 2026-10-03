@@ -675,14 +675,18 @@ public class MainPage{
 			Button manageLinkFoldersBtn = new Button("Manage & edit Link Folder(s)");
 
 		  //[Button For More Tutorials/More Information]
-			Button moreInfoBtn = new Button("More Information/Tutorials");
+			Button moreInfoBtn = new Button("Tutorials & More Information");
+
+//[TO DO!!]
+//	Put a button here to display information & links to myself & my work! '
+//		(or maybe do a link/Label @ the bottom of the page that will display such)
 
 		  //[Button for Settings]
 		  //	Always start program on a certain page, dark/light mode, stuff like that
 			Button settingsBtn = new Button("Settings");
 
 		  //[Button to go Back to Main Page]
-			Button goBack = new Button("Go Back");
+			Button closeBtn = new Button("Close");
 
 
 		  //Set the CSS for the Labels
@@ -690,7 +694,7 @@ public class MainPage{
 			manageLinkFoldersBtn.getStyleClass().add("regularButton");
 			moreInfoBtn.getStyleClass().add("regularButton");
 			settingsBtn.getStyleClass().add("regularButton");
-			goBack.getStyleClass().add("exitButton1");
+			closeBtn.getStyleClass().add("exitButton1");
 
 		//============================================================================================
 
@@ -731,7 +735,7 @@ public class MainPage{
 
 
 		  //Go Back (Set all of the global Objects to 'null' and go back)
-			goBack.setOnAction(e -> { loadWelcomePage(); });
+			closeBtn.setOnAction(e -> { primeStage.close(); });
 		//======================================================================================
 
 
@@ -749,7 +753,7 @@ public class MainPage{
 		//============================================================================
 
 		  //[VBox for ordering buttons, text, etc.]
-			buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, moreInfoBtn, settingsBtn, goBack);
+			buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, moreInfoBtn, settingsBtn, closeBtn);
 			  //Align the vbox elements to be in the center
 				buttonBox.setAlignment(Pos.CENTER);
 
@@ -834,14 +838,16 @@ public class MainPage{
 
 				}
 
-
 //[TO DO!!]
 //	Make it so the LinkFolderSpreadSheet refreshes & set's all rows back to "false" while also setting  rowSelectedToOpen back to -1
+//	  DO this for the  [Escape Key]  else-if  branches below!!
 
-//[NEW!!]
-			  //[Escape Key]
+			  //[Escape Key]: Manage & Edit LinkFolder SpreadSheet Displayed
 			  //	Set the root back to the Main Button Box (if we're in  [Manage & Edit LinkFolders] page/scene)
 				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ESCAPE){ mainPage.setRoot(buttonBox); }
+
+			  //[Escape Key]: MainPage Displayed
+				else if(mainPage.getRoot() == buttonBox && keyPressed.getCode() == KeyCode.ESCAPE){ closeBtn.fire(); }
 
 			  //Else, do nothing
 
@@ -1286,7 +1292,6 @@ public class MainPage{
 
 		}
 
-//[NEW!!]
 
 	  //Method to Higlight the given row's LinkFolderSpreadSheet
 		private void HighlightSpreadSheetRow(){

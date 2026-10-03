@@ -32,8 +32,6 @@
 
  - Allow a user to navigate the linkFolderSpreadsheet via the <UP> <Down>  <Left> & <Right>  Arrow keys (if possible)
 
- - A user pressing the Escape key will activate the  [Go Back] button  (or maybe the exit to main page button?)
-
 */
 
 
@@ -1335,6 +1333,11 @@ public class LinkFolder{
         //==============================================================================================================================
 
 
+//[TO DO!!]
+//  Allow a user to Select/Navigate the links of the LinkFolder via the UP & DOWN arrow keys
+//    (Also possibly look into the  LEFT  &  RIGHT  keys with [requestFocus] the TextAreas of non-empty rows? this could be problematic though)
+
+
         //[Action-Event Handling for the Scene]
         //  Can listen for keys entered by the user (any item, button, textArea, etc. being selected doesn't disrupt the key listener)
         //==============================================================================================================================
@@ -1356,8 +1359,6 @@ public class LinkFolder{
 
                 }
 
-//[TO DO!!]
-//  A user can exit the LinkFolder via pressing the [Escape] key  (just activates the  [Go Back]  button!)
               //[Exit]: Escape           
                 else if(keyPressed.getCode() == KeyCode.ESCAPE){ goBackButton.fire(); }
 
