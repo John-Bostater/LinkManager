@@ -111,7 +111,7 @@ public class LinkFolder{
       private short rowSelectedToOpen = -1;
 
     //Flags
-      private boolean linksEditableFlag = false;
+      private boolean linksEditableFlag = false, userFocusedOnLink = false;
 
   //-----------------------------------------------------------------------------------------
 
@@ -267,16 +267,29 @@ public class LinkFolder{
                   //Hard set the styling (allows us to turn on & off TextArea(s))
                     linkTextBox.setStyle("-fx-background-color: transparent;" + "-fx-control-inner-background: transparent;" + "-fx-text-inner-color: black;");
 
+//[NEW!!]
+                  //Focus listener for the textarea
+                    linkTextBox.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {
+
+                      //Set the Global flag if the textArea is focused
+                        if(isFocused){ userFocusedOnLink = true; } 
+
+                      //Else, turn off the flag, update the caret (allows a clean exit from page with ESCAPE)
+                        else{ linkTextBox.positionCaret(0); userFocusedOnLink = false; }
+
+                    });
+
 
                   //Action-event handling (a user unfocuses from the textArea)
                     linkTextBox.setOnKeyReleased(keyEntered -> {
+
 
                       //Key-Blocking/Stage-Blocking
                       //  [Shift]  [Ctrl]  [Left]  [Right]
                         if(    (keyEntered.getCode() == KeyCode.LEFT) || (keyEntered.getCode() == KeyCode.RIGHT)
                             || (keyEntered.getCode() == KeyCode.UP) || (keyEntered.getCode() == KeyCode.DOWN)
                             || (keyEntered.getCode() == KeyCode.SHIFT) || (keyEntered.getCode() == KeyCode.CONTROL)
-                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A)
+                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A) || (keyEntered.getCode() == KeyCode.ENTER && userFocusedOnLink)
                         ){ return; }
 
 
@@ -363,6 +376,19 @@ public class LinkFolder{
 
               //Action-event handling & Set CSS
                 {
+
+//[NEW!!]
+                  //Set the flag to true if the user is editing
+                    daysTextBox.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {
+
+                      //Set the Global flag if the textArea is focused
+                        if(isFocused){ userFocusedOnLink = true; } 
+
+                      //Else, shut off the flag (allows a clean exit from page with ESCAPE)
+                        else{ daysTextBox.positionCaret(0); userFocusedOnLink = false; }
+
+                    });
+
 
                   //Key Blocking: Spaces replaced with  '/'  as this seperates Day(s) of week to execute
                   //  User has entered a space, consume to ignore event/key
@@ -1357,17 +1383,23 @@ public class LinkFolder{
 
                 }
 
-              //[Exit]: Escape           
-                else if(keyPressed.getCode() == KeyCode.ESCAPE){ goBackButton.fire(); }
+//[TO DO!!]
+//  Warn the user before they exit if there are changes to be staged (do this via an actual windows notification wanrning (think of C#))
 
+              //[Exit]: Escape Key
+                else if(keyPressed.getCode() == KeyCode.ESCAPE){ 
 
-//[NEW!!]
-//  
+                  //If the user is not focused on a link, exit the LinkFolder
+                    if(!userFocusedOnLink){ goBackButton.fire(); }
 
-//[Increment & Decrement] the value: rowSelected do NOT exceed or go under a certain bounds
+                  //Remove the user's focus from any text area
+                    else{ setLinksAsEditableButton.fire(); linkFolderScene.getRoot().requestFocus(); }
+
+                }
+
 
               //[Up Arrow Key]
-                if(keyPressed.getCode() == KeyCode.UP){
+                if(keyPressed.getCode() == KeyCode.UP && !userFocusedOnLink){
 
                   //[DEBUG!!]
                     System.out.println("USER HAS ENTERED UP KEY!!");
@@ -1389,11 +1421,7 @@ public class LinkFolder{
                 }
 
               //[Down Arrow Key]
-                else if(keyPressed.getCode() == KeyCode.DOWN){
-
-                  //[DEBUG!!]
-                    System.out.println("USER HAS ENTERED DOWN KEY!!");
-
+                else if(keyPressed.getCode() == KeyCode.DOWN && !userFocusedOnLink){
 
                   //Increment the selected row
                     if(rowSelectedToOpen+1 < (short)linkFolderSpreadSheet.getItems().size()){ rowSelectedToOpen++; }
@@ -1406,28 +1434,31 @@ public class LinkFolder{
                     HighlightSpreadSheetRow();
                 }
 
+//[LEFT OFF HERE!!]
 
 //[TO DO!!]
-//	Try an  else-if  here that will open the LinkFolder selected if the user presses the ENTER key
-//		ONLY IF:   linkFolderScene.getRoot == manageEditFolderBox
+//  Have another check that will see if the user 
+
               //[Enter Key]
-                else if(keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1){
+                else if(keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1 && inputFieldBox.getChildrenUnmodifiable().size() == 0){
 
-                  //[DEBUG!!]
-                    System.out.println("Opening Selected LinkFolder");
+                  //Set Links as editable (if they are not already)
+                    setLinksAsEditableButton.fire();
 
+                  //Then set the user's focus to the link of the row they have selected
+                    TableRow<?> row = linkFolderSpreadSheet.lookupAll(".table-row-cell").stream().map(n -> (TableRow<?>) n).filter(r -> r.getIndex() == rowSelectedToOpen).findFirst().orElse(null);
 
-                  //Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
-                    try{ linkFolderSpreadSheet.refresh(); }
+                  //Gather the textArea (we will set the user's cursor into)
+                    TextArea linkTextArea = (TextArea)((TableCell<?, ?>)row.getChildrenUnmodifiable().get(0)).getGraphic();
 
-                  //Catch File Errors
-                    catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); return; }
+                  //Request the user's cursor to the textarea of the link
+                    linkTextArea.requestFocus();
+                      linkTextArea.selectAll();
 
                 }
 
-      //[TO DO!!]
-      //	Make it so the LinkFolderSpreadSheet refreshes & set's all rows back to "false" while also setting  rowSelectedToOpen back to -1
-      //	  DO this for the  [Escape Key]  else-if  branches below!!
+//[NEW IDEA!!]
+//  If links are editable & the user enters [TAB] move the user's cursor/focus to the days of week for execution of the Link
 
 
               //Else, do nothing
@@ -1607,11 +1638,6 @@ public class LinkFolder{
       }
 
 
-//[LEFT OFF HERE!!]
-
-//[NEW!!]
-//  Method to Highlight the SpreadSheet row(s)
-
     //Method to Highlight the given row's LinkFolderSpreadSheet
       private void HighlightSpreadSheetRow(){
 
@@ -1678,12 +1704,13 @@ public class LinkFolder{
 //	Finish & Implement the following below
 /*
         //Unselect the row if its marked as true (i.e. the row is red)
-          else if( ((String)rowData[1]).equals("true") && rowCount == rowSelectedToOpen){
+          else if( ((String)rowData[2]).equals("true") && rowCount == rowSelectedToOpen){
 
             //Set the row's background to transparent
               parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); 
+                parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;"); 
 
-            //Set the rowData[1] back to "false"
+            //Set the rowData[2] back to "false"
               //Code here...
 
             //Deactive the radio button (i.e.  unselect it/remove the black dot)
@@ -1727,7 +1754,6 @@ public class LinkFolder{
         //Else, return false (non-compliance)
           return false;
       }
-
 
   //---------------------------------------------------------------------------------------------------------------------------
 
