@@ -8,6 +8,7 @@ REM [Date]: 9/9/26
 REM [Description]: Make the program as an executable  [This file resides in the Dir outside of  src]
 
 
+call Clear.bat
 
 call compileAllExecutables.bat
 

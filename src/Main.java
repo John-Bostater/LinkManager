@@ -10,12 +10,11 @@
 
 [TO DO!!]
 
-  Run the welcome page for the users first time running the program
+ - Run the welcome page for the users first time running the program
     (include a tutorial in this?)
 
-  Every other time load the ManagerLinks 
-
-  Create Data folders within:  C:\\Users\\<username>\\AppData\\Local\\LinkManager\\LinkFolders
+ - Have a function that will check if there is a new version released on github & inform the user to update if so?
+    (think of how that one Steam Mod was able to inform you of a new release version on github)
 
 */
 

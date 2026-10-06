@@ -30,8 +30,6 @@
 
  - Create a button that will open all links in the LinkFolder (regardless of date)
 
- - Allow a user to navigate the linkFolderSpreadsheet via the <UP> <Down>  <Left> & <Right>  Arrow keys (if possible)
-
 */
 
 
@@ -1362,6 +1360,79 @@ public class LinkFolder{
               //[Exit]: Escape           
                 else if(keyPressed.getCode() == KeyCode.ESCAPE){ goBackButton.fire(); }
 
+
+//[NEW!!]
+//  
+
+//[Increment & Decrement] the value: rowSelected do NOT exceed or go under a certain bounds
+
+              //[Up Arrow Key]
+                if(keyPressed.getCode() == KeyCode.UP){
+
+                  //[DEBUG!!]
+                    System.out.println("USER HAS ENTERED UP KEY!!");
+
+
+                  //Increment the selected row
+                    if(rowSelectedToOpen > 0){ rowSelectedToOpen--; }
+
+                  //Else if, the row has not been set yet, default to 0
+                    else if(rowSelectedToOpen == -1){ rowSelectedToOpen = 0; }
+
+                  //Else, set back to 0 (there is overflow)
+                    else{ rowSelectedToOpen = (short)(linkFolderSpreadSheet.getItems().size()-1); }
+
+
+                  //Call the method for higlighting the row accordingly
+                    HighlightSpreadSheetRow();
+
+                }
+
+              //[Down Arrow Key]
+                else if(keyPressed.getCode() == KeyCode.DOWN){
+
+                  //[DEBUG!!]
+                    System.out.println("USER HAS ENTERED DOWN KEY!!");
+
+
+                  //Increment the selected row
+                    if(rowSelectedToOpen+1 < (short)linkFolderSpreadSheet.getItems().size()){ rowSelectedToOpen++; }
+
+                  //Else, set back to 0 (there is overflow)
+                    else{ rowSelectedToOpen = 0; }
+
+
+                  //Call the method for higlighting the row accordingly
+                    HighlightSpreadSheetRow();
+                }
+
+
+//[TO DO!!]
+//	Try an  else-if  here that will open the LinkFolder selected if the user presses the ENTER key
+//		ONLY IF:   linkFolderScene.getRoot == manageEditFolderBox
+              //[Enter Key]
+                else if(keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1){
+
+                  //[DEBUG!!]
+                    System.out.println("Opening Selected LinkFolder");
+
+
+                  //Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
+                    try{ linkFolderSpreadSheet.refresh(); }
+
+                  //Catch File Errors
+                    catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); return; }
+
+                }
+
+      //[TO DO!!]
+      //	Make it so the LinkFolderSpreadSheet refreshes & set's all rows back to "false" while also setting  rowSelectedToOpen back to -1
+      //	  DO this for the  [Escape Key]  else-if  branches below!!
+
+
+              //Else, do nothing
+
+
             });
 
         //==============================================================================================================================
@@ -1530,6 +1601,102 @@ public class LinkFolder{
 
             //Activate
               shortTextDisplay.play();
+
+          }
+
+      }
+
+
+//[LEFT OFF HERE!!]
+
+//[NEW!!]
+//  Method to Highlight the SpreadSheet row(s)
+
+    //Method to Highlight the given row's LinkFolderSpreadSheet
+      private void HighlightSpreadSheetRow(){
+
+        //Count the row iterations to higlight the correct one
+          short rowCount = 0;
+        
+
+        //Parse all of the Rows to update all unselected rows back to default coloring
+          for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+
+            //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+              if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){ 
+
+                //Row Data as an Object
+                  Object[] rowData = (Object[])parsedTableRow.getItem();
+
+                //Access the TableCell in the desired row and column
+                  TableCell<?, ?> daysTableCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
+
+                //Access the TextArea inside the TableCell
+                  TextArea daysTextArea = (TextArea)daysTableCell.getGraphic();
+
+
+                //Instead of return 'continue' onto the next instance
+                  if(rowData == null || rowData[2] == null){ continue; }
+
+
+                //Highlight this row if "true", set back to default coloring/transparent if set to "false"
+                  if( ((String)rowData[2]).equals("true") && rowCount != rowSelectedToOpen ){
+
+                    //Set the Styling of the row
+                      parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: #ffcccc;");
+                        parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: #ffcccc;");
+
+                    //Change the TextArea's text color
+                      daysTextArea.setStyle("-fx-control-inner-background: #ffcccc;");
+                  }
+
+                //Else if, set back to Transparent
+                  else if( ((String)rowData[2]).equals("false") && rowCount != rowSelectedToOpen){
+
+                    //Set the Styling of the row
+                      parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;");
+                        parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;"); 
+
+                    //Change the TextArea's text color
+                      daysTextArea.setStyle("");
+                  }
+
+                //Else if the row selected matches the index, highlight accordingly
+                  else if(rowCount == rowSelectedToOpen){
+
+                    //Set the Styling of the row
+                      parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: lightgray;");
+                        parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: lightgray;");
+
+                    //Change the TextArea's text color
+                      daysTextArea.setStyle("-fx-control-inner-background: lightgray;");
+
+                  } 
+
+//[TO DO!!]
+//	Finish & Implement the following below
+/*
+        //Unselect the row if its marked as true (i.e. the row is red)
+          else if( ((String)rowData[1]).equals("true") && rowCount == rowSelectedToOpen){
+
+            //Set the row's background to transparent
+              parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); 
+
+            //Set the rowData[1] back to "false"
+              //Code here...
+
+            //Deactive the radio button (i.e.  unselect it/remove the black dot)
+              //Code here...
+
+          }
+//*/
+
+
+              }
+
+            //Increment the # of rows parsed
+              rowCount++;
 
           }
 
