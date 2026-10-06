@@ -267,7 +267,6 @@ public class LinkFolder{
                   //Hard set the styling (allows us to turn on & off TextArea(s))
                     linkTextBox.setStyle("-fx-background-color: transparent;" + "-fx-control-inner-background: transparent;" + "-fx-text-inner-color: black;");
 
-//[NEW!!]
                   //Focus listener for the textarea
                     linkTextBox.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {
 
@@ -291,31 +290,11 @@ public class LinkFolder{
                             || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A)
                         ){ return; }
 
-//[NEW!!]
-//XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-
-//[Major issues here...]
                       //Set the user's focus to the [Save button if there are changes to be staged
-//                        else if(keyEntered.getCode() == KeyCode.ENTER && changesAlertLabel.getText().equals("*Changes to be Saved") && !linksEditableFlag){ System.out.println("Here..."); userFocusedOnLink = false; saveButton.requestFocus(); return; }
-                        else if(keyEntered.getCode() == KeyCode.ENTER && changesAlertLabel.getText().equals("*Changes to be Saved") && !linksEditableFlag){ System.out.println("Here..."); saveButton.requestFocus(); return; }
+                        else if(keyEntered.getCode() == KeyCode.ENTER && changesAlertLabel.getText().equals("*Changes to be Saved") && !linksEditableFlag){ saveButton.requestFocus(); return; }
 
                       //Else, block the user from staging changes (a latter check to process above branch)
                         else if(keyEntered.getCode() == KeyCode.ENTER){ return; }
-                        
-/*
-                      //Another Stage-Blocking check
-                        else if(keyEntered.getCode() == KeyCode.ENTER){ 
-
-                          //Remove the user's focus from any text area
-                            if(changesAlertLabel.getText().equals("*Changes to be Saved") && userFocusedOnLink && linksEditableFlag){ setLinksAsEditableButton.fire(); linkFolderScene.getRoot().requestFocus(); }
-
-                            return; 
-
-
-                        }
-
-//*/
-//XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 
                       //Rows/Strings to remove from the TableView & LinkFolder File ()
@@ -402,7 +381,6 @@ public class LinkFolder{
               //Action-event handling & Set CSS
                 {
 
-//[NEW!!]
                   //Set the flag to true if the user is editing
                     daysTextBox.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {
 
@@ -1318,6 +1296,13 @@ public class LinkFolder{
             goBackButton.setOnAction(e -> { mainPageObject.DeleteLinkFolder(); mainPageObject.LoadManageEditLinkFolder(); mainPageObject.LoadMainPage(); });
               goBackButton.getStyleClass().add("exitButton0");
 
+          //Don't allow the user to accidentally go back (may change this later)
+            goBackButton.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {
+
+              //Set the Global flag if the textArea is focused
+                if(isFocused && rowSelectedToOpen != -1){ linkFolderScene.getRoot().requestFocus(); }
+
+            });
 
 //[TO DO!!]
 //  Create a new button to exit to the MainPage, use the following code below! (edit as needed)
@@ -1456,8 +1441,14 @@ public class LinkFolder{
                     HighlightSpreadSheetRow();
                 }
 
+//[TO DO!!]
+//  Continue the {isFocused()} check for the other buttons in the Scene (maybe make it a method to clean up the call here?)
+//     {would be like:  return !saveButton.isFocused() || !undoButton.isFocused() }
+//
+//  Also might add a later check to the 
+
               //[Enter Key]
-                else if(keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1 && inputFieldBox.getChildrenUnmodifiable().size() == 0 && !saveButton.isFocused()){
+                else if(keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1 && inputFieldBox.getChildrenUnmodifiable().size() == 0 && !saveButton.isFocused() && !undoButton.isFocused() && !goBackButton.isFocused()){
 
                   //Set Links as editable (if they are not already)
                     setLinksAsEditableButton.fire();
