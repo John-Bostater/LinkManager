@@ -272,10 +272,10 @@ public class LinkFolder{
                     linkTextBox.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {
 
                       //Set the Global flag if the textArea is focused
-                        if(isFocused){ userFocusedOnLink = true; } 
+                        if(!isFocused){ userFocusedOnLink = false; linkTextBox.positionCaret(0); }
 
-                      //Else, turn off the flag, update the caret (allows a clean exit from page with ESCAPE)
-                        else{ linkTextBox.positionCaret(0); userFocusedOnLink = false; }
+                      //Else, set the global flag
+                        else if(isFocused){ userFocusedOnLink = true; }
 
                     });
 
@@ -283,14 +283,39 @@ public class LinkFolder{
                   //Action-event handling (a user unfocuses from the textArea)
                     linkTextBox.setOnKeyReleased(keyEntered -> {
 
-
                       //Key-Blocking/Stage-Blocking
                       //  [Shift]  [Ctrl]  [Left]  [Right]
                         if(    (keyEntered.getCode() == KeyCode.LEFT) || (keyEntered.getCode() == KeyCode.RIGHT)
                             || (keyEntered.getCode() == KeyCode.UP) || (keyEntered.getCode() == KeyCode.DOWN)
                             || (keyEntered.getCode() == KeyCode.SHIFT) || (keyEntered.getCode() == KeyCode.CONTROL)
-                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A) || (keyEntered.getCode() == KeyCode.ENTER && userFocusedOnLink)
+                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A)
                         ){ return; }
+
+//[NEW!!]
+//XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+//[Major issues here...]
+                      //Set the user's focus to the [Save button if there are changes to be staged
+//                        else if(keyEntered.getCode() == KeyCode.ENTER && changesAlertLabel.getText().equals("*Changes to be Saved") && !linksEditableFlag){ System.out.println("Here..."); userFocusedOnLink = false; saveButton.requestFocus(); return; }
+                        else if(keyEntered.getCode() == KeyCode.ENTER && changesAlertLabel.getText().equals("*Changes to be Saved") && !linksEditableFlag){ System.out.println("Here..."); saveButton.requestFocus(); return; }
+
+                      //Else, block the user from staging changes (a latter check to process above branch)
+                        else if(keyEntered.getCode() == KeyCode.ENTER){ return; }
+                        
+/*
+                      //Another Stage-Blocking check
+                        else if(keyEntered.getCode() == KeyCode.ENTER){ 
+
+                          //Remove the user's focus from any text area
+                            if(changesAlertLabel.getText().equals("*Changes to be Saved") && userFocusedOnLink && linksEditableFlag){ setLinksAsEditableButton.fire(); linkFolderScene.getRoot().requestFocus(); }
+
+                            return; 
+
+
+                        }
+
+//*/
+//XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 
                       //Rows/Strings to remove from the TableView & LinkFolder File ()
@@ -382,10 +407,10 @@ public class LinkFolder{
                     daysTextBox.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {
 
                       //Set the Global flag if the textArea is focused
-                        if(isFocused){ userFocusedOnLink = true; } 
+                        if(!isFocused){ userFocusedOnLink = false; daysTextBox.positionCaret(0); }
 
-                      //Else, shut off the flag (allows a clean exit from page with ESCAPE)
-                        else{ daysTextBox.positionCaret(0); userFocusedOnLink = false; }
+                      //Else, set the global flag
+                        else if(isFocused){ userFocusedOnLink = true; }
 
                     });
 
@@ -1372,9 +1397,6 @@ public class LinkFolder{
               //[Save]: Ctrl + S
                 if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.S){
 
-                  //[DEBUG!!]
-                    System.out.println("SAVING SCENE via CTRL + S");
-
                   //Activate the button to save changes
                     saveButton.fire();
 
@@ -1385,25 +1407,25 @@ public class LinkFolder{
 
 //[TO DO!!]
 //  Warn the user before they exit if there are changes to be staged (do this via an actual windows notification wanrning (think of C#))
+//
+//  If the user has any items in the inputFieldBox, clear it! (do this as an if-branch so it will always execute regardless)
 
               //[Exit]: Escape Key
                 else if(keyPressed.getCode() == KeyCode.ESCAPE){ 
 
                   //If the user is not focused on a link, exit the LinkFolder
-                    if(!userFocusedOnLink){ goBackButton.fire(); }
+                    if(!userFocusedOnLink && !linksEditableFlag){ goBackButton.fire(); }
 
                   //Remove the user's focus from any text area
-                    else{ setLinksAsEditableButton.fire(); linkFolderScene.getRoot().requestFocus(); }
+                    else if(userFocusedOnLink && linksEditableFlag){ userFocusedOnLink = false; setLinksAsEditableButton.fire(); linkFolderScene.getRoot().requestFocus(); }
+
+                  //Turn off set Links As Editable
+                    else if(linksEditableFlag){ setLinksAsEditableButton.fire(); }
 
                 }
 
-
               //[Up Arrow Key]
                 if(keyPressed.getCode() == KeyCode.UP && !userFocusedOnLink){
-
-                  //[DEBUG!!]
-                    System.out.println("USER HAS ENTERED UP KEY!!");
-
 
                   //Increment the selected row
                     if(rowSelectedToOpen > 0){ rowSelectedToOpen--; }
@@ -1434,13 +1456,8 @@ public class LinkFolder{
                     HighlightSpreadSheetRow();
                 }
 
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//  Have another check that will see if the user 
-
               //[Enter Key]
-                else if(keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1 && inputFieldBox.getChildrenUnmodifiable().size() == 0){
+                else if(keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1 && inputFieldBox.getChildrenUnmodifiable().size() == 0 && !saveButton.isFocused()){
 
                   //Set Links as editable (if they are not already)
                     setLinksAsEditableButton.fire();
@@ -1459,10 +1476,9 @@ public class LinkFolder{
 
 //[NEW IDEA!!]
 //  If links are editable & the user enters [TAB] move the user's cursor/focus to the days of week for execution of the Link
-
+//    Maybe also consider how we can do this with the Left & Right arrow keys too
 
               //Else, do nothing
-
 
             });
 
@@ -1703,20 +1719,20 @@ public class LinkFolder{
 //[TO DO!!]
 //	Finish & Implement the following below
 /*
-        //Unselect the row if its marked as true (i.e. the row is red)
-          else if( ((String)rowData[2]).equals("true") && rowCount == rowSelectedToOpen){
+                //Unselect the row if its marked as true (i.e. the row is red)
+                  else if( ((String)rowData[2]).equals("true") && rowCount == rowSelectedToOpen){
 
-            //Set the row's background to transparent
-              parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); 
-                parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;"); 
+                    //Set the row's background to transparent
+                      parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); 
+                        parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;"); 
 
-            //Set the rowData[2] back to "false"
-              //Code here...
+                    //Set the rowData[2] back to "false"
+                      //Code here...
 
-            //Deactive the radio button (i.e.  unselect it/remove the black dot)
-              //Code here...
+                    //Deactive the radio button (i.e.  unselect it/remove the black dot)
+                      //Code here...
 
-          }
+                  }
 //*/
 
 
