@@ -776,9 +776,6 @@ public class MainPage{
 			  //[Up Arrow Key]
 				if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.UP){
 
-				  //[DEBUG!!]
-//					System.out.println("USER HAS ENTERED UP KEY!!");
-
 
 				  //Increment the selected row
 					if(rowSelectedToOpen > 0){ rowSelectedToOpen--; }
@@ -797,9 +794,6 @@ public class MainPage{
 
 			  //[Down Arrow Key]
 				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.DOWN){
-
-				  //[DEBUG!!]
-//					System.out.println("USER HAS ENTERED DOWN KEY!!");
 
 
 				  //Increment the selected row

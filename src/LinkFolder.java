@@ -30,6 +30,12 @@
 
  - Create a button that will open all links in the LinkFolder (regardless of date)
 
+ - Pressing Ctrl + Enter when a row is selected will allow the user to open the link of said row. (if it works)
+
+ - Pressing the Escape button should allow a user to lose the focus from:  [Day(s) of Week to Execute]
+
+ - Ctrl + Escape  will immediately close the program
+
 */
 
 
@@ -832,8 +838,18 @@ public class LinkFolder{
               //Add the new HBox  (do this regardless of empty status)
                 inputFieldBox.getChildren().add(addLinkToFolderInputBox);
 
-              //[DEBUG!!]
-                //System.out.println("Loading up: " + addLinkToLinkFolderTxt.getText());
+//[NEW!!]
+              //Request the user's focus to the textArea 
+
+              //Get the HBox you just added
+                HBox addLinkHBox = (HBox)inputFieldBox.getChildren().get(inputFieldBox.getChildren().size() - 1);
+
+              //Get the TextArea inside that HBox
+                TextArea addLinkTextArea = (TextArea)addLinkHBox.getChildren().get(0);
+
+              //Focus the TextArea & Select all the Text
+                addLinkTextArea.requestFocus();
+                  addLinkTextArea.selectAll();
 
             });
 
@@ -1379,7 +1395,7 @@ public class LinkFolder{
           //[General Key-Listener for the entire scene]
             linkFolderScene.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
-              //[Save]: Ctrl + S
+              //[Ctrl + S]: Save
                 if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.S){
 
                   //Activate the button to save changes
@@ -1390,10 +1406,40 @@ public class LinkFolder{
 
                 }
 
-//[TO DO!!]
+//[NEW!!]
+              //[Ctrl + A]: Add a new link to the LinkFolder
+                else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.A && inputFieldBox.getChildrenUnmodifiable().size() == 0) { addLinkToFolderButton.fire(); }
+
+              //[Ctrl + Enter] || [Ctrl + O]: Open Link
+                else if(  keyPressed.isControlDown()
+                    && (keyPressed.getCode() == KeyCode.ENTER || keyPressed.getCode() == KeyCode.O)
+                    && rowSelectedToOpen != -1 && inputFieldBox.getChildrenUnmodifiable().size() == 0
+                    && !saveButton.isFocused() && !undoButton.isFocused() && !goBackButton.isFocused()
+                ){
+
+                  //[Return Check]
+                    if(rowSelectedToOpen == -1 || linksEditableFlag){ return; }
+
+                  //Else, call upon the method for opening the given Link
+                    CallWindowlessRun( String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N" );
+
+                }
+
+//[TO DO(s)!!]
 //  Warn the user before they exit if there are changes to be staged (do this via an actual windows notification wanrning (think of C#))
 //
 //  If the user has any items in the inputFieldBox, clear it! (do this as an if-branch so it will always execute regardless)
+//
+//
+//  {Potentially a really frustrating one}
+//
+//  Pressing the ESCAPE button (twice) should allow the user to freely navigate the other buttons via their arrow keys again?
+//    (or maybe just do this via TAB) <-- Yeah do that since TAB doesn't do anything anyways 
+//
+//      But make it so that this will only work if the user does NOT have a row already selected?/  userFocusedOnLink == false??
+//        (thinking this way since TAB would navigate the user to either the selected rows (Days of Week) textArea or the Remove Link RadioButton)
+//
+//  Maybe pressing Escape twice will set the rowSelected back to -1?
 
               //[Exit]: Escape Key
                 else if(keyPressed.getCode() == KeyCode.ESCAPE){ 
@@ -1444,11 +1490,9 @@ public class LinkFolder{
 //[TO DO!!]
 //  Continue the {isFocused()} check for the other buttons in the Scene (maybe make it a method to clean up the call here?)
 //     {would be like:  return !saveButton.isFocused() || !undoButton.isFocused() }
-//
-//  Also might add a later check to the 
 
-              //[Enter Key]
-                else if(keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1 && inputFieldBox.getChildrenUnmodifiable().size() == 0 && !saveButton.isFocused() && !undoButton.isFocused() && !goBackButton.isFocused()){
+              //[Enter Key]: Edit Link Text
+                else if(!keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1 && inputFieldBox.getChildrenUnmodifiable().size() == 0 && !saveButton.isFocused() && !undoButton.isFocused() && !goBackButton.isFocused()){
 
                   //Set Links as editable (if they are not already)
                     setLinksAsEditableButton.fire();
