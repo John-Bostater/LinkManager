@@ -25,11 +25,13 @@
 
 [TO DO]:
 
-	- Allow the user to uninstall the entire program/application from the App
+ - Allow the user to uninstall the entire program/application from the App
 
-	- Allow the user to access Tutorial Videos from the MainPage
+ - Allow the user to access Tutorial Videos from the MainPage
 
-	- Allow the user to navigate the LinkFolderSpreadSheet of the  [Manage & Edit LinkFolder] Page  via the <Up> & <Down> Arrow keys!
+ - Allow the user to navigate the LinkFolderSpreadSheet of the  [Manage & Edit LinkFolder] Page  via the <Up> & <Down> Arrow keys!
+
+ - CTRL + R  Refreshes the page
 
 */
 
@@ -91,6 +93,8 @@ public class MainPage{
 	//	(This object will be reassigned everytime the user loads or creates a new LinkFolder to Manage, make sure to garbage collect unused/old allocations)
 	  private LinkFolder linkFolder;
 
+	//[HBox]: Button box for program functionality
+	  HBox functionBox, smallButtonBox;
 
 	//Object for the Settings Object:  Displaying Scene for editing settings
 	  //private Settings settingsObject;
@@ -770,11 +774,68 @@ public class MainPage{
 		  //[Main Page/Scene Key Handling]
 			mainPage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
+			  //[Increment & Decrement] the value: rowSelected do NOT exceed or go under a certain bounds
 
-//[Increment & Decrement] the value: rowSelected do NOT exceed or go under a certain bounds
+//[NEW!!]
+            //[Ctrl + Q]: Close the Entire Program
+               if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ primeStage.close(); }
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  Finish the branch below
+
+			  //[Ctrl + M]: Mark the Selected row for Deletion
+				else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.M && rowSelectedToOpen != -1){
+
+				  //Track the rows parsed
+					short rowIndex = 0;
+
+				  //Parse all of the Rows to update all unselected rows back to default
+					for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+					  //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+						if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){  
+
+
+						  //Identify the row we want to mark for Deletion
+							if(rowIndex < linkFolderSpreadSheet.getItems().size() && rowIndex == rowSelectedToOpen){
+
+                              //Access the TableCell in the desired row and column
+                                TableCell<?, ?> removalCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
+
+                              //Access the TextArea inside the TableCell
+                                RadioButton removalRadioButton = (RadioButton)removalCell.getGraphic();
+
+
+							  //String containing the row's button data
+								linkFolderSpreadSheet.getItems().get(rowIndex)[1] = "true";
+
+							  //Turn on the button's graphic
+								removalRadioButton.setSelected(true);
+
+							}
+
+						  //Increment the counter
+							rowIndex++; 
+						}
+
+					}
+
+				  //Highlight all rows again
+					HighlightSpreadSheetRow();
+
+				}
+
+			  //[Ctrl + X]: Delete the Marked Rows
+				else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.X && rowSelectedToOpen != -1){ ((Button)functionBox.getChildren().get(0)).fire(); }
+
+			  //[Ctrl + Z]: Undo Button
+				else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z && rowSelectedToOpen != -1){ ((Button)smallButtonBox.getChildren().get(1)).fire(); }
+
 
 			  //[Up Arrow Key]
-				if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.UP){
+				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.UP){
 
 
 				  //Increment the selected row
@@ -1167,12 +1228,12 @@ public class MainPage{
 
 
 		//HBox to Align Buttons
-		  HBox smallButtonBox = new HBox(10, openLinkFolderButton, undoDeletionButton);
+		  smallButtonBox = new HBox(10, openLinkFolderButton, undoDeletionButton);
 			//Set the CSS
 			  smallButtonBox.getStyleClass().add("buttonAlign");
 
 		//Box to align functionality
-		  HBox functionBox = new HBox(10, deleteLinkFoldersButton, duplicateLinkFolderButton, unselectAllRowsButton);
+		  functionBox = new HBox(10, deleteLinkFoldersButton, duplicateLinkFolderButton, unselectAllRowsButton);
 			//Set the CSS
 			  functionBox.getStyleClass().add("buttonAlign");
 
@@ -1218,16 +1279,16 @@ public class MainPage{
 	  public void loadWelcomePage() {
 
 		//Set the Scene of the Stage & Display it
-			primeStage.setScene(welcomePage);
-			primeStage.show();
+		  primeStage.setScene(welcomePage);
+		  primeStage.show();
 	  }
 
 
 	//[Main Page Load]
 	  public void LoadMainPage(){
 
-		if(mainPage == null){ CreateMainPage(); }
-
+		//Create the MainPage if it DNE
+		  if(mainPage == null){ CreateMainPage(); }
 
 		//Set the Scene & display it
 		  primeStage.setScene(mainPage);

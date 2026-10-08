@@ -30,11 +30,13 @@
 
  - Create a button that will open all links in the LinkFolder (regardless of date)
 
- - Pressing Ctrl + Enter when a row is selected will allow the user to open the link of said row. (if it works)
+ - Pressing  Ctrl + Enter  when a row is selected will allow the user to open the link of said row. (if it works)
 
  - Pressing the Escape button should allow a user to lose the focus from:  [Day(s) of Week to Execute]
 
- - Ctrl + Escape  will immediately close the program
+ - CTRL + X  should mark the currently selected row for deletion
+
+ - CTRL + R  Refreshes the page
 
 */
 
@@ -403,8 +405,11 @@ public class LinkFolder{
                   //  User has entered a space, consume to ignore event/key
                     daysTextBox.addEventFilter(KeyEvent.KEY_TYPED, keyEntered -> {
 
-                      //User has entered a space
+                      //[Space]
                         if(keyEntered.getCharacter().equals(" ")){ keyEntered.consume(); daysTextBox.setText(daysTextBox.getText() + "/"); daysTextBox.positionCaret(daysTextBox.getText().length()); return; }
+
+                      //[Ctrl + Q]: Exit the program
+                        else if(keyEntered.getCharacter().equals(" ")){ keyEntered.consume(); daysTextBox.setText(daysTextBox.getText() + "/"); daysTextBox.positionCaret(daysTextBox.getText().length()); return; }
 
                     });
 
@@ -838,7 +843,6 @@ public class LinkFolder{
               //Add the new HBox  (do this regardless of empty status)
                 inputFieldBox.getChildren().add(addLinkToFolderInputBox);
 
-//[NEW!!]
               //Request the user's focus to the textArea 
 
               //Get the HBox you just added
@@ -1110,7 +1114,6 @@ public class LinkFolder{
 
 
 //[TO DO!!]
-//
 //  Change linkRowsToRemove to an ArrayList<short> to store the index of the rows we want to remove (this will match the .txt making removal easier when this index is +1)
 //    Reverse parse this list to remove those specific index(s) from the String[] containng the files contents
 
@@ -1406,7 +1409,6 @@ public class LinkFolder{
 
                 }
 
-//[NEW!!]
               //[Ctrl + A]: Add a new link to the LinkFolder
                 else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.A && inputFieldBox.getChildrenUnmodifiable().size() == 0) { addLinkToFolderButton.fire(); }
 
@@ -1424,6 +1426,21 @@ public class LinkFolder{
                     CallWindowlessRun( String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N" );
 
                 }
+
+//[NEW!!]
+            //[Ctrl + Q]: Close the Entire Program
+              else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ primeStage.close(); }
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  Finish the branch below
+
+            //[Ctrl + X]: Mark the Selected row for Deletion
+              else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.X && rowSelectedToOpen != -1){
+
+
+              }
 
 //[TO DO(s)!!]
 //  Warn the user before they exit if there are changes to be staged (do this via an actual windows notification wanrning (think of C#))

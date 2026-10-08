@@ -13,6 +13,18 @@
 
 <br>
 
+- **CTRL + M** &nbsp; Mark a Row for Deletion
+
+<br>
+
+- **CTRL + X** &nbsp; Delete Marked Rows
+
+<br>
+
+- **CTRL + Z** &nbsp; Undo Changes
+
+<br>
+
 
 ### LinkFolder
 
