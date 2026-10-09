@@ -21,3 +21,4 @@ compileAllExecutables.bat
 !compile/finalCompile.bat
 !compile/compileAllExecutables.bat
 !SmallNote.txt
+javac.*

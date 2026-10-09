@@ -1,11 +1,11 @@
 # Keybinds
 
 ### MainPage
-- **Escape** &nbsp; Leave the Page
+- **ESCAPE** &nbsp; Leave the Page
 
 <br>
 
-- **Enter** &nbsp; Open the Selected LinkFolder
+- **ENTER** &nbsp; Open the Selected LinkFolder
 
 <br>
 
@@ -28,16 +28,29 @@
 
 ### LinkFolder
 
-- **Escape** &nbsp; Leave the Page &nbsp; *OR* &nbsp; Unselect a Row/Leave a TextArea
+- **ESCAPE** &nbsp; Leave the Page &nbsp; *OR* &nbsp; Unselect a Row/Leave a TextArea
 
 <br>
 
-- **CTRL + Enter** &nbsp; *OR* &nbsp; **CTRL + O** &nbsp; Open the Link of a Selected Row
-
-<br>
-
-- **Enter** &nbsp; Set a Link/Row as Editable
+- **ENTER** &nbsp; Set a Link/Row as Editable
 
 <br>
 
 - **UP | DOWN** &nbsp; Navigate the LinkFolderSpreadSheet(s) Row(s)
+
+<br>
+
+
+- **CTRL + ENTER** &nbsp; *OR* &nbsp; **CTRL + O** &nbsp; Open the Link of a Selected Row
+
+<br>
+
+- **CTRL + M** &nbsp; Mark a Row for Deletion
+
+<br>
+
+- **CTRL + X** &nbsp; Delete Marked Rows
+
+<br>
+
+- **CTRL + Z** &nbsp; Undo Changes

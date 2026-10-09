@@ -33,6 +33,16 @@
 
  - CTRL + R  Refreshes the page
 
+ - Make it so that a user can only create 10 linkFolder(s)  [For now]
+	Fix this limit by only showing linkFolders 10 at a time (load first 10, then next 10 once the user exceeds rowSelectedToOpen > 9 
+		[if there were 20 LinkFolders total]), then when the user goes back show the first 10 linkfolders
+			[think of there being 'Pages of linkFolders' per se, also allow a user to navigate these 'pages' via arrow buttons]
+
+[ERRORS!!]:
+
+ - When you create a New LinkFolder, exit said LinkFolder & go to [Manage & Edit LinkFolders] Page, the UP & DOWN arrow keys invert their handling somehow?
+		^ Might have just gotten fixed
+
 */
 
 
@@ -76,7 +86,7 @@ public class MainPage{
 	//Welcome Page (First Page/Scene of Program)
 	  private Scene welcomePage, mainPage;
 
-	//Create a New/Enter Name for a LinkFolder Page
+	//Create a New/Enter Name for a new LinkFolder
 	  private Scene newLinkFolderNamePage;
 
 	//[Label(s)]
@@ -335,7 +345,8 @@ public class MainPage{
 
 				//Else, insert the single char entered
 				  else if(!e.isControlDown() && !e.isShiftDown()
-						&& e.getCode() != KeyCode.UP && e.getCode() != KeyCode.DOWN && e.getCode() != KeyCode.LEFT && e.getCode() != KeyCode.RIGHT
+						&& e.getCode() != KeyCode.UP && e.getCode() != KeyCode.DOWN && e.getCode() != KeyCode.LEFT
+						&& e.getCode() != KeyCode.RIGHT && e.getCode() != KeyCode.ESCAPE
 				  ){ linkFolderNameTxtBox.setText(e.getCharacter()); linkFolderNameTxtBox.positionCaret(1); } 
 
 			  }
@@ -364,6 +375,11 @@ public class MainPage{
 
 			//Return Check if the user enters/tries to submit empty text
 			  if(linkFolderNameTxtBox.getText().isEmpty()){ changesAlertLabel0.setText("*Error, Empty Text Box"); return; }
+
+//[NEW RETURN CHECK!!]
+			//User has exceeded Maximum # of LinkFolders (10 Max)
+			  else if(linkFolderFile.listFiles().length >= 10){ changesAlertLabel0.setText("*Maximum Amount of LinkFolders met (10)"); return; }
+
 
 			//Collect the name of the folder that the user has created (in case they don't use the normal naming conventions)
 			  linkFolderName = linkFolderNameTxtBox.getText();
@@ -430,7 +446,22 @@ public class MainPage{
 		newLinkFolderNamePage = new Scene(mainLayout, 1024, 768);
 
 
-	  //Define The Contents of the VBox for displaying and letting a user select LinkFolders to Open
+	  //Action-Event Handling for the Scene when creating/naming a New LinkFolder
+	  //-----------------------------------------------------------------------------------------------------------------------------------
+	
+		//[Key-Handling]
+		  newLinkFolderNamePage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+
+			//[Escape Key]: Return the user back to the main scene
+			  if(keyPressed.getCode() == KeyCode.ESCAPE){ declineTxtBtn.fire(); }
+
+		  });
+
+	  //-----------------------------------------------------------------------------------------------------------------------------------
+
+
+	  //Define The Contents of the VBox for displaying and letting a user select LinkFolders to Open (below this line)
+	  //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
 	  //TableView/SpreadSheet of the LinkFolders and whether or a not a user would like to delete them
@@ -527,6 +558,25 @@ public class MainPage{
 				rowSelectedToOpen = (short)tableRow.getIndex();
 
 
+//[LEFT OFF HERE!!]
+
+//[MAJOR TO DO!!]
+/*
+    Try & see if you can parse the linkfolder spreadsheet via:
+
+      for (int i = 0; i < linkFolderSpreadSheet.getItems().size(); i++) {
+          Object[] rowData = linkFolderSpreadSheet.getItems().get(i);
+
+          // Apply your coloring logic to the row data here.
+      }
+
+    This way you're not limited to only the 10 rows that are visible & are able to have more than 10 LinkFolders without things getting wonky
+
+[Note]: You are going to do this for every instance of the    .table-row-cell   for-loop(s) that appear in both this .java file  &  LinkFolder's
+
+*/
+
+
 			  //Parse all of the Rows to update all unselected rows back to default coloring
 				for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
 
@@ -616,7 +666,7 @@ public class MainPage{
 				  //Delete backup LinkFolders
 					//DeleteBackupLinkFolders();
 
-				}	
+				}
 
 			});
 
@@ -829,7 +879,6 @@ public class MainPage{
 			  //[Up Arrow Key]
 				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.UP){
 
-
 				  //Increment the selected row
 					if(rowSelectedToOpen > 0){ rowSelectedToOpen--; }
 
@@ -847,7 +896,6 @@ public class MainPage{
 
 			  //[Down Arrow Key]
 				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.DOWN){
-
 
 				  //Increment the selected row
 					if(rowSelectedToOpen+1 < (short)linkFolderSpreadSheet.getItems().size()){ rowSelectedToOpen++; }
@@ -1236,6 +1284,9 @@ public class MainPage{
 	  }
 
 
+//[TO DO!!]
+//	Only Populate the rows 10 @ a time? (save all names to an array?)
+
 	//Populate/Update the LinkFolderSpreadSheet
 	  private void PopulateLinkFolderSpreadSheet(){
 
@@ -1296,7 +1347,7 @@ public class MainPage{
 
 
 		//Create the manageEditFolder Scene
-		  if(manageEditFolderBox == null){ linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet(); CreateNewManageEditFolderBox(); }
+		  if(manageEditFolderBox == null){ linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet(); linkFolderSpreadSheet.refresh(); CreateNewManageEditFolderBox(); }
 
 		//Swap the buttonBox for the selectFolderToOpenBox
 		  mainPage.setRoot(manageEditFolderBox);
@@ -1344,7 +1395,6 @@ public class MainPage{
 
 		  //Count the row iterations to higlight the correct one
 			short rowCount = 0;
-		
 
 		  //Parse all of the Rows to update all unselected rows back to default coloring
 			for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
@@ -1371,9 +1421,7 @@ public class MainPage{
 					else if(rowCount == rowSelectedToOpen){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: lightgray;"); } 
 
 
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
+//[POTENTIAL TO DO!!]
 //	Finish & Implement the following below
 /*
 				  //Unselect the row if its marked as true (i.e. the row is red)

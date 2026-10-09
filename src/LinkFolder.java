@@ -24,8 +24,6 @@
 
 [Other TO DO(s)]
 
- - Find a way to undo staged changes by detecting the user input of:  Ctrl + Z
-
  - Find a way to redo staged changes by detecting the user input of:  Ctrl + Y
 
  - Create a button that will open all links in the LinkFolder (regardless of date)
@@ -33,6 +31,8 @@
  - Pressing the Escape button should allow a user to lose the focus from:  [Day(s) of Week to Execute]
 
  - CTRL + R  Refreshes the page
+
+ - Pressing Tab should move the user's focus between:  the Link Text Area/Column  &  the Days Text Area/Column
 
 */
 
@@ -579,7 +579,6 @@ public class LinkFolder{
 
               //Define the TableRow 
                 TableRow<Object[]> tableRow = new TableRow<>();
-
 
               //Action-Event Handling
                 tableRow.setOnMouseClicked(e0 -> {
@@ -1308,7 +1307,7 @@ public class LinkFolder{
 
 
           //[Exit the LinkFolder]: Take us back to Manage & Edit LinkFolder(s)
-            goBackButton.setOnAction(e -> { mainPageObject.DeleteLinkFolder(); mainPageObject.LoadManageEditLinkFolder(); mainPageObject.LoadMainPage(); });
+            goBackButton.setOnAction(e -> { linkFolderSpreadSheet = null; linkFolderScene = null; rowSelectedToOpen = -1; mainPageObject.DeleteLinkFolder(); mainPageObject.LoadManageEditLinkFolder(); mainPageObject.LoadMainPage(); });
               goBackButton.getStyleClass().add("exitButton0");
 
           //Don't allow the user to accidentally go back (may change this later)
@@ -1744,7 +1743,23 @@ public class LinkFolder{
 
         //Count the row iterations to higlight the correct one
           short rowCount = 0;
-        
+
+
+//[LEFT OFF HERE!!]
+
+//[MAJOR TO DO!!]
+/*
+    Try & see if you can parse the linkfolder spreadsheet via:
+
+      for (int i = 0; i < linkFolderSpreadSheet.getItems().size(); i++) {
+          Object[] rowData = linkFolderSpreadSheet.getItems().get(i);
+
+          // Apply your coloring logic to the row data here.
+      }
+
+    This way you're not limited to only the 10 rows that are visible & are able to have more than 10 LinkFolders without things getting wonky
+
+*/
 
         //Parse all of the Rows to update all unselected rows back to default coloring
           for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
@@ -1827,6 +1842,11 @@ public class LinkFolder{
               rowCount++;
 
           }
+
+
+//[IMPLEMENT LATER!!]
+        //Scroll to Specific index depending on the row selected
+          //if(rowSelectedToOpen != -1){ System.out.println("SCROLLING TO INDEX!!"); linkFolderSpreadSheet.scrollTo(rowSelectedToOpen); }
 
       }
 
