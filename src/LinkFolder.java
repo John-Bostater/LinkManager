@@ -30,11 +30,7 @@
 
  - Create a button that will open all links in the LinkFolder (regardless of date)
 
- - Pressing  Ctrl + Enter  when a row is selected will allow the user to open the link of said row. (if it works)
-
  - Pressing the Escape button should allow a user to lose the focus from:  [Day(s) of Week to Execute]
-
- - CTRL + X  should mark the currently selected row for deletion
 
  - CTRL + R  Refreshes the page
 
@@ -1427,20 +1423,60 @@ public class LinkFolder{
 
                 }
 
-//[NEW!!]
             //[Ctrl + Q]: Close the Entire Program
               else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ primeStage.close(); }
 
+
 //[LEFT OFF HERE!!]
 
-//[TO DO!!]
-//  Finish the branch below
+			      //[Ctrl + M]: Mark the Selected row for Deletion
+              else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.M && rowSelectedToOpen != -1){
 
-            //[Ctrl + X]: Mark the Selected row for Deletion
-              else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.X && rowSelectedToOpen != -1){
+                //Track the rows parsed
+                  short rowIndex = 0;
+
+                //Parse all of the Rows to update all unselected rows back to default
+                  for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+                    //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+                      if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){  
 
 
-              }
+                        //Identify the row we want to mark for Deletion
+                          if(rowIndex < linkFolderSpreadSheet.getItems().size() && rowIndex == rowSelectedToOpen){
+
+                            //Access the TableCell in the desired row and column
+                              TableCell<?, ?> removalCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(2);
+
+                            //Access the TextArea inside the TableCell
+                              RadioButton removalRadioButton = (RadioButton)removalCell.getGraphic();
+
+
+                            //String containing the row's button data
+                              linkFolderSpreadSheet.getItems().get(rowIndex)[2] = linkFolderSpreadSheet.getItems().get(rowIndex)[2].equals("false") ? "true" : "false";
+
+                            //Turn on the button's graphic based on it's updated/new value
+                              removalRadioButton.setSelected(linkFolderSpreadSheet.getItems().get(rowIndex)[2].equals("true") ? true : false);
+
+                          }
+
+                        //Increment the counter
+                          rowIndex++; 
+                      }
+
+                  }
+
+                //Highlight all rows again
+                  HighlightSpreadSheetRow();
+
+            }
+
+          //[Ctrl + X]: Delete the Marked Rows
+            else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.X && rowSelectedToOpen != -1){ removeLinksButton.fire(); }
+
+          //[Ctrl + Z]: Undo Button
+            else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z && rowSelectedToOpen != -1){ undoButton.fire(); }
+
 
 //[TO DO(s)!!]
 //  Warn the user before they exit if there are changes to be staged (do this via an actual windows notification wanrning (think of C#))

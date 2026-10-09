@@ -82,7 +82,6 @@ public class MainPage{
 	//[Label(s)]
 	  private Label changesAlertLabel, changesAlertLabel0;
 
-
 	//[TextAreas]
 	  private TextArea linkFolderNameTxtBox;
 
@@ -96,9 +95,9 @@ public class MainPage{
 	//[HBox]: Button box for program functionality
 	  HBox functionBox, smallButtonBox;
 
+
 	//Object for the Settings Object:  Displaying Scene for editing settings
 	  //private Settings settingsObject;
-
 
 	//Object for the Tutorials Object:	Displaying Scene for Showing Tutorials or Selecting Tutorials to view
 	  //private Tutorials tutorialsObject;
@@ -715,7 +714,6 @@ public class MainPage{
 			  //
 			  //	[Accept]: Create a .Txt with the name entered in the textbox scene shown & continue to the DisplayLinkFolder Method Below
 			  //	[Decline]: return the user to the previous page/welcome page
-				
 
 			  //Set the Scene of the Page and display it 
 				primeStage.setScene(newLinkFolderNamePage);
@@ -776,14 +774,8 @@ public class MainPage{
 
 			  //[Increment & Decrement] the value: rowSelected do NOT exceed or go under a certain bounds
 
-//[NEW!!]
-            //[Ctrl + Q]: Close the Entire Program
+			  //[Ctrl + Q]: Close the Entire Program
                if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ primeStage.close(); }
-
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//  Finish the branch below
 
 			  //[Ctrl + M]: Mark the Selected row for Deletion
 				else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.M && rowSelectedToOpen != -1){
@@ -809,10 +801,10 @@ public class MainPage{
 
 
 							  //String containing the row's button data
-								linkFolderSpreadSheet.getItems().get(rowIndex)[1] = "true";
+								linkFolderSpreadSheet.getItems().get(rowIndex)[1] = linkFolderSpreadSheet.getItems().get(rowIndex)[1].equals("false") ? "true" : "false";
 
-							  //Turn on the button's graphic
-								removalRadioButton.setSelected(true);
+							  //Turn on the button's graphic based on it's updated/new value
+								removalRadioButton.setSelected(linkFolderSpreadSheet.getItems().get(rowIndex)[1].equals("true") ? true : false);
 
 							}
 
@@ -895,7 +887,7 @@ public class MainPage{
 
 //[TO DO!!]
 //	Make it so the LinkFolderSpreadSheet refreshes & set's all rows back to "false" while also setting  rowSelectedToOpen back to -1
-//	  DO this for the  [Escape Key]  else-if  branches below!!
+//	  DO this for the  [Escape Key]  else-if  branches below!! (because all of the user's selections before they left the page will be there when they get back)
 
 			  //[Escape Key]: Manage & Edit LinkFolder SpreadSheet Displayed
 			  //	Set the root back to the Main Button Box (if we're in  [Manage & Edit LinkFolders] page/scene)
@@ -1316,7 +1308,6 @@ public class MainPage{
 	  }
 
 
-
 //[METHOD WE WILL DO A SETTINGS CHECK ON]
 
 	  //Method that will delete the 'Backup of Deleted LinkFolders'
@@ -1400,12 +1391,10 @@ public class MainPage{
 					}
 //*/
 
-
 				}
 
 			  //Increment the # of rows parsed
 				rowCount++;
-
 			}
 
 		}
