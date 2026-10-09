@@ -1426,9 +1426,6 @@ public class LinkFolder{
             //[Ctrl + Q]: Close the Entire Program
               else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ primeStage.close(); }
 
-
-//[LEFT OFF HERE!!]
-
 			      //[Ctrl + M]: Mark the Selected row for Deletion
               else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.M && rowSelectedToOpen != -1){
 
