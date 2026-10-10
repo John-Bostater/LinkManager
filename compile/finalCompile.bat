@@ -15,6 +15,21 @@ call compileAllExecutables.bat
 REM Create the Directory for binary Java Files (if it DNE already)
 if not exist bin mkdir bin
 
+
+REM [MAJOR TO DO!!]
+REM		You need to find a way to package the  lib  directory of Javafx-sdk into  a directory called  javafx  that the program will point to for it's required references
+REM			(i.e. replace every instance of:  "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib"  with   javafx\lib  )
+REM
+REM		The only reason this works on your pc so far is because it is pointing to:  "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib"
+REM
+REM			But if you delete this directory  "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib"   LinkManager.exe  will NOT run
+REM				(same reason why it is not working on another user's PC who does not have A JavaFX-DSK in their Downloads but works fine for your own PC)
+REM
+REM		TO SIMULATE TESTING ON ANOTHER USER'S COMPUTER, TEMPORARILY DELETE:   C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1
+REM			BEFORE YOU RUN   LinkManager.exe   when it has been downloaded into  AppData\Local  via  [Install.exe]
+
+
+
 REM Change Directory to src
 cd src
 
