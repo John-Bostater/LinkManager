@@ -1,0 +1,4 @@
+Move all of the batch scripts to the parent directory containing  [src]
+	(i.e. the Folder/Directory just outside of the folder [src] )
+
+You may also need to adjust the path(s) to the:  C# compiler  &  JavaFX SDK accordingly

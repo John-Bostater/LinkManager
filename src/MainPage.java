@@ -38,11 +38,6 @@
 		[if there were 20 LinkFolders total]), then when the user goes back show the first 10 linkfolders
 			[think of there being 'Pages of linkFolders' per se, also allow a user to navigate these 'pages' via arrow buttons]
 
-[ERRORS!!]:
-
- - When you create a New LinkFolder, exit said LinkFolder & go to [Manage & Edit LinkFolders] Page, the UP & DOWN arrow keys invert their handling somehow?
-		^ Might have just gotten fixed
-
 */
 
 
@@ -143,6 +138,19 @@ public class MainPage{
 
 	//[Stack<String>] keep track of the names of "deleted" linkFolders so we can incrementally (undo) them.
 	  private Stack<String> deletedLinkFoldersStack;
+
+//[LEFT OFF HERE!!]
+
+//[MORE THAN 10 LINKFOLDER MAX]
+
+//[TO DO!!]
+//	Implement the following below (if you can)
+
+	//Collect all of the LinkFolder(s) names (used in Pages)
+	  private ArrayList<String> linkFolderNames;
+
+	//Count the number of pages  (increment when:  rowSelectedToOpen % 10 == 0  )
+	  private short numberOfPages = 0;
 
   //-------------------------------------------------------------------------------------------------------------
 
@@ -376,7 +384,13 @@ public class MainPage{
 			//Return Check if the user enters/tries to submit empty text
 			  if(linkFolderNameTxtBox.getText().isEmpty()){ changesAlertLabel0.setText("*Error, Empty Text Box"); return; }
 
-//[NEW RETURN CHECK!!]
+
+//[LEFT OFF HERE!!]
+
+//[MORE THAN 10 LINKFOLDER MAX]ut below for Testing
+//
+//[COMMENT OUT FOR IMPLEMENTATION]
+
 			//User has exceeded Maximum # of LinkFolders (10 Max)
 			  else if(linkFolderFile.listFiles().length >= 10){ changesAlertLabel0.setText("*Maximum Amount of LinkFolders met (10)"); return; }
 
@@ -1283,9 +1297,16 @@ public class MainPage{
 
 	  }
 
+//[LEFT OFF HERE!!]
+
+//[MORE THAN 10 LINKFOLDER MAX]
 
 //[TO DO!!]
 //	Only Populate the rows 10 @ a time? (save all names to an array?)
+//
+//	Proceed with saving the LinkFolder names below to   linkFolderName.add(<parsedFile.getName().split(".txt")[0]>)
+//
+//	Then use this ArrayList to populate the spreadsheet according to the  "Populate"
 
 	//Populate/Update the LinkFolderSpreadSheet
 	  private void PopulateLinkFolderSpreadSheet(){
@@ -1392,6 +1413,14 @@ public class MainPage{
 
 	  //Method to Higlight the given row's LinkFolderSpreadSheet
 		private void HighlightSpreadSheetRow(){
+
+//[LEFT OFF HERE!!]
+
+//[MORE THAN 10 LINKFOLDER MAX]
+
+		  //Functionality to 'Advance the page'
+			if(rowSelectedToOpen != 0 && rowSelectedToOpen != -1 && rowSelectedToOpen % 10 == 0){ System.out.println("Page Advancing"); linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet(); }
+
 
 		  //Count the row iterations to higlight the correct one
 			short rowCount = 0;
