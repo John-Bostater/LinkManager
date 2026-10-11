@@ -1488,14 +1488,11 @@ public class LinkFolder{
 //      But make it so that this will only work if the user does NOT have a row already selected?/  userFocusedOnLink == false??
 //        (thinking this way since TAB would navigate the user to either the selected rows (Days of Week) textArea or the Remove Link RadioButton)
 //
-//  Maybe pressing Escape twice will set the rowSelected back to -1?
+//
+//[NEW ELLABORATION!!]
+//  If the user preses escape when the rowSelected is -1 set the user's focus to renameLinkFolderButton? & if the user presses escape when any button is in focus activate (goBack)?
+//    ^^ Code this out & give it a try before you commit to it, wanna see how it feels first
 
-
-//[LEFT OFF HERE!!]
-
-
-//[TO DO!!]
-//  When the user presses escape when there is something loaded in the  inputFieldBox  simply remove the item from it!
 
               //[Exit]: Escape Key
                 else if(keyPressed.getCode() == KeyCode.ESCAPE){ 
@@ -1506,13 +1503,14 @@ public class LinkFolder{
                   //Remove the user's focus from any text area
                     else if(userFocusedOnLink && linksEditableFlag){ userFocusedOnLink = false; setLinksAsEditableButton.fire(); linkFolderScene.getRoot().requestFocus(); }
 
+                  //Remove any items from the inputFieldBox (if there are any)
+                    else if(inputFieldBox.getChildrenUnmodifiable().size() != 0){ inputFieldBox.getChildren().remove(0); return; }
+
                   //Turn off set Links As Editable
                     else if(linksEditableFlag){ setLinksAsEditableButton.fire(); }
 
-//[NEW!!]
                   //Else, set rowSelected to -1?
                     else{ rowSelectedToOpen = -1; HighlightSpreadSheetRow(); }
-
 
                 }
 
