@@ -28,6 +28,7 @@
 //[Libraries]
 //--------------------------
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 //--------------------------
@@ -71,6 +72,16 @@ public class InstallLinkManager{
 			programShortcut.Save();
 
 		}
+
+
+	  //Run the Application after you have installed it (use the shortcut reference since it handles path issues)
+		Process.Start(new ProcessStartInfo{
+			
+		  //Define the process to start
+			FileName = $@"C:\Users\{Environment.UserName}\OneDrive\Desktop\LinkManager.lnk",
+			  UseShellExecute = true
+
+		});
 
 	}
 
