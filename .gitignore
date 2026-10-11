@@ -22,4 +22,4 @@ compileAllExecutables.bat
 !compile/compileAllExecutables.bat
 !compile/Note.txt
 javac.*
-fx-lib
+runtime
