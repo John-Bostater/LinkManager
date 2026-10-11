@@ -32,7 +32,7 @@
 
  - CTRL + R  Refreshes the page
 
- - Pressing Tab should move the user's focus between:  the Link Text Area/Column  &  the Days Text Area/Column
+ - Set a Link Limit to 10 links!!  (until we can get the 'Pages' concept working)
 
 */
 
@@ -291,7 +291,7 @@ public class LinkFolder{
                         if(    (keyEntered.getCode() == KeyCode.LEFT) || (keyEntered.getCode() == KeyCode.RIGHT)
                             || (keyEntered.getCode() == KeyCode.UP) || (keyEntered.getCode() == KeyCode.DOWN)
                             || (keyEntered.getCode() == KeyCode.SHIFT) || (keyEntered.getCode() == KeyCode.CONTROL)
-                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A)
+                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A) || (keyEntered.getCode() == KeyCode.TAB)
                         ){ return; }
 
                       //Set the user's focus to the [Save button if there are changes to be staged
@@ -1558,9 +1558,65 @@ public class LinkFolder{
 
                 }
 
-//[NEW IDEA!!]
-//  If links are editable & the user enters [TAB] move the user's cursor/focus to the days of week for execution of the Link
-//    Maybe also consider how we can do this with the Left & Right arrow keys too
+
+//[NEW!!]
+//  TAB key can now transition between TextArea(s) of a selectedRow
+
+              //[Tab]
+                if(keyPressed.getCode() == KeyCode.TAB && rowSelectedToOpen != -1){ 
+
+                  //Move the user's focus to the day(s) textArea in the same row
+                    keyPressed.consume();
+
+
+                  //Track the rows parsed
+                    short rowIndex = 0;
+
+                  //Parse all of the Rows to update all unselected rows back to default
+                    for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+                      //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+                        if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){  
+
+
+                          //Identify the row we want to mark for Deletion
+                            if(rowIndex < linkFolderSpreadSheet.getItems().size() && rowIndex == rowSelectedToOpen){
+
+                              //Access the TableCell(s) in the desired row and column
+                                TableCell<?, ?> linksCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(0);
+                                  TableCell<?, ?> daysCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
+
+                              //Access the TextArea(s) of the TableCell
+                                TextArea linksTextArea = (TextArea)linksCell.getGraphic();
+                                  TextArea daysTextArea = (TextArea)daysCell.getGraphic();
+
+
+                              //Focus Depending on which text are has the focus
+                                if(linksTextArea.isFocused() && linksEditableFlag){ setLinksAsEditableButton.fire(); daysTextArea.requestFocus(); }
+
+                              //Else, change focus back to the linkTextArea
+                                else if(!linksEditableFlag){ setLinksAsEditableButton.fire(); linksTextArea.requestFocus(); }
+
+                              //Else, just focus on the text
+                                else{ linksTextArea.requestFocus(); }
+
+
+                              //Break/Return
+                                break;
+
+                            }
+
+                          //Increment the counter
+                            rowIndex++; 
+                        }
+
+                    }
+
+
+                  //End here
+                    return;
+
+                }
 
               //Else, do nothing
 

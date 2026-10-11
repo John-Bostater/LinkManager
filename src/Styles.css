@@ -12,7 +12,7 @@
 
 .root{
 
-	-fx-background-color: #3A3A3A;
+	-fx-background-color: #1A1A1A;
 
 }
 
@@ -26,10 +26,6 @@
 	-fx-text-fill: red;
 	-fx-font-style: italic;
 	-fx-font-family: 'Times New Roman';
-
-/*
-	-fx-pref-width: 800px;
-*/
 
 	-fx-padding: 0px 0px 10px -10px;
 	-fx-alignment: center;
