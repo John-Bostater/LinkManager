@@ -41,19 +41,16 @@ copy Styles.css ..\bin\Styles.css >nul
 REM Create Class(s)/Object(s) of specified .java file(s), place into [bin] of LinkManager
 javac -Xlint:unchecked -Xlint:deprecation --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml -d "C:\Users\%USERNAME%\CodingWorkSpace\LinkManager\bin" Main.java
 
-   
-REM Navigate to the bin directory/folder  {Assuming we are in \src}
-cd .. & cd bin
-
-REM Finish creating and run the program
-REM java --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml -verbose:gc Main
-
+REM Go back one directory
 cd ..
 
-
+REM Create Directory(s) based on their existence
 if not exist dist mkdir dist
 if not exist executables mkdir executables
 
+
+
+REM [OLD VERSION]:  Allows program to run locally
 javac --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml -d bin src\*.java
 
 jar --create --file dist\LinkManager.jar --main-class=Main -C bin .
@@ -69,10 +66,27 @@ jpackage ^
 
 
 
+REM [NEW/TEST VERSION]:  Allows program to run on another user's PC who does NOT have a JavaFX SDK
+REM javac --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml -d bin src\*.java
+REM 
+REM jar --create --file dist\LinkManager.jar --main-class=Main -C bin .
+REM 
+REM jpackage ^
+REM  --type app-image ^
+REM  --name LinkManager ^
+REM  --input dist ^
+REM  --main-jar LinkManager.jar ^
+REM  --main-class Main ^
+REM  --java-options "--module-path fx-lib" ^
+REM  --java-options "--add-modules javafx.controls,javafx.fxml"
+
+
+
 REM [Copy Files to Program Dir]
-xcopy executables LinkManager\executables /E /I
-xcopy dist LinkManager\dist /E /I
-mkdir LinkManager\LinkFolders
+xcopy executables LinkManager\executables /E /I >nul
+xcopy dist LinkManager\dist /E /I >nul
+xcopy fx-lib LinkManager\fx-lib /E /I /Y >nul
+mkdir LinkManager\LinkFolders >nul
 
 
 REM [Zip the Program Dir]
@@ -87,3 +101,6 @@ del /Q "LinkManager.zip" & rmdir /S /Q "LinkManager"
 
 REM Clear/Remove the [bin] directory (temp)
 rmdir /s /q bin
+
+REM Closing Statement
+echo "Rest of the program successfully compiled!"
