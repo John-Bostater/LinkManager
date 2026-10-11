@@ -1259,7 +1259,7 @@ public class LinkFolder{
             undoButton.setOnAction(e -> {
 
               //Return case for no data to undo
-                if(undoLinesLinkFolderFileArray.isEmpty()){ linkFolderSpreadSheet.refresh(); return; }
+                if(undoLinesLinkFolderFileArray.isEmpty()){ return; }
 
               //Remove any existing items from the HBox: inputFieldBox
                 if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
@@ -1405,7 +1405,7 @@ public class LinkFolder{
                 }
 
               //[Ctrl + A]: Add a new link to the LinkFolder
-                else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.A && inputFieldBox.getChildrenUnmodifiable().size() == 0) { addLinkToFolderButton.fire(); }
+                else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.A && inputFieldBox.getChildrenUnmodifiable().size() == 0 && !userFocusedOnLink) { addLinkToFolderButton.fire(); }
 
               //[Ctrl + Enter] || [Ctrl + O]: Open Link
                 else if(  keyPressed.isControlDown()
@@ -1468,10 +1468,10 @@ public class LinkFolder{
             }
 
           //[Ctrl + X]: Delete the Marked Rows
-            else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.X && rowSelectedToOpen != -1){ removeLinksButton.fire(); }
+            else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.X){ removeLinksButton.fire(); }
 
           //[Ctrl + Z]: Undo Button
-            else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z && rowSelectedToOpen != -1){ undoButton.fire(); }
+            else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z){ undoButton.fire(); }
 
 
 //[TO DO(s)!!]
@@ -1490,17 +1490,29 @@ public class LinkFolder{
 //
 //  Maybe pressing Escape twice will set the rowSelected back to -1?
 
+
+//[LEFT OFF HERE!!]
+
+
+//[TO DO!!]
+//  When the user presses escape when there is something loaded in the  inputFieldBox  simply remove the item from it!
+
               //[Exit]: Escape Key
                 else if(keyPressed.getCode() == KeyCode.ESCAPE){ 
 
                   //If the user is not focused on a link, exit the LinkFolder
-                    if(!userFocusedOnLink && !linksEditableFlag){ goBackButton.fire(); }
+                    if(!userFocusedOnLink && !linksEditableFlag && rowSelectedToOpen == -1){ goBackButton.fire(); }
 
                   //Remove the user's focus from any text area
                     else if(userFocusedOnLink && linksEditableFlag){ userFocusedOnLink = false; setLinksAsEditableButton.fire(); linkFolderScene.getRoot().requestFocus(); }
 
                   //Turn off set Links As Editable
                     else if(linksEditableFlag){ setLinksAsEditableButton.fire(); }
+
+//[NEW!!]
+                  //Else, set rowSelected to -1?
+                    else{ rowSelectedToOpen = -1; HighlightSpreadSheetRow(); }
+
 
                 }
 
@@ -1559,11 +1571,8 @@ public class LinkFolder{
                 }
 
 
-//[NEW!!]
-//  TAB key can now transition between TextArea(s) of a selectedRow
-
               //[Tab]
-                if(keyPressed.getCode() == KeyCode.TAB && rowSelectedToOpen != -1){ 
+                else if(keyPressed.getCode() == KeyCode.TAB && rowSelectedToOpen != -1){ 
 
                   //Move the user's focus to the day(s) textArea in the same row
                     keyPressed.consume();
