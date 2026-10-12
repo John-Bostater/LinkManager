@@ -1473,6 +1473,39 @@ public class LinkFolder{
           //[Ctrl + Z]: Undo Button
             else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z){ undoButton.fire(); }
 
+//[NEW!!]
+//  Refresh Shortcut
+          //[Ctrl + R]: Refresh the LinkFolderSpreadSheet
+            else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.R){
+
+              //Track the rows parsed
+                short rowIndex = 0;
+
+
+              //Parse all of the Rows to update all unselected rows back to default
+                for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+                //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+                  if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){  
+
+                  //String containing the row's button data
+                    linkFolderSpreadSheet.getItems().get(rowIndex)[2] = "false";
+
+                  //Increment the counter
+                    if(rowIndex+1 < linkFolderSpreadSheet.getItems().size()){ rowIndex++; }
+
+                  }
+
+                }
+
+              //Refresh the visual of the SpreadSheet back to default (removes all higlighting)
+                linkFolderSpreadSheet.refresh();
+
+              //Set the row Selected to open back to -1 (none selected)
+                rowSelectedToOpen = -1;
+
+            }
+
 
 //[TO DO(s)!!]
 //  Warn the user before they exit if there are changes to be staged (do this via an actual windows notification wanrning (think of C#))

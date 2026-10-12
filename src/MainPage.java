@@ -889,6 +889,10 @@ public class MainPage{
 			  //[Ctrl + Z]: Undo Button
 				else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z && rowSelectedToOpen != -1){ ((Button)smallButtonBox.getChildren().get(1)).fire(); }
 
+//[NEW!!]
+			  //Refresh the LinkFodlerSpreadSheet/Call the button [Unselect All Rows]  since it does the same
+				else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.R){ ((Button)functionBox.getChildren().get(2)).fire(); }
+
 
 			  //[Up Arrow Key]
 				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.UP){
