@@ -1524,20 +1524,20 @@ public class LinkFolder{
 //
 //[NEW ELLABORATION!!]
 //  If the user preses escape when the rowSelected is -1 set the user's focus to renameLinkFolderButton? & if the user presses escape when any button is in focus activate (goBack)?
-//    ^^ Code this out & give it a try before you commit to it, wanna see how it feels first
+//    ^^ Code this out & give it a try before you commit to it, wanna see how it feels first  (you will also have to modify the Left & Right arrow keys)
 
 
               //[Exit]: Escape Key
                 else if(keyPressed.getCode() == KeyCode.ESCAPE){ 
+
+                  //Remove any items from the inputFieldBox (if there are any) [Do this anytime it runs]
+                    if(inputFieldBox.getChildrenUnmodifiable().size() != 0){ inputFieldBox.getChildren().remove(0); return; }
 
                   //If the user is not focused on a link, exit the LinkFolder
                     if(!userFocusedOnLink && !linksEditableFlag && rowSelectedToOpen == -1){ goBackButton.fire(); }
 
                   //Remove the user's focus from any text area
                     else if(userFocusedOnLink && linksEditableFlag){ userFocusedOnLink = false; setLinksAsEditableButton.fire(); linkFolderScene.getRoot().requestFocus(); }
-
-                  //Remove any items from the inputFieldBox (if there are any)
-                    else if(inputFieldBox.getChildrenUnmodifiable().size() != 0){ inputFieldBox.getChildren().remove(0); return; }
 
                   //Turn off set Links As Editable
                     else if(linksEditableFlag){ setLinksAsEditableButton.fire(); }
@@ -1938,11 +1938,6 @@ public class LinkFolder{
               rowCount++;
 
           }
-
-
-//[IMPLEMENT LATER!!]
-        //Scroll to Specific index depending on the row selected
-          //if(rowSelectedToOpen != -1){ System.out.println("SCROLLING TO INDEX!!"); linkFolderSpreadSheet.scrollTo(rowSelectedToOpen); }
 
       }
 
