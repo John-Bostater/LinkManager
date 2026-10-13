@@ -21,6 +21,10 @@
 
 <br>
 
+- **CTRL + D** &nbsp; Duplicate Selected LinkFolder/Row
+
+<br>
+
 - **CTRL + Z** &nbsp; Undo Changes
 
 <br>

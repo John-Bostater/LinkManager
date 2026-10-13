@@ -31,8 +31,6 @@
 
  - Allow the user to navigate the LinkFolderSpreadSheet of the  [Manage & Edit LinkFolder] Page  via the <Up> & <Down> Arrow keys!
 
- - CTRL + R  Refreshes the page
-
  - Make it so that a user can only create 10 linkFolder(s)  [For now]
 	Fix this limit by only showing linkFolders 10 at a time (load first 10, then next 10 once the user exceeds rowSelectedToOpen > 9 
 		[if there were 20 LinkFolders total]), then when the user goes back show the first 10 linkfolders
@@ -387,9 +385,7 @@ public class MainPage{
 
 //[LEFT OFF HERE!!]
 
-//[MORE THAN 10 LINKFOLDER MAX]ut below for Testing
-//
-//[COMMENT OUT FOR IMPLEMENTATION]
+//[10 LinkFolder Max Limit Check]
 
 			//User has exceeded Maximum # of LinkFolders (10 Max)
 			  else if(linkFolderFile.listFiles().length >= 10){ changesAlertLabel0.setText("*Maximum Amount of LinkFolders met (10)"); return; }
@@ -400,9 +396,6 @@ public class MainPage{
 
 			//Save the path to the Txt the user wants to view
 			  String linkFolderPath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderName);
-
-//[TO DO!!]
-//	Find a way to fix the number issues & updating the length to the number of files in the directory?
 
 			//Do NOT proceed if the file already exists (warn the user via the warningLabel Label Object)
 			//	REApply default naming & Increment default LinkFolder naming +1
@@ -886,11 +879,14 @@ public class MainPage{
 			  //[Ctrl + X]: Delete the Marked Rows
 				else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.X && rowSelectedToOpen != -1){ ((Button)functionBox.getChildren().get(0)).fire(); }
 
+//[NEW!!]
+			  //[Ctrl + D]: Duplicate the Selected LinkFolder/Row
+				else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.D && rowSelectedToOpen != -1){ ((Button)functionBox.getChildren().get(1)).fire(); }
+
 			  //[Ctrl + Z]: Undo Button
 				else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z && rowSelectedToOpen != -1){ ((Button)smallButtonBox.getChildren().get(1)).fire(); }
 
-//[NEW!!]
-			  //Refresh the LinkFodlerSpreadSheet/Call the button [Unselect All Rows]  since it does the same
+			  //[Ctrl + R]: Refreshes the SpreadSheet
 				else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.R){ ((Button)functionBox.getChildren().get(2)).fire(); }
 
 
@@ -926,10 +922,6 @@ public class MainPage{
 					HighlightSpreadSheetRow();
 				}
 
-
-//[TO DO!!]
-//	Try an  else-if  here that will open the LinkFolder selected if the user presses the ENTER key
-//		ONLY IF:   mainPage.getRoot == manageEditFolderBox
 			  //[Enter Key]
 				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1){
 
@@ -1158,6 +1150,14 @@ public class MainPage{
 
 		  //[Duplicate the Selected Folder]
 			duplicateLinkFolderButton.setOnAction(e -> {
+
+
+//[10 LinkFolder Max Limit Check]
+
+			  //Enforce the limit
+			  //	Limit of 10 LinkFolders Reached  (may get rid of this later)
+				if(linkFolderFile.listFiles().length >= 10){ changesAlertLabel.setText("*Limit of 10 LinkFolders Reached"); return; }
+
 
 			  //Return if there is no folder selected (use rowSelectedToOpen)
 				if(rowSelectedToOpen == -1){ System.out.println("No LinkFolder Selected to Duplicate"); return; }
