@@ -255,7 +255,6 @@ public class LinkFolder{
 //  Basically if a user edits text but then edits it back to what it originally was we need to remove the Update notification label!
 
 
-
           //[Links Column]
             tableColumn0.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[0]));
 
@@ -858,6 +857,26 @@ public class LinkFolder{
               //  Switch focus to the Submit Button if the user tries & the name isn't empty
                 if(keyPressed.getCode() == KeyCode.ENTER){ keyPressed.consume(); if( !(addLinkToLinkFolderTxt.getText().isEmpty()) ){ submitLinkButton.requestFocus(); } }
 
+//[NEW!!]
+
+//[TO DO!!]
+//  Select All text in the 'daysOfWeek'
+
+              //[TAB]
+              //  Move the user's focus to the daysOfWeekToExecuteLinkTxt
+                else if(keyPressed.getCode() == KeyCode.TAB){
+
+                  //Ignore the TAB key
+                    keyPressed.consume();
+
+                  //Request the user's focus to the text area
+                    daysOfWeekToExecuteLinkTxt.requestFocus();
+
+                  //If not empty, select all text
+                    if(daysOfWeekToExecuteLinkTxt.getText().length() > 0){ daysOfWeekToExecuteLinkTxt.selectAll(); }
+
+                }
+
               //Else, do nothing
 
             });
@@ -873,6 +892,11 @@ public class LinkFolder{
               //Do NOT let the user enter '/n'/ENTER into the TextArea
               //  Switch focus to the Submit Button if the user tries & the name isn't empty
                 if(keyPressed.getCode() == KeyCode.ENTER){ keyPressed.consume(); if( !(daysOfWeekToExecuteLinkTxt.getText().isEmpty()) ){ submitLinkButton.requestFocus(); } }
+
+//[NEW!!]
+              //[TAB]
+              //  Move the user's focus to the daysOfWeekToExecuteLinkTxt
+                else if(keyPressed.getCode() == KeyCode.TAB){ keyPressed.consume(); addLinkToLinkFolderTxt.requestFocus(); }
 
               //Else, do nothing
 
@@ -1193,7 +1217,6 @@ public class LinkFolder{
               //  May have to add another check for  updatedLinesLinkFolderFile  either being NULL or EMPTY
                 if(changesAlertLabel.getText().isEmpty()){ return; }
 
-//[NEW!!]
               //Secondary Stage Check (edge case)
                 if(secondaryStage != null){
 
@@ -1427,7 +1450,6 @@ public class LinkFolder{
                     CallWindowlessRun( String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N" );
 
                 }
-
 
               //[Ctrl + Q]: Close the Entire Program
                 else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){
@@ -1721,8 +1743,8 @@ public class LinkFolder{
                 }
 
 
-              //[Tab]
-                else if(keyPressed.getCode() == KeyCode.TAB && rowSelectedToOpen != -1){ 
+              //[TAB]
+                else if(keyPressed.getCode() == KeyCode.TAB && rowSelectedToOpen != -1 && inputFieldBox.getChildren().size() == 0){ 
 
                   //Move the user's focus to the day(s) textArea in the same row
                     keyPressed.consume();

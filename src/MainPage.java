@@ -83,7 +83,7 @@ public class MainPage{
 	  private Scene welcomePage, mainPage;
 
 	//Create a New/Enter Name for a new LinkFolder
-	  private Scene newLinkFolderNamePage;
+	  private Scene newLinkFolderPage;
 
 	//[Label(s)]
 	  private Label changesAlertLabel, changesAlertLabel0;
@@ -453,14 +453,14 @@ public class MainPage{
   
 
 	  //Create the Scene
-		newLinkFolderNamePage = new Scene(mainLayout, 1024, 768);
+		newLinkFolderPage = new Scene(mainLayout, 1024, 768);
 
 
 	  //Action-Event Handling for the Scene when creating/naming a New LinkFolder
 	  //-----------------------------------------------------------------------------------------------------------------------------------
 	
 		//[Key-Handling]
-		  newLinkFolderNamePage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+		  newLinkFolderPage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
 			//[Escape Key]: Return the user back to the main scene
 			  if(keyPressed.getCode() == KeyCode.ESCAPE){ declineTxtBtn.fire(); }
@@ -705,7 +705,7 @@ public class MainPage{
 
 	  //[Connect the CSS to the Scenes we created]
 		welcomePage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
-		newLinkFolderNamePage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+		newLinkFolderPage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 
 	}
 
@@ -776,7 +776,7 @@ public class MainPage{
 			  //	[Decline]: return the user to the previous page/welcome page
 
 			  //Set the Scene of the Page and display it 
-				primeStage.setScene(newLinkFolderNamePage);
+				primeStage.setScene(newLinkFolderPage);
 				primeStage.show();
 
 			});
@@ -889,7 +889,6 @@ public class MainPage{
 			  //[Ctrl + X]: Delete the Marked Rows
 				else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.X && rowSelectedToOpen != -1){ ((Button)functionBox.getChildren().get(0)).fire(); }
 
-//[NEW!!]
 			  //[Ctrl + D]: Duplicate the Selected LinkFolder/Row
 				else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.D && rowSelectedToOpen != -1){ ((Button)functionBox.getChildren().get(1)).fire(); }
 
