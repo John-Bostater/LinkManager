@@ -31,10 +31,10 @@
 
  - Allow the user to navigate the LinkFolderSpreadSheet of the  [Manage & Edit LinkFolder] Page  via the <Up> & <Down> Arrow keys!
 
- - Make it so that a user can only create 10 linkFolder(s)  [For now]
-	Fix this limit by only showing linkFolders 10 at a time (load first 10, then next 10 once the user exceeds rowSelectedToOpen > 9 
-		[if there were 20 LinkFolders total]), then when the user goes back show the first 10 linkfolders
-			[think of there being 'Pages of linkFolders' per se, also allow a user to navigate these 'pages' via arrow buttons]
+ - [Limit of 10 LinkFolders is set]
+		Fix this limit by only showing linkFolders 10 at a time (load first 10, then next 10 once the user exceeds rowSelectedToOpen > 9 
+		if there were 20 LinkFolders total, then when the user goes back show the first 10 linkfolders
+		think of there being 'Pages of linkFolders' per se, also allow a user to navigate these 'pages' via arrow buttons
 
 */
 

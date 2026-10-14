@@ -72,7 +72,7 @@ public class LinkFolder{
   //-----------------------------------------------------------------------------------------
 
     //Stage for displaying relevant Scene(s)
-      private Stage primeStage; 
+      private Stage primeStage, secondaryStage; 
 
     //LinkFolder Scene
       private Scene linkFolderScene;
@@ -403,9 +403,6 @@ public class LinkFolder{
 
                       //[Space]
                         if(keyEntered.getCharacter().equals(" ")){ keyEntered.consume(); daysTextBox.setText(daysTextBox.getText() + "/"); daysTextBox.positionCaret(daysTextBox.getText().length()); return; }
-
-                      //[Ctrl + Q]: Exit the program
-                        else if(keyEntered.getCharacter().equals(" ")){ keyEntered.consume(); daysTextBox.setText(daysTextBox.getText() + "/"); daysTextBox.positionCaret(daysTextBox.getText().length()); return; }
 
                     });
 
@@ -1422,8 +1419,31 @@ public class LinkFolder{
 
                 }
 
+//[NEW!!]
+//  Handling added for closing the Secondary Stage (if it is opened)
+
             //[Ctrl + Q]: Close the Entire Program
-              else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ primeStage.close(); }
+              else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){
+
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  If there are changes staged do similar handling as the  'Escape' Key
+//    (honestly just make the logic within the Escape Key a method  & call it both here & there)
+
+
+
+                //Close the Primary Stage
+                  primeStage.close();
+
+                //Return case
+                  if(secondaryStage == null){ return; }
+
+                //Close the Secondary Stage if it is opened & displaying Scene
+                  else if(secondaryStage.isShowing() && secondaryStage.getScene() != null){ secondaryStage.close(); }
+
+              }
 
 			      //[Ctrl + M]: Mark the Selected row for Deletion
               else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.M && rowSelectedToOpen != -1){
@@ -1473,8 +1493,6 @@ public class LinkFolder{
           //[Ctrl + Z]: Undo Button
             else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z){ undoButton.fire(); }
 
-//[NEW!!]
-//  Refresh Shortcut
           //[Ctrl + R]: Refresh the LinkFolderSpreadSheet
             else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.R){
 
@@ -1510,8 +1528,6 @@ public class LinkFolder{
 //[TO DO(s)!!]
 //  Warn the user before they exit if there are changes to be staged (do this via an actual windows notification wanrning (think of C#))
 //
-//  If the user has any items in the inputFieldBox, clear it! (do this as an if-branch so it will always execute regardless)
-//
 //
 //  {Potentially a really frustrating one}
 //
@@ -1532,6 +1548,130 @@ public class LinkFolder{
 
                   //Remove any items from the inputFieldBox (if there are any) [Do this anytime it runs]
                     if(inputFieldBox.getChildrenUnmodifiable().size() != 0){ inputFieldBox.getChildren().remove(0); return; }
+
+
+//[NEW!!]
+//  Catch the user trying to escape when they have changes staged to be saved
+
+                  //Catch the user trying to leave if htey have changes to be saved
+                    if(!userFocusedOnLink && !linksEditableFlag && rowSelectedToOpen == -1 && changesAlertLabel.getText().equals("*Changes to be Saved")){ 
+
+//[TO DO!!]
+/*
+  - Have a second screen show up with
+
+      "There are changes staged to be Saved, would you like to save?"
+
+      Have 2 Buttons with  "Save"  &  "Exit"
+
+      Also allow the user to "Save" or "Exit" with  'Exit'
+
+
+*/
+                      //Create a second window to check the user
+                        secondaryStage = new Stage();
+
+
+                      //[Label(s)]
+                      //-----------------------------------------------------------------------
+                        Label mainText = new Label("There are Changes Stages to be Saved");
+                          mainText.getStyleClass().add("welcomeHeader0");
+                        Label secondaryText = new Label("How would you like to Proceed?");
+                          secondaryText.getStyleClass().add("subHeader0");
+                      //-----------------------------------------------------------------------
+
+
+//[TO DO!!]
+//  Create the buttons, align them, then add action event handling for the  [Buttons]  & the  [Scene]: keyHandling for shorcuts (Ctrl + S, etc.)
+//    Also have handling for the primary stage to close the secondary in case they save via the button on the first page or the  (Ctrl + S) already in place for that Scene
+
+                      //[Button(s)]
+                      //-----------------------------------------------------------------
+                        Button secondarySaveButton = new Button("Save");
+                          secondarySaveButton.getStyleClass().add("secondarySaveButton");
+                        Button secondaryExitButton = new Button("Exit Anyway");
+                          secondaryExitButton.getStyleClass().add("exitButton1");
+                      //-----------------------------------------------------------------
+
+
+                      //VBox to align items
+                        VBox secondaryButtonBox = new VBox(10, secondarySaveButton, secondaryExitButton);
+                          secondaryButtonBox.setAlignment(Pos.CENTER);
+
+                      //VBox to align the items
+                        VBox secondaryFinalAlignment = new VBox(10, mainText, secondaryText, secondaryButtonBox);
+                          secondaryFinalAlignment.setAlignment(Pos.CENTER);
+
+                      //Define the Scene
+                        Scene unsavedChangesScene = new Scene(secondaryFinalAlignment, 400, 300);
+                          unsavedChangesScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+
+
+                      //[Action-Event Handling]:  
+                      //---------------------------------------------------------------------------
+
+                        //[Save Handling]
+                          secondarySaveButton.setOnAction(e -> {
+
+                            //Fire the Save button
+                              saveButton.fire();
+
+                            //Close the Secondary Stage
+                              secondaryStage.close();
+
+                            //[DEBUG!!]
+                              System.out.println("Saving");
+
+                          });
+
+                        //[Exit Handling]
+                          secondaryExitButton.setOnAction(e -> {
+
+                            //Fire the Save button
+                              goBackButton.fire();
+
+                            //Close the Secondary Stage
+                              secondaryStage.close();
+
+                            //[DEBUG!!]
+                              System.out.println("Saving");
+
+                          });
+
+
+                        //[Scene Handling/Key Listening]
+                          unsavedChangesScene.addEventFilter(KeyEvent.KEY_PRESSED, secondaryKeyPressed -> {
+
+                            //[Ctrl + S]
+                              if(secondaryKeyPressed.isControlDown() && secondaryKeyPressed.getCode() == KeyCode.S){ secondarySaveButton.fire(); }
+
+                            //[Ctrl + Q || Esc]
+                              else if(secondaryKeyPressed.isControlDown() && secondaryKeyPressed.getCode() == KeyCode.Q || secondaryKeyPressed.getCode() == KeyCode.ESCAPE){ secondaryExitButton.fire(); }
+
+                            //[Escape]
+                              else if(secondaryKeyPressed.getCode() == KeyCode.ESCAPE){ System.out.println("Should be exiting?"); secondaryExitButton.fire(); }
+
+                          });
+
+
+                        //Close the Stage in case the First stage closes
+                          primeStage.setOnCloseRequest(event -> secondaryStage.close());
+
+                      //---------------------------------------------------------------------------
+
+
+                      //Set the Scene & it's Title
+                        secondaryStage.setScene(unsavedChangesScene);
+                          secondaryStage.setTitle("Unsaved Changes");
+                        
+                      //Show the Scene (Takes over the Key-Handling from the Primary Stage Scene)
+                        secondaryStage.show();
+
+                      //Stop here
+                        return; 
+
+                    }
+
 
                   //If the user is not focused on a link, exit the LinkFolder
                     if(!userFocusedOnLink && !linksEditableFlag && rowSelectedToOpen == -1){ goBackButton.fire(); }
@@ -1840,8 +1980,6 @@ public class LinkFolder{
         //Count the row iterations to higlight the correct one
           short rowCount = 0;
 
-
-//[LEFT OFF HERE!!]
 
 //[MAJOR TO DO!!]
 /*

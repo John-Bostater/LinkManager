@@ -298,6 +298,22 @@
 }
 
 
+.welcomeHeader0{
+
+	-fx-font-size: 20px;
+	-fx-text-fill: white;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+
+/*
+	-fx-pref-width: 400px;
+*/
+
+	-fx-alignment: center;
+
+}
+
+
 .newLinkFolderHeader{
 
 	-fx-font-size: 42px;
@@ -309,11 +325,18 @@
 
 }
 
-
 .subHeader{
 
 	-fx-font-size: 16px;
 	-fx-text-fill: gray;
+	-fx-font-family: 'Times New Roman';
+
+}
+
+.subHeader0{
+
+	-fx-font-size: 16px;
+	-fx-text-fill: white;
 	-fx-font-family: 'Times New Roman';
 
 }
@@ -368,6 +391,28 @@
 
 }
 
+
+.secondarySaveButton{
+
+	-fx-font-size: 18px;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: #008000;
+
+}
+
+.secondarySaveButton:hover{
+
+	-fx-background-color: #00b300;
+
+}
+
+.secondarySaveButton:focused{
+
+	-fx-background-color: #00b300;
+
+}
 
 
 .exitButton{
