@@ -36,6 +36,9 @@
 		if there were 20 LinkFolders total, then when the user goes back show the first 10 linkfolders
 		think of there being 'Pages of linkFolders' per se, also allow a user to navigate these 'pages' via arrow buttons
 
+ - [Manage LinkFolder(s) Scene]:
+		{Ctrl + A} should move the user to 'create a new LinkFolder scene'
+			Also create a new button for the 'Manage LinkFolder(s) Scene'
 */
 
 
@@ -783,7 +786,14 @@ public class MainPage{
 			manageLinkFoldersBtn.setOnAction(e -> {
 
 			  //Create the manageEditFolder Scene
-				if(manageEditFolderBox == null){ linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet(); CreateNewManageEditFolderBox(); }
+				manageEditFolderBox = null;
+
+			  //Clear the SpreadSheet (do this everytime to ensure up-to date)
+				linkFolderSpreadSheet.getItems().clear();
+
+			  //Populate & Recreate/Refresh the page
+				PopulateLinkFolderSpreadSheet();
+				CreateNewManageEditFolderBox();
 
 			  //Swap the buttonBox for the selectFolderToOpenBox
 				mainPage.setRoot(manageEditFolderBox);

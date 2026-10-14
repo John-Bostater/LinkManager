@@ -1193,6 +1193,15 @@ public class LinkFolder{
               //  May have to add another check for  updatedLinesLinkFolderFile  either being NULL or EMPTY
                 if(changesAlertLabel.getText().isEmpty()){ return; }
 
+//[NEW!!]
+              //Secondary Stage Check (edge case)
+                if(secondaryStage != null){
+
+                  //Close the Secondary Stage (if it is opened)
+                    if(secondaryStage.isShowing() && secondaryStage.getScene() != null){ secondaryStage.close(); }
+
+                }
+
 
               //Write the contents of the secondArray to the LinkFolder's .TXT file (this will be the same for every)
               //  The Second array will contain the updated content of the LinkFolder
@@ -1419,110 +1428,99 @@ public class LinkFolder{
 
                 }
 
-//[NEW!!]
-//  Handling added for closing the Secondary Stage (if it is opened)
 
-            //[Ctrl + Q]: Close the Entire Program
-              else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){
+              //[Ctrl + Q]: Close the Entire Program
+                else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){
+
+                  //Close the Primary Stage
+                    primeStage.close();
+
+                  //Return case
+                    if(secondaryStage == null){ return; }
+
+                  //Close the Secondary Stage if it is opened & displaying Scene
+                    else if(secondaryStage.isShowing() && secondaryStage.getScene() != null){ secondaryStage.close(); }
+
+                }
+
+              //[Ctrl + M]: Mark the Selected row for Deletion
+                else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.M && rowSelectedToOpen != -1){
+
+                  //Track the rows parsed
+                    short rowIndex = 0;
+
+                  //Parse all of the Rows to update all unselected rows back to default
+                    for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+                      //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+                        if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){  
 
 
-//[LEFT OFF HERE!!]
+                          //Identify the row we want to mark for Deletion
+                            if(rowIndex < linkFolderSpreadSheet.getItems().size() && rowIndex == rowSelectedToOpen){
 
-//[TO DO!!]
-//  If there are changes staged do similar handling as the  'Escape' Key
-//    (honestly just make the logic within the Escape Key a method  & call it both here & there)
+                              //Access the TableCell in the desired row and column
+                                TableCell<?, ?> removalCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(2);
+
+                              //Access the TextArea inside the TableCell
+                                RadioButton removalRadioButton = (RadioButton)removalCell.getGraphic();
 
 
+                              //String containing the row's button data
+                                linkFolderSpreadSheet.getItems().get(rowIndex)[2] = linkFolderSpreadSheet.getItems().get(rowIndex)[2].equals("false") ? "true" : "false";
 
-                //Close the Primary Stage
-                  primeStage.close();
+                              //Turn on the button's graphic based on it's updated/new value
+                                removalRadioButton.setSelected(linkFolderSpreadSheet.getItems().get(rowIndex)[2].equals("true") ? true : false);
 
-                //Return case
-                  if(secondaryStage == null){ return; }
+                            }
 
-                //Close the Secondary Stage if it is opened & displaying Scene
-                  else if(secondaryStage.isShowing() && secondaryStage.getScene() != null){ secondaryStage.close(); }
+                          //Increment the counter
+                            rowIndex++; 
+                        }
 
-              }
+                    }
 
-			      //[Ctrl + M]: Mark the Selected row for Deletion
-              else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.M && rowSelectedToOpen != -1){
+                  //Highlight all rows again
+                    HighlightSpreadSheetRow();
 
-                //Track the rows parsed
-                  short rowIndex = 0;
+                }
 
-                //Parse all of the Rows to update all unselected rows back to default
-                  for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+              //[Ctrl + X]: Delete the Marked Rows
+                else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.X){ removeLinksButton.fire(); }
+
+              //[Ctrl + Z]: Undo Button
+                else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z){ undoButton.fire(); }
+
+              //[Ctrl + R]: Refresh the LinkFolderSpreadSheet
+                else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.R){
+
+                  //Track the rows parsed
+                    short rowIndex = 0;
+
+
+                  //Parse all of the Rows to update all unselected rows back to default
+                    for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
 
                     //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
                       if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){  
 
-
-                        //Identify the row we want to mark for Deletion
-                          if(rowIndex < linkFolderSpreadSheet.getItems().size() && rowIndex == rowSelectedToOpen){
-
-                            //Access the TableCell in the desired row and column
-                              TableCell<?, ?> removalCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(2);
-
-                            //Access the TextArea inside the TableCell
-                              RadioButton removalRadioButton = (RadioButton)removalCell.getGraphic();
-
-
-                            //String containing the row's button data
-                              linkFolderSpreadSheet.getItems().get(rowIndex)[2] = linkFolderSpreadSheet.getItems().get(rowIndex)[2].equals("false") ? "true" : "false";
-
-                            //Turn on the button's graphic based on it's updated/new value
-                              removalRadioButton.setSelected(linkFolderSpreadSheet.getItems().get(rowIndex)[2].equals("true") ? true : false);
-
-                          }
+                        //String containing the row's button data
+                          linkFolderSpreadSheet.getItems().get(rowIndex)[2] = "false";
 
                         //Increment the counter
-                          rowIndex++; 
+                          if(rowIndex+1 < linkFolderSpreadSheet.getItems().size()){ rowIndex++; }
+
                       }
 
-                  }
+                    }
 
-                //Highlight all rows again
-                  HighlightSpreadSheetRow();
+                  //Refresh the visual of the SpreadSheet back to default (removes all higlighting)
+                    linkFolderSpreadSheet.refresh();
 
-            }
-
-          //[Ctrl + X]: Delete the Marked Rows
-            else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.X){ removeLinksButton.fire(); }
-
-          //[Ctrl + Z]: Undo Button
-            else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z){ undoButton.fire(); }
-
-          //[Ctrl + R]: Refresh the LinkFolderSpreadSheet
-            else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.R){
-
-              //Track the rows parsed
-                short rowIndex = 0;
-
-
-              //Parse all of the Rows to update all unselected rows back to default
-                for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
-
-                //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
-                  if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){  
-
-                  //String containing the row's button data
-                    linkFolderSpreadSheet.getItems().get(rowIndex)[2] = "false";
-
-                  //Increment the counter
-                    if(rowIndex+1 < linkFolderSpreadSheet.getItems().size()){ rowIndex++; }
-
-                  }
+                  //Set the row Selected to open back to -1 (none selected)
+                    rowSelectedToOpen = -1;
 
                 }
-
-              //Refresh the visual of the SpreadSheet back to default (removes all higlighting)
-                linkFolderSpreadSheet.refresh();
-
-              //Set the row Selected to open back to -1 (none selected)
-                rowSelectedToOpen = -1;
-
-            }
 
 
 //[TO DO(s)!!]
@@ -1550,24 +1548,9 @@ public class LinkFolder{
                     if(inputFieldBox.getChildrenUnmodifiable().size() != 0){ inputFieldBox.getChildren().remove(0); return; }
 
 
-//[NEW!!]
-//  Catch the user trying to escape when they have changes staged to be saved
-
                   //Catch the user trying to leave if htey have changes to be saved
                     if(!userFocusedOnLink && !linksEditableFlag && rowSelectedToOpen == -1 && changesAlertLabel.getText().equals("*Changes to be Saved")){ 
 
-//[TO DO!!]
-/*
-  - Have a second screen show up with
-
-      "There are changes staged to be Saved, would you like to save?"
-
-      Have 2 Buttons with  "Save"  &  "Exit"
-
-      Also allow the user to "Save" or "Exit" with  'Exit'
-
-
-*/
                       //Create a second window to check the user
                         secondaryStage = new Stage();
 
@@ -1580,10 +1563,6 @@ public class LinkFolder{
                           secondaryText.getStyleClass().add("subHeader0");
                       //-----------------------------------------------------------------------
 
-
-//[TO DO!!]
-//  Create the buttons, align them, then add action event handling for the  [Buttons]  & the  [Scene]: keyHandling for shorcuts (Ctrl + S, etc.)
-//    Also have handling for the primary stage to close the secondary in case they save via the button on the first page or the  (Ctrl + S) already in place for that Scene
 
                       //[Button(s)]
                       //-----------------------------------------------------------------

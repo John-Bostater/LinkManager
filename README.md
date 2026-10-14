@@ -18,6 +18,8 @@ The Desktop application will allow users to:
 - Save a **LinkFolder** as a Shortcut to the User's Desktop allowing them to open every link contained within it.
 	The Desktop Shortcut will respect the Day(s) of the week each link is set to open on.
 
+- Runs Completely **Locally** no connected services & therefore no network usage.
+
 <br>
 
 
