@@ -98,6 +98,13 @@
 
 }
 
+.inputFieldBox{
+
+	-fx-background-color: white;
+
+}
+
+
 
 /*[Alignment]
 *******************************************************************/
@@ -288,12 +295,8 @@
 	-fx-text-fill: white;
 	-fx-font-weight: bold;
 	-fx-font-family: 'Times New Roman';
-
-/*
-	-fx-pref-width: 400px;
-*/
-
 	-fx-alignment: center;
+	-fx-translate-y: 12px;
 
 }
 
@@ -304,11 +307,6 @@
 	-fx-text-fill: white;
 	-fx-font-weight: bold;
 	-fx-font-family: 'Times New Roman';
-
-/*
-	-fx-pref-width: 400px;
-*/
-
 	-fx-alignment: center;
 
 }
@@ -363,6 +361,73 @@
 .regularButton:focused{
 
 	-fx-background-color: #3e9bff;
+
+}
+
+
+.regularButton0{
+
+	-fx-font-size: 18px;
+	-fx-font-family: 'Times New Roman';
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: #007AFF;
+
+}
+
+.regularButton0:hover{
+
+	-fx-background-color: #3e9bff;
+
+}
+
+.regularButton0:focused{
+
+	-fx-background-color: #3e9bff;
+
+}
+
+
+.regularButton1{
+
+	-fx-font-size: 16px;
+	-fx-font-family: 'Times New Roman';
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: #007AFF;
+
+}
+
+.regularButton1:hover{
+
+	-fx-background-color: #3e9bff;
+
+}
+
+.regularButton1:focused{
+
+	-fx-background-color: #3e9bff;
+
+}
+
+
+.undoButton{
+
+	-fx-font-size: 18px;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: gray;
+
+}
+
+.undoButton:hover{
+
+	-fx-background-color: lightgray;
+
+}
+
+.undoButton:focused{
+
+	-fx-background-color: lightgray;
 
 }
 

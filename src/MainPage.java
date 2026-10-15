@@ -218,6 +218,7 @@ public class MainPage{
 
 	    //[Set text within Buttons]
 		  continueBtn.getStyleClass().add("continueButton");
+		  tutorialBtn.getStyleClass().add("regularButton");
 		  exitBtn.getStyleClass().add("exitButton");
 	
 	    //Set Padding & Alignment
@@ -363,15 +364,13 @@ public class MainPage{
 		  });
 
 
-		//[Entered Key Blocking]: Creating a new LinkFolder
-		//  Blocking:  Return/Enter  key/selecting [Submit] for the user
+		//[Key-Blocking]
 		  linkFolderNameTxtBox.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
 //[TO DO!!]
 //	Just submit if the user presses enter? or maybe make this a user setting
 
-			//Do NOT let the user enter '/n'/ENTER into the TextArea
-			//  Switch focus to the Submit Button if the user tries & the name isn't empty
+			//[ENTER]
 			  if(keyPressed.getCode() == KeyCode.ENTER){ keyPressed.consume(); if( !(linkFolderNameTxtBox.getText().isEmpty()) ){ acceptTxtBtn.requestFocus(); } }
 
 			//Else, do nothing
@@ -958,7 +957,7 @@ public class MainPage{
 
 			  //[Escape Key]: Manage & Edit LinkFolder SpreadSheet Displayed
 			  //	Set the root back to the Main Button Box (if we're in  [Manage & Edit LinkFolders] page/scene)
-				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ESCAPE){ mainPage.setRoot(buttonBox); }
+				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ESCAPE){ linkFolderSpreadSheet.refresh(); mainPage.setRoot(buttonBox); }
 
 			  //[Escape Key]: MainPage Displayed
 				else if(mainPage.getRoot() == buttonBox && keyPressed.getCode() == KeyCode.ESCAPE){ closeBtn.fire(); }
@@ -1004,7 +1003,12 @@ public class MainPage{
 
 
 		  //Set the Styling
-			goBackButton.getStyleClass().add("cancelButton");
+			openLinkFolderButton.getStyleClass().add("undoButton");
+			undoDeletionButton.getStyleClass().add("undoButton");
+			deleteLinkFoldersButton.getStyleClass().add("regularButton1");
+			duplicateLinkFolderButton.getStyleClass().add("regularButton1");
+			unselectAllRowsButton.getStyleClass().add("regularButton1");
+			goBackButton.getStyleClass().add("exitButton0");
 
 		//=================================================================
 

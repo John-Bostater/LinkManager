@@ -222,6 +222,17 @@ public class LinkFolder{
           //Submit a Link
             Button submitLinkButton = new Button("Submit");
 
+
+          //[Set the Styling]
+            renameLinkFolderButton.getStyleClass().add("regularButton1");
+            addLinkToFolderButton.getStyleClass().add("regularButton1");
+            createShortcutButton.getStyleClass().add("regularButton1");
+            openLinkButton.getStyleClass().add("regularButton1");
+            setLinksAsEditableButton.getStyleClass().add("regularButton1");
+            removeLinksButton.getStyleClass().add("regularButton1");
+            saveButton.getStyleClass().add("undoButton");
+            undoButton.getStyleClass().add("undoButton");
+
         //========================================================================
 
 
@@ -722,6 +733,12 @@ public class LinkFolder{
               //Add the new HBox  (do this regardless of empty status)
                 inputFieldBox.getChildren().add(renameLinkFolderInputBox);
 
+//[NEW!!]
+              //Set focus to the TextArea containing the Rename Folder
+                TextArea renameTextArea = (TextArea)((HBox)inputFieldBox.getChildren().get(0)).getChildren().get(0);
+                  renameTextArea.requestFocus();
+                    renameTextArea.selectAll();
+
             });
 
 
@@ -849,18 +866,12 @@ public class LinkFolder{
             });
 
 
-          //[Entered Key Blocking]: Entering the day(s) of week to execute a link
-          //  Blocking:  Return/Enter  key/selecting [Submit] for the user
+          //[Key Handling]
             addLinkToLinkFolderTxt.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
-              //Do NOT let the user enter '/n'/ENTER into the TextArea
-              //  Switch focus to the Submit Button if the user tries & the name isn't empty
+              //[ENTER]
+              //  Block the Key, Switch focus to the Submit Button if the user tries & the name isn't empty
                 if(keyPressed.getCode() == KeyCode.ENTER){ keyPressed.consume(); if( !(addLinkToLinkFolderTxt.getText().isEmpty()) ){ submitLinkButton.requestFocus(); } }
-
-//[NEW!!]
-
-//[TO DO!!]
-//  Select All text in the 'daysOfWeek'
 
               //[TAB]
               //  Move the user's focus to the daysOfWeekToExecuteLinkTxt
@@ -885,15 +896,13 @@ public class LinkFolder{
             addLinkToLinkFolderTxt.setOnMouseClicked(e -> { if(addLinkToLinkFolderTxt.getText().equals("Add Link Here")){ addLinkToLinkFolderTxt.setText(""); } });
 
 
-          //[Entered Key Blocking]: Entering the day(s) of week to execute a link
-          //  Blocking:  Return/Enter  key/selecting [Submit] for the user
+          //[Key Handling]
             daysOfWeekToExecuteLinkTxt.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
-              //Do NOT let the user enter '/n'/ENTER into the TextArea
-              //  Switch focus to the Submit Button if the user tries & the name isn't empty
+              //[ENTER]
+              //  Block the Key, Switch focus to the Submit Button if the user tries & the name isn't empty
                 if(keyPressed.getCode() == KeyCode.ENTER){ keyPressed.consume(); if( !(daysOfWeekToExecuteLinkTxt.getText().isEmpty()) ){ submitLinkButton.requestFocus(); } }
 
-//[NEW!!]
               //[TAB]
               //  Move the user's focus to the daysOfWeekToExecuteLinkTxt
                 else if(keyPressed.getCode() == KeyCode.TAB){ keyPressed.consume(); addLinkToLinkFolderTxt.requestFocus(); }
@@ -992,7 +1001,7 @@ public class LinkFolder{
             openLinkButton.setOnAction(e -> {
 
               //[Return Check]
-                if(rowSelectedToOpen == -1 || linksEditableFlag){ return; }
+                if(rowSelectedToOpen == -1 || linksEditableFlag || linkFolderSpreadSheet.getItems().size() <= 0){ return; }
 
               //Else, call upon the method for opening the given Link
                 CallWindowlessRun( String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N" );
@@ -1364,10 +1373,15 @@ public class LinkFolder{
                 editableLinkButtonBox.setStyle("-fx-padding: 20px 0px 0px 0px;");
 
 
+//[NEW ALIGNMENT!!]
+          //Horizontal Alignments for Functionality
+            HBox align0 = new HBox(5, openLinkButton, renameLinkFolderButton, createShortcutButton);
+              align0.getStyleClass().add("buttonAlign");
+            HBox align1 = new HBox(5, addLinkToFolderButton, editableLinkButtonBox, removeLinksButton);
+              align1.getStyleClass().add("buttonAlign");
+
           //HBox to Align the Functionality Buttons (Go Above the TableView)
-            HBox functionalityButtonBox = new HBox(5, renameLinkFolderButton, addLinkToFolderButton, createShortcutButton, openLinkButton, editableLinkButtonBox, removeLinksButton);
-              //Set the CSS
-                functionalityButtonBox.getStyleClass().add("buttonAlign");
+            VBox functionalityButtonBox = new VBox(5, align0,  align1);
 
 
           //[Alignment Boxes for Functionality taking inputs: rename LinkFolder, adding Links, etc.]
@@ -1383,7 +1397,7 @@ public class LinkFolder{
 
 
           //HBOX for Aligning the Bottom buttons
-            HBox bottomButtonAlign = new HBox(20, undoButton, saveButton);
+            HBox bottomButtonAlign = new HBox(20, saveButton, undoButton);
               //Set the CSS
                 bottomButtonAlign.getStyleClass().add("buttonAlign");
 
@@ -1391,6 +1405,7 @@ public class LinkFolder{
             inputFieldBox = new HBox(10);
               //Set the CSS
                 inputFieldBox.getStyleClass().add("buttonAlign");
+                inputFieldBox.getStyleClass().add("inputFieldBox");
 
         //=========================================================================================================================================================================
 
@@ -1708,6 +1723,7 @@ public class LinkFolder{
 
               //[Down Arrow Key]
                 else if(keyPressed.getCode() == KeyCode.DOWN && !userFocusedOnLink){
+
 
                   //Increment the selected row
                     if(rowSelectedToOpen+1 < (short)linkFolderSpreadSheet.getItems().size()){ rowSelectedToOpen++; }
