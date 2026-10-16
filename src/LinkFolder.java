@@ -30,9 +30,13 @@
 
  - Pressing the Escape button should allow a user to lose the focus from:  [Day(s) of Week to Execute]
 
- - CTRL + R  Refreshes the page
-
  - Set a Link Limit to 10 links!!  (until we can get the 'Pages' concept working)
+
+
+[NEW IDEA!!]
+
+ - If the user presses  [TAB]  when NO folder is selected, but a button from  [functionalityButtonBox]  is
+    move the user's focus to  [Save]  [Undo]  bottomButtonAlign, set back if the user pressed  [TAB]  again?
 
 */
 
@@ -1718,13 +1722,9 @@ public class LinkFolder{
 
                 }
 
-
-//[LEFT OFF HERE!!]
-
               //[Up Arrow Key]
                 if(keyPressed.getCode() == KeyCode.UP && !userFocusedOnLink){
 
-//[NEW!!]
                   //If the Second Row of  [functionalityButtonBox]  is highlighted skip Decrementing the rowSelection
                     if(   (((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(0)).isFocused())
                       ||  (((Button)(((VBox)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(1))).getChildren().get(0)).isFocused())
@@ -1742,7 +1742,6 @@ public class LinkFolder{
                     else{ rowSelectedToOpen = (short)(linkFolderSpreadSheet.getItems().size()-1); }
 
 
-//[NEW!!]
                   //Unfocus buttons if any in focus
                     if(ButtonInFocus()){ linkFolderScene.getRoot().requestFocus(); }
 
@@ -1755,7 +1754,6 @@ public class LinkFolder{
               //[Down Arrow Key]
                 else if(keyPressed.getCode() == KeyCode.DOWN && !userFocusedOnLink){
 
-//[NEW!!]
                   //If the First Row of  [functionalityButtonBox]  is highlighted skip Incrementing the rowSelection
                     if(   (((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(0)).isFocused())
                       ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(1)).isFocused())
@@ -1773,10 +1771,6 @@ public class LinkFolder{
                   //Call the method for higlighting the row accordingly
                     HighlightSpreadSheetRow();
                 }
-
-//[TO DO!!]
-//  Continue the {isFocused()} check for the other buttons in the Scene (maybe make it a method to clean up the call here?)
-//     {would be like:  return !saveButton.isFocused() || !undoButton.isFocused() }
 
               //[Enter Key]: Edit Link Text
                 else if(!keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1 && inputFieldBox.getChildrenUnmodifiable().size() == 0 && !ButtonInFocus()){
@@ -2135,7 +2129,6 @@ public class LinkFolder{
       }
 
 
-//[NEW!!]
 	  //Get the focus status of the Functionality Buttons (Manage & Edit LinkFolders Page)
       private boolean ButtonInFocus(){
 

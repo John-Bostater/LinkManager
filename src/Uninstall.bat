@@ -14,6 +14,14 @@ if exist "C:\Users\%USERNAME%\AppData\Local\LinkManager" (
 	rmdir /s /q "C:\Users\%USERNAME%\AppData\Local\LinkManager"
 
 
+	REM Delete the Desktop Shortcut  (if one exists)
+	if exist "C:\Users\%USERNAME%\OneDrive\Desktop\LinkManager.lnk" (
+
+		REM Delete the Application Folder
+		del "C:\Users\%USERNAME%\OneDrive\Desktop\LinkManager.lnk"
+
+	)
+
 	REM Delete/Self-Destruct this batch script (Complete uninstall)
 	del "%~f0"
 )
