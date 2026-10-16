@@ -100,7 +100,9 @@
 
 .inputFieldBox{
 
+/*
 	-fx-background-color: white;
+*/
 
 }
 
@@ -589,5 +591,29 @@
 .cancelButton:focused{
 
 	-fx-background-color: #a50d0d;
+
+}
+
+.cancelButton0{
+
+	-fx-font-size: 14px;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+	-fx-pref-height: 35px;
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: gray;
+	-fx-translate-x: 100px;
+
+}
+
+.cancelButton0:hover{
+
+	-fx-background-color: lightgray;
+
+}
+
+.cancelButton0:focused{
+
+	-fx-background-color: lightgray;
 
 }
