@@ -145,7 +145,7 @@ public class LinkFolder{
 
           //[Main Title] - The LinkFolder's name
             mainTitle = new Label("<LinkFolder Name>");
-              mainTitle.getStyleClass().add("welcomeHeader");
+              mainTitle.getStyleClass().add("welcomeHeader1");
 
           //[Changes Alert Label]
             changesAlertLabel = new Label("");

@@ -10,13 +10,12 @@
 	The LinkFolders will have a dropdown button which will allow a user to see all of their saved links
 		-	a user can use checkboxes on these links should they like to select certain links to be opened, also have a button to open a link individually
 
+[Note(s)]:
+
+ - Buttons to Open a new LinkFolder & Undo a Deletion are not able to be reached via the keyboard (since they are binded to  [Ctrl + S | Z] )
+
 
 [Save Data & Txt files in]: C:\Users\<userName>\AppData\Local\LinkManager\LinkFolders
-
-
-[User Preferences can be saved in]: C:\Users\<userName>\AppData\Roaming\LinkManager
-	(Should you need or like to do such)
-
 
 [Links are opened via an Exe]:
 
@@ -39,6 +38,7 @@
  - [Manage LinkFolder(s) Scene]:
 		{Ctrl + A} should move the user to 'create a new LinkFolder scene'
 			Also create a new button for the 'Manage LinkFolder(s) Scene'
+
 */
 
 
@@ -662,7 +662,7 @@ public class MainPage{
 
 				  //Corrupt File Catch
 				  //	Open the LinkFolder Selected
-					try{ linkFolder.OpenLinkFolder(linkFolderDirString + tableRow.getItem()[0] + ".txt"); linkFolderSpreadSheet.refresh(); }
+					try{ linkFolder.OpenLinkFolder(linkFolderDirString + tableRow.getItem()[0] + ".txt"); linkFolderSpreadSheet.refresh(); rowSelectedToOpen = -1; }
 
 				  //Error Catch
 					catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", tableRow.getItem()[0]) ); return; }
@@ -910,6 +910,9 @@ public class MainPage{
 				  //Else, set back to 0 (there is overflow)
 					else{ rowSelectedToOpen = (short)(linkFolderSpreadSheet.getItems().size()-1); }
 
+				  //Unfocus buttons if any in focus
+					if(ButtonInFocus()){ mainPage.getRoot().requestFocus(); }
+
 
 				  //Call the method for higlighting the row accordingly
 					HighlightSpreadSheetRow();
@@ -931,17 +934,14 @@ public class MainPage{
 				}
 
 			  //[Enter Key]
-				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1){
-
-				  //[DEBUG!!]
-					System.out.println("Opening Selected LinkFolder");
+				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1 && !ButtonInFocus()){
 
 				  //Create a new LinkFolder if necessary
 				  //	Diagnostic
 					if(linkFolder == null && primeStage != null){ linkFolder = new LinkFolder(primeStage, this); }
 
 				  //Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
-					try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); }
+					try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); rowSelectedToOpen = -1; }
 
 				  //Catch File Errors
 					catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); return; }
@@ -957,7 +957,41 @@ public class MainPage{
 
 			  //[Escape Key]: Manage & Edit LinkFolder SpreadSheet Displayed
 			  //	Set the root back to the Main Button Box (if we're in  [Manage & Edit LinkFolders] page/scene)
-				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ESCAPE){ linkFolderSpreadSheet.refresh(); mainPage.setRoot(buttonBox); }
+				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ESCAPE){
+
+
+//[LEFT OFF HERE!!]
+//	Add the new method we implemented
+
+				  //Focus back to button if a row is selected but no buttons are
+					if(rowSelectedToOpen != -1 && !ButtonInFocus()){
+
+					  //Set focus back to buttons
+						((Button)((HBox) manageEditFolderBox.getChildren().get(2)).getChildren().get(0)).requestFocus();
+
+					}
+
+				  //A user has a row selected (unselect all rows & set focus back to buttons)
+					else if(rowSelectedToOpen != -1 && ButtonInFocus()){
+
+					  //Set the row select back to -1
+						rowSelectedToOpen = -1;
+
+					  //Clear the SpreadSheet
+						linkFolderSpreadSheet.getItems().clear();
+
+					  //Refresh the SpreadSheet
+						linkFolderSpreadSheet.refresh();
+
+					  //Repopulate the SpreadSheet
+						PopulateLinkFolderSpreadSheet();
+
+					}
+
+				  //Else, a button is Selected leave the page
+					else{ linkFolderSpreadSheet.refresh(); mainPage.setRoot(buttonBox); }
+
+				}
 
 			  //[Escape Key]: MainPage Displayed
 				else if(mainPage.getRoot() == buttonBox && keyPressed.getCode() == KeyCode.ESCAPE){ closeBtn.fire(); }
@@ -987,7 +1021,7 @@ public class MainPage{
 			Button openLinkFolderButton = new Button("Open");
 
 		  //Button to Delete all Selected LinkFolder(s)
-			Button deleteLinkFoldersButton = new Button("Delete Selected LinkFolder(s)");
+			Button deleteLinkFoldersButton = new Button("Delete Marked LinkFolder(s)");
 
 		  //Button to Duplicate LinkFolder(s) 
 			Button duplicateLinkFolderButton = new Button("Duplicate Selected LinkFolder");
@@ -1431,7 +1465,6 @@ public class MainPage{
 	  //Method to Higlight the given row's LinkFolderSpreadSheet
 		private void HighlightSpreadSheetRow(){
 
-//[LEFT OFF HERE!!]
 
 //[MORE THAN 10 LINKFOLDER MAX]
 
@@ -1490,6 +1523,20 @@ public class MainPage{
 			  //Increment the # of rows parsed
 				rowCount++;
 			}
+
+		}
+
+
+//[NEW!!]
+	  //Get the focus status of the Functionality Buttons (Manage & Edit LinkFolders Page)
+		private boolean ButtonInFocus(){
+
+		  //Return the status if a button any of the Buttons are Focused
+			return (
+					(((Button)((HBox) manageEditFolderBox.getChildren().get(2)).getChildren().get(0)).isFocused())
+				||	(((Button)((HBox) manageEditFolderBox.getChildren().get(2)).getChildren().get(1)).isFocused())
+				||	(((Button)((HBox) manageEditFolderBox.getChildren().get(2)).getChildren().get(2)).isFocused())
+			);
 
 		}
 
