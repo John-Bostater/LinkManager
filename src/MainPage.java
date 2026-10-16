@@ -140,7 +140,6 @@ public class MainPage{
 	//[Stack<String>] keep track of the names of "deleted" linkFolders so we can incrementally (undo) them.
 	  private Stack<String> deletedLinkFoldersStack;
 
-//[LEFT OFF HERE!!]
 
 //[MORE THAN 10 LINKFOLDER MAX]
 
@@ -385,7 +384,6 @@ public class MainPage{
 			  if(linkFolderNameTxtBox.getText().isEmpty()){ changesAlertLabel0.setText("*Error, Empty Text Box"); return; }
 
 
-//[LEFT OFF HERE!!]
 
 //[10 LinkFolder Max Limit Check]
 
@@ -567,7 +565,6 @@ public class MainPage{
 				rowSelectedToOpen = (short)tableRow.getIndex();
 
 
-//[LEFT OFF HERE!!]
 
 //[MAJOR TO DO!!]
 /*
@@ -959,10 +956,6 @@ public class MainPage{
 			  //	Set the root back to the Main Button Box (if we're in  [Manage & Edit LinkFolders] page/scene)
 				else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ESCAPE){
 
-
-//[LEFT OFF HERE!!]
-//	Add the new method we implemented
-
 				  //Focus back to button if a row is selected but no buttons are
 					if(rowSelectedToOpen != -1 && !ButtonInFocus()){
 
@@ -1348,7 +1341,6 @@ public class MainPage{
 
 	  }
 
-//[LEFT OFF HERE!!]
 
 //[MORE THAN 10 LINKFOLDER MAX]
 
@@ -1527,7 +1519,6 @@ public class MainPage{
 		}
 
 
-//[NEW!!]
 	  //Get the focus status of the Functionality Buttons (Manage & Edit LinkFolders Page)
 		private boolean ButtonInFocus(){
 

@@ -117,6 +117,8 @@ public class LinkFolder{
     //Flags
       private boolean linksEditableFlag = false, userFocusedOnLink = false;
 
+    //[VBox]
+      VBox functionalityButtonBox;
   //-----------------------------------------------------------------------------------------
 
 
@@ -733,7 +735,6 @@ public class LinkFolder{
               //Add the new HBox  (do this regardless of empty status)
                 inputFieldBox.getChildren().add(renameLinkFolderInputBox);
 
-//[NEW!!]
               //Set focus to the TextArea containing the Rename Folder
                 TextArea renameTextArea = (TextArea)((HBox)inputFieldBox.getChildren().get(0)).getChildren().get(0);
                   renameTextArea.requestFocus();
@@ -1381,7 +1382,7 @@ public class LinkFolder{
               align1.getStyleClass().add("buttonAlign");
 
           //HBox to Align the Functionality Buttons (Go Above the TableView)
-            VBox functionalityButtonBox = new VBox(5, align0,  align1);
+            functionalityButtonBox = new VBox(5, align0,  align1);
 
 
           //[Alignment Boxes for Functionality taking inputs: rename LinkFolder, adding Links, etc.]
@@ -1560,29 +1561,43 @@ public class LinkFolder{
                 }
 
 
-//[TO DO(s)!!]
-//  Warn the user before they exit if there are changes to be staged (do this via an actual windows notification wanrning (think of C#))
-//
-//
-//  {Potentially a really frustrating one}
-//
-//  Pressing the ESCAPE button (twice) should allow the user to freely navigate the other buttons via their arrow keys again?
-//    (or maybe just do this via TAB) <-- Yeah do that since TAB doesn't do anything anyways 
-//
-//      But make it so that this will only work if the user does NOT have a row already selected?/  userFocusedOnLink == false??
-//        (thinking this way since TAB would navigate the user to either the selected rows (Days of Week) textArea or the Remove Link RadioButton)
-//
-//
-//[NEW ELLABORATION!!]
-//  If the user preses escape when the rowSelected is -1 set the user's focus to renameLinkFolderButton? & if the user presses escape when any button is in focus activate (goBack)?
-//    ^^ Code this out & give it a try before you commit to it, wanna see how it feels first  (you will also have to modify the Left & Right arrow keys)
-
-
-              //[Exit]: Escape Key
+              //[ESCAPE]: Exit
                 else if(keyPressed.getCode() == KeyCode.ESCAPE){ 
 
                   //Remove any items from the inputFieldBox (if there are any) [Do this anytime it runs]
                     if(inputFieldBox.getChildrenUnmodifiable().size() != 0){ inputFieldBox.getChildren().remove(0); return; }
+
+
+                  //Focus back to button if a row is selected but no buttons are
+                    if(rowSelectedToOpen != -1 && !userFocusedOnLink && !linksEditableFlag && !ButtonInFocus()){
+
+                      //Set focus back to buttons
+                        ((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(0)).requestFocus();
+
+                      //Return
+                        return;
+
+                    }
+
+                  //A user has a row selected (unselect all rows & set focus back to buttons)
+                    else if(rowSelectedToOpen != -1 && !userFocusedOnLink && !linksEditableFlag && ButtonInFocus()){
+
+                      //Set the row select back to -1
+                        rowSelectedToOpen = -1;
+
+                      //Clear the SpreadSheet
+                        linkFolderSpreadSheet.getItems().clear();
+
+                      //Refresh the SpreadSheet
+                        linkFolderSpreadSheet.refresh();
+
+                      //Repopulate the SpreadSheet
+                        PopulateLinkFolderSpreadSheet();
+
+                      //Return
+                        return;
+
+                    }
 
 
                   //Catch the user trying to leave if htey have changes to be saved
@@ -1703,8 +1718,19 @@ public class LinkFolder{
 
                 }
 
+
+//[LEFT OFF HERE!!]
+
               //[Up Arrow Key]
                 if(keyPressed.getCode() == KeyCode.UP && !userFocusedOnLink){
+
+//[NEW!!]
+                  //If the Second Row of  [functionalityButtonBox]  is highlighted skip Decrementing the rowSelection
+                    if(   (((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(0)).isFocused())
+                      ||  (((Button)(((VBox)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(1))).getChildren().get(0)).isFocused())
+                      ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(2)).isFocused())
+                    ){ return; }
+
 
                   //Increment the selected row
                     if(rowSelectedToOpen > 0){ rowSelectedToOpen--; }
@@ -1716,6 +1742,11 @@ public class LinkFolder{
                     else{ rowSelectedToOpen = (short)(linkFolderSpreadSheet.getItems().size()-1); }
 
 
+//[NEW!!]
+                  //Unfocus buttons if any in focus
+                    if(ButtonInFocus()){ linkFolderScene.getRoot().requestFocus(); }
+
+
                   //Call the method for higlighting the row accordingly
                     HighlightSpreadSheetRow();
 
@@ -1723,6 +1754,13 @@ public class LinkFolder{
 
               //[Down Arrow Key]
                 else if(keyPressed.getCode() == KeyCode.DOWN && !userFocusedOnLink){
+
+//[NEW!!]
+                  //If the First Row of  [functionalityButtonBox]  is highlighted skip Incrementing the rowSelection
+                    if(   (((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(0)).isFocused())
+                      ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(1)).isFocused())
+                      ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(2)).isFocused())
+                    ){ return; }
 
 
                   //Increment the selected row
@@ -1741,7 +1779,7 @@ public class LinkFolder{
 //     {would be like:  return !saveButton.isFocused() || !undoButton.isFocused() }
 
               //[Enter Key]: Edit Link Text
-                else if(!keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1 && inputFieldBox.getChildrenUnmodifiable().size() == 0 && !saveButton.isFocused() && !undoButton.isFocused() && !goBackButton.isFocused()){
+                else if(!keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1 && inputFieldBox.getChildrenUnmodifiable().size() == 0 && !ButtonInFocus()){
 
                   //Set Links as editable (if they are not already)
                     setLinksAsEditableButton.fire();
@@ -2093,6 +2131,23 @@ public class LinkFolder{
               rowCount++;
 
           }
+
+      }
+
+
+//[NEW!!]
+	  //Get the focus status of the Functionality Buttons (Manage & Edit LinkFolders Page)
+      private boolean ButtonInFocus(){
+
+        //Return the status if a button any of the Buttons are Focused
+          return (
+                (((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(0)).isFocused())
+            ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(1)).isFocused())
+            ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(2)).isFocused())
+            ||  (((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(0)).isFocused())
+            ||  (((Button)(((VBox)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(1))).getChildren().get(0)).isFocused())
+            ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(2)).isFocused())
+          );
 
       }
 
