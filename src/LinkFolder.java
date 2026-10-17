@@ -32,11 +32,21 @@
 
  - Set a Link Limit to 10 links!!  (until we can get the 'Pages' concept working)
 
+ - When saving via the Save Button in the "Unsaved Changes" Page/Scene create a temporary text displaying "Successfully Saved" to notify user's
+    (Do this since there is no confirmation text currently displayed which could lead users to believe their save was unsuccessful (or they missclicked))
+
 
 [NEW IDEA!!]
 
  - If the user presses  [TAB]  when NO folder is selected, but a button from  [functionalityButtonBox]  is
     move the user's focus to  [Save]  [Undo]  bottomButtonAlign, set back if the user pressed  [TAB]  again?
+
+ - If a user tries to enter an invalid link, prevent them  (do this via WindowLess run? that would be the easiest way)
+      do this under the Action-event handler for:  saveButton.setOnAction
+
+- [Ctrl + P]: Pause a link (do this by setting Days to Execute to PAUSE for the selectedRow)
+
+- If a user tires to run an invalid link mark the row for deletion? (use  rowSelectedToOpen)
 
 */
 
@@ -932,6 +942,11 @@ public class LinkFolder{
           //Insert a Link Submission Button Pressed (user is trying to save a Link they have entered into the TextBoxes)
             submitLinkButton.setOnAction(e0 -> {
 
+              //[10 Link Max Limit]
+              //  May remove this later once we introduce 'Pages'
+                if(NumberNonEmptyRows() >= 10){ TemporaryChangeAlert("*Maximum Amount of Links met (10)", 2); return; }
+
+
 //[TO DO!!]
 //  Add a handler to catch mistakes in the user's date format, if any exist ('formatting' being:  Mon/Tue/etc. ), if there are errors, we will use "Everyday"
 //    Add a handler to make sure weblinks (https) & machine path(s) (C:\)  follow correct syntax/exist!
@@ -954,8 +969,8 @@ public class LinkFolder{
                 else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
 
 
-              //Update the Label alerting the user there are changes to be saved (only if it is empty {i.e. nothing new to be saved})
-                if(changesAlertLabel.getText().isEmpty()){ changesAlertLabel.setText("*Changes to be Saved"); }
+              //Update the Label alerting the user there are changes to be saved
+                changesAlertLabel.setText("*Changes to be Saved");
 
 
               //['Everyday' Fill/Return Check]
@@ -1455,7 +1470,16 @@ public class LinkFolder{
                 }
 
               //[Ctrl + A]: Add a new link to the LinkFolder
-                else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.A && inputFieldBox.getChildrenUnmodifiable().size() == 0 && !userFocusedOnLink) { addLinkToFolderButton.fire(); }
+                else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.A && inputFieldBox.getChildrenUnmodifiable().size() == 0 && !userFocusedOnLink){
+
+                  //[10 Link Max Limit]
+                  //[Return Case]
+                    if(NumberNonEmptyRows() >= 10){ TemporaryChangeAlert("*Maximum Amount of Links met (10)", 2); return; }
+
+                  //Else, allow user to add a link
+                    else{ addLinkToFolderButton.fire(); }
+
+                }
 
               //[Ctrl + Enter] || [Ctrl + O]: Open Link
                 else if(  keyPressed.isControlDown()
@@ -1950,8 +1974,11 @@ public class LinkFolder{
               //String consoleLessCommand = new String( new ProcessBuilder("executables\\WindowlessRun.exe", givenLink, givenFlag).start().getInputStream().readAllBytes() );
 
 
-            //Check the output of the command
-              System.out.println(consoleLessCommand);
+            //Notify the user of an invalid Link
+              if(consoleLessCommand.equals("Link Error")){ TemporaryChangeAlert("*Invalid Link", 2); }
+
+            //else, Check the output of the command
+              else{ System.out.println(consoleLessCommand); }
 
           }
 
@@ -2058,23 +2085,8 @@ public class LinkFolder{
           short rowCount = 0;
 
 
-//[MAJOR TO DO!!]
-/*
-    Try & see if you can parse the linkfolder spreadsheet via:
-
-      for (int i = 0; i < linkFolderSpreadSheet.getItems().size(); i++) {
-          Object[] rowData = linkFolderSpreadSheet.getItems().get(i);
-
-          // Apply your coloring logic to the row data here.
-      }
-
-    This way you're not limited to only the 10 rows that are visible & are able to have more than 10 LinkFolders without things getting wonky
-
-*/
-
         //Parse all of the Rows to update all unselected rows back to default coloring
           for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
-
 
             //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
               if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){ 
@@ -2127,26 +2139,6 @@ public class LinkFolder{
 
                   } 
 
-//[TO DO!!]
-//	Finish & Implement the following below
-/*
-                //Unselect the row if its marked as true (i.e. the row is red)
-                  else if( ((String)rowData[2]).equals("true") && rowCount == rowSelectedToOpen){
-
-                    //Set the row's background to transparent
-                      parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); 
-                        parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;"); 
-
-                    //Set the rowData[2] back to "false"
-                      //Code here...
-
-                    //Deactive the radio button (i.e.  unselect it/remove the black dot)
-                      //Code here...
-
-                  }
-//*/
-
-
               }
 
             //Increment the # of rows parsed
@@ -2170,6 +2162,28 @@ public class LinkFolder{
             ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(2)).isFocused())
           );
 
+      }
+
+
+//[NEW!!]
+    //[10 Link Max Limit]
+    //Return the # of non-empty rows
+      private short NumberNonEmptyRows(){
+
+        //Variable to track the count of iterations
+          short rowCount = 0;
+
+
+        //Parse all of the Rows to update all unselected rows back to default coloring
+          for(Object[] rowData : linkFolderSpreadSheet.getItems()){
+
+            //Non-empty row
+              if(rowData != null){ rowCount++; }
+
+          }
+
+        //Return
+          return rowCount;
       }
 
 

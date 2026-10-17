@@ -8,7 +8,6 @@
   Start links without making a terminal appear. (Just gives it a cleaner look)
 	This file should be compiled as a windows exe using:	/t:winexe
 
-
   A true windowless run can be acheived by creating a  .lnk 
 	The .lnk for this program will run with the command arg relating to the folder name & what link(s) we would like to run
 
@@ -46,7 +45,7 @@ public class WindowlessRun{
 
 
 	  //[Open ONE Link]
-		if(args[1] == "N"){ Console.WriteLine("OPENING LINK!!: " + args[0]); OpenLink(args[0]); }
+		if(args[1] == "N"){ OpenLink(args[0]); }
 
 
 	  //[Open ALL Links in a LinkFolder]
@@ -130,17 +129,28 @@ public class WindowlessRun{
   //-------------------------------------------------------------------------------------------------------------------------
 
 	//[Opens a Single Given Link]
-	  private static void OpenLink(String givenLink){
+	  private static void OpenLink(string givenLink){
 
-		//[Open the Link given]
-		  Process.Start(new ProcessStartInfo{
+		//Try to open the link
+		  try{
+			
+			//[Open the Link given]
+			  Process.Start(new ProcessStartInfo{
 
-			//[Link Path]
-			  FileName = givenLink,
+				//[Link Path]
+				  FileName = givenLink,
 
-			//[Prevents Terminal from appearing]
-			  UseShellExecute = true
-		  });
+				//[Prevents Terminal from appearing]
+				  UseShellExecute = true
+			  });
+
+
+			//Link Successfully Opened
+			  Console.Write("Link Successfully Opened: " + givenLink);
+		  }
+
+		//Catch Errors
+		  catch{ Console.Write("Link Error"); }
 
 	  }
 
