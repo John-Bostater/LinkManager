@@ -1758,30 +1758,27 @@ public class LinkFolder{
         //==============================================================================================================================
 
 
-//[LEFT OFF HERE!!]
+//[TO DO!!!]
+//  Find a way to make the  [Exit Anyway]  Button execute whenever the user sees the secondaryStage via clicking the  [X]  on the Window (i.e. handler below)
+//    You would potentially do this via making the 
 
         //Close the Stage in case the First stage closes
           primeStage.addEventHandler(WindowEvent.WINDOW_CLOSE_REQUEST, event -> {
-
-//[DEBUG!!]
-System.out.println("CLOSING WINDOW");
 
             //Secondary Stage Check (edge case)
               if(secondaryStage != null){
 
                 //Close the Secondary Stage (if it is opened)
-                  if(secondaryStage.isShowing()){ secondaryStage.close(); return; }
+                  if(secondaryStage.isShowing()){ secondaryStage.close(); primeStage.close(); return; }
 
                 //Else, display the secondary stage when the suser tries to leave
                 //  Prevent the main window from closing
-                  else if(changesAlertLabel.getText().equals("*Changes to be Saved")){ event.consume(); secondaryStage.show(); }
+                  else if(changesAlertLabel.getText().equals("*Changes to be Saved") && primeStage.getScene() == linkFolderScene){ event.consume(); secondaryStage.show(); }
 
               }
 
           });
 
-
-//[NEW POSITIONING!!]
 
         //Create a second window to check the user
           secondaryStage = new Stage();
@@ -1802,7 +1799,6 @@ System.out.println("CLOSING WINDOW");
             secondarySaveButton.getStyleClass().add("secondarySaveButton");
           Button secondaryExitButton = new Button("Exit Anyway");
             secondaryExitButton.getStyleClass().add("exitButton1");
-//[NEW!!]
           Button secondaryCancelButton = new Button("Close");
             secondaryCancelButton.getStyleClass().add("cancelButton0");
         //-----------------------------------------------------------------
@@ -1852,7 +1848,6 @@ System.out.println("CLOSING WINDOW");
 
             });
 
-//[NEW!!]
           //[Cancel Handling]
             secondaryCancelButton.setOnAction(e -> { secondaryStage.close(); });
 
