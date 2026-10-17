@@ -473,11 +473,7 @@ public class LinkFolder{
                       //  Print the last version before changes
                         System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
 
-
-                      //If the Label already states changes to be saved, return
-                        if(changesAlertLabel.getText().equals("*Changes to be Saved")){ return; }
-
-                      //Else, Update the Label to state that:  *there are changes to be saved
+                      //Update the Notification/Flag
                         changesAlertLabel.setText("*Changes to be Saved");
 
                     });
@@ -1484,8 +1480,7 @@ public class LinkFolder{
               //[Ctrl + Enter] || [Ctrl + O]: Open Link
                 else if(  keyPressed.isControlDown()
                     && (keyPressed.getCode() == KeyCode.ENTER || keyPressed.getCode() == KeyCode.O)
-                    && rowSelectedToOpen != -1 && inputFieldBox.getChildrenUnmodifiable().size() == 0
-                    && !saveButton.isFocused() && !undoButton.isFocused() && !goBackButton.isFocused()
+                    && rowSelectedToOpen != -1 && inputFieldBox.getChildrenUnmodifiable().size() == 0 && !ButtonInFocus()
                 ){
 
                   //[Return Check]
@@ -1494,6 +1489,73 @@ public class LinkFolder{
                   //Else, call upon the method for opening the given Link
                     CallWindowlessRun( String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N" );
 
+                }
+
+
+//[LEFT OFF HERE!!]
+              //[Ctrl + P]: Pause the Link
+                else if( keyPressed.isControlDown()
+                    && (keyPressed.getCode() == KeyCode.ENTER || keyPressed.getCode() == KeyCode.P)
+                    && (inputFieldBox.getChildrenUnmodifiable().size() == 0) && (!ButtonInFocus())
+                ){
+
+                  //[Return Check]
+                    if(rowSelectedToOpen == -1 || linksEditableFlag){ return; }
+
+
+                  //Track the rows parsed
+                    short rowIndex = 0;
+
+                  //Parse the SpreadSheet and edit the Day(s) of Week to execute to  PAUSE
+                    for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+                      //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+                        if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){  
+
+
+                          //Identify the row we want to mark for Deletion
+                            if(rowIndex == rowSelectedToOpen){
+
+                              //Access the TableCell(s) in the desired row and column
+                                TableCell<?, ?> linksCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(0);
+                                  TableCell<?, ?> daysCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
+
+                              //Access the Day(s) of Week TextArea
+                                TextArea daysTextArea = (TextArea)daysCell.getGraphic();
+                                  daysTextArea.setText("PAUSE");
+
+                              //Update the Notification Text
+                                changesAlertLabel.setText("*Changes to be Saved");
+
+
+                              //Rows/Strings to remove from the TableView & LinkFolder File ()
+                                if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
+
+
+                              //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
+                                linkFolderSpreadSheet.getItems().get(rowIndex)[1] = daysTextArea.getText();
+
+                              //Populate the updated lines of the LinkFolderFile
+                                if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
+
+                              //Else, Add updatedLinesLinkFolder (BEFORE WE UPDATE IT) to undoLinesLinkFolderFile 
+                                else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
+
+
+                              //Update the Corresponding row of the updated data
+                                updatedLinesLinkFolderFile.set( (rowIndex+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(rowIndex)[0], daysTextArea.getText()) );
+
+
+                              //Break/end
+                                break;
+
+                            }
+
+                          //Increment the counter
+                            rowIndex++; 
+                        }
+
+                    }
                 }
 
               //[Ctrl + Q]: Close the Entire Program

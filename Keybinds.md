@@ -57,4 +57,8 @@
 
 <br>
 
+- **CTRL + P** &nbsp; Pause a certian link from executing
+
+<br>
+
 - **CTRL + Z** &nbsp; Undo Changes
