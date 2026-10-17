@@ -120,7 +120,7 @@ public class LinkFolder{
       private short rowSelectedToOpen = -1;
 
     //Flags
-      private boolean linksEditableFlag = false, userFocusedOnLink = false;
+      private boolean linksEditableFlag = false, userFocusedOnLink = false, fullExit = false;
 
     //[VBox]
       VBox functionalityButtonBox;
@@ -1758,26 +1758,28 @@ public class LinkFolder{
         //==============================================================================================================================
 
 
-//[TO DO!!!]
-//  Find a way to make the  [Exit Anyway]  Button execute whenever the user sees the secondaryStage via clicking the  [X]  on the Window (i.e. handler below)
-//    You would potentially do this via making the 
+        //[Event Handling - PrimeStage]
+        //==============================================================================================================================
+          //Close the Stage in case the First stage closes
+            primeStage.addEventHandler(WindowEvent.WINDOW_CLOSE_REQUEST, event -> {
 
-        //Close the Stage in case the First stage closes
-          primeStage.addEventHandler(WindowEvent.WINDOW_CLOSE_REQUEST, event -> {
+              //Set the flag to true
+                fullExit = true;
 
-            //Secondary Stage Check (edge case)
-              if(secondaryStage != null){
+              //Secondary Stage Check (edge case)
+                if(secondaryStage != null){
 
-                //Close the Secondary Stage (if it is opened)
-                  if(secondaryStage.isShowing()){ secondaryStage.close(); primeStage.close(); return; }
+                  //Close the Secondary Stage (if it is opened)
+                    if(secondaryStage.isShowing()){ secondaryStage.close(); primeStage.close(); return; }
 
-                //Else, display the secondary stage when the suser tries to leave
-                //  Prevent the main window from closing
-                  else if(changesAlertLabel.getText().equals("*Changes to be Saved") && primeStage.getScene() == linkFolderScene){ event.consume(); secondaryStage.show(); }
+                  //Else, display the secondary stage when the suser tries to leave
+                  //  Prevent the main window from closing
+                    else if(changesAlertLabel.getText().equals("*Changes to be Saved") && primeStage.getScene() == linkFolderScene){ event.consume(); secondaryStage.show(); }
 
-              }
+                }
 
-          });
+            });
+        //==============================================================================================================================
 
 
         //Create a second window to check the user
@@ -1829,6 +1831,9 @@ public class LinkFolder{
               //Close the Secondary Stage
                 secondaryStage.close();
 
+              //Close the Prime Stage (if the user has initiated a full exit Program Window's [X] Button)
+                if(fullExit){ primeStage.close(); }
+
               //[DEBUG!!]
                 System.out.println("Saving");
 
@@ -1836,6 +1841,9 @@ public class LinkFolder{
 
           //[Exit Handling]
             secondaryExitButton.setOnAction(e -> {
+
+              //Full Exit Enabled (Close the entire program)
+                if(fullExit){ secondaryStage.close(); primeStage.close(); return; }
 
               //Fire the Save button
                 goBackButton.fire();
