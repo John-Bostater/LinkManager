@@ -37,6 +37,8 @@
 
  - If a user presses Ctrl + P on a paused link set it backt o what it was originally (OR set back to Everyday if no previous data exists)
 
+ - Removing Links from the LinkFolder/SpreadSheet should also remove it's reference from  PausedLinks.txt (ONLY IF WE ARE REMOVING A PAUSED LINK!!)
+
 
 [NEW IDEA!!]
 
@@ -110,7 +112,7 @@ public class LinkFolder{
 
     //String containing the LinkFolder File Path
     //  String containing the name of the LinkFolder
-      private String linkFolderFilePath, linkFolderFileName;
+      private String linkFolderFilePath, linkFolderFileName, pausedLinksPath;
 
     //Contents of the LinkFolder File (allows us to remove & add links & rewrite quickly)
       private String[] linesOfLinkFolderFile;
@@ -152,6 +154,10 @@ public class LinkFolder{
 
         //Set the MainPage Object (let's us Exit the Scene)
           this.mainPageObject = mainPageObject;
+
+        //Define the FilePath
+          pausedLinksPath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\PausedLinks.txt", System.getProperty("user.name"));
+
 
         //[Create the LinkFolder Scene]
         //  Labels, Buttons, TextBox(s), etc.
@@ -1386,7 +1392,7 @@ public class LinkFolder{
 
 //[TO DO!!]
 //  Create a new button to exit to the MainPage, use the following code below! (edit as needed)
-//            exitButton.setOnAction(e -> { mainPageObject.DeleteLinkFolder(); mainPageObject.LoadMainPage(); });
+//            exitButton.s etOnAction(e -> { mainPageObject.DeleteLinkFolder(); mainPageObject.LoadMainPage(); });
 
         //=====================================================================
 
@@ -1401,7 +1407,6 @@ public class LinkFolder{
                 editableLinkButtonBox.setStyle("-fx-padding: 20px 0px 0px 0px;");
 
 
-//[NEW ALIGNMENT!!]
           //Horizontal Alignments for Functionality
             HBox align0 = new HBox(5, openLinkButton, renameLinkFolderButton, createShortcutButton);
               align0.getStyleClass().add("buttonAlign");
@@ -1526,20 +1531,21 @@ public class LinkFolder{
                           //Identify the row we want to mark for Deletion
                             if(rowIndex == rowSelectedToOpen){
 
-                              //Access the TableCell in the desired row and column
-                                TableCell<?, ?> daysCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
+                              //Access the TableCell(s) in the desired row and column
+                                TableCell<?, ?> linksCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(0);
+                                  TableCell<?, ?> daysCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
 
                               //Access the Day(s) of Week TextArea
-                                TextArea daysTextArea = (TextArea)daysCell.getGraphic();
+                                TextArea linksTextArea = (TextArea)linksCell.getGraphic();
+                                  TextArea daysTextArea = (TextArea)daysCell.getGraphic();
 
-//[NEW!!]
                               //Gather the current Text (before we modify it)
-                                String originalText = daysTextArea.getText();
+                                String originalLinksText = linksTextArea.getText();
+                                  String originalDaysText = daysTextArea.getText();
 
                               //Rows/Strings to remove from the TableView & LinkFolder File ()
                                 if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
 
-//[LEFT OFF HERE!!]
 
 //[TO DO!!]
 //  For the Else-If, create a new nested if-branch checking for the link's existence within   'PausedLinks.txt'
@@ -1552,8 +1558,91 @@ public class LinkFolder{
 //    This is done so that the next time a Link is paused a user will 
 //      You will have to parse the .txt file, if the .txt file DNE (corrupted) or the link is missing, just fill with 'Everyday'
 
-                              //Else-If the textarea already contains 'PAUSE', revert changes by 1 (activate Undo button)
-                                else if(daysTextArea.getText().equals("PAUSE") && undoLinesLinkFolderFileArray != null){ undoButton.fire(); break; }
+                              //Else-If,  UNPAUSE  a  PAUSED Link
+                                else if(daysTextArea.getText().equals("PAUSE")){
+
+
+                                  //Check if the file exists, if it does find the line containing the  Link
+                                    if(Files.exists(Path.of(pausedLinksPath))){
+
+
+                                      //[Try]
+                                        try{
+
+                                          //Gather the lines of the file
+                                            String[] linesOfPausedFile = Files.readAllLines(Path.of(pausedLinksPath)).toArray(new String[0]);
+
+//[TO DO!!]
+//  Use a flag to detrmine if we ever found the link we're looking for (if we cannot find it, just fill with 'Everyday')
+                                            boolean linkFound = false;
+
+
+                                          //Parse over the .txt file's lines and find the one corresponding to the Link we want to unpause do this via matching the Links
+                                          //    parsedLine.split('/t')[0]  ==  Link     parsedLine.split('/t')[1]  ==  Day(s) of Week/Execution
+                                            for(String parsedLine : linesOfPausedFile){
+
+//[LEFT OFF HERE!!]
+                                              //[DEBUG!!]
+                                                System.out.println("Link Parsed: " + parsedLine.split("\t")[0]);
+
+
+                                              //Matching Link Found
+                                                if( parsedLine.split("\t")[0].equals(originalLinksText) ){
+
+
+                                                  //Update the Day's TextArea
+                                                    daysTextArea.setText(parsedLine.split("\t")[1]);
+
+                                                  //[DEBUG!!]
+                                                    System.out.println("FOUND THE LINK, UNPAUSING!!");
+
+                                                  //Set the linkFound value to true
+                                                    linkFound = true;
+
+
+                                                //[MAY CAUSE ISSUES??]
+                                                  //Stop after the link has been unpaused
+                                                    break;
+
+                                                }
+
+                                            }
+
+
+                                          //Link Was never found, set data to 'Everyday'
+                                            if(!linkFound){ daysTextArea.setText("Everyday"); }
+
+
+                                          //Stage the data to be saved
+                                            linkFolderSpreadSheet.getItems().get(rowIndex)[1] = daysTextArea.getText();
+
+
+                                          //Populate the updated lines of the LinkFolderFile
+                                            if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
+
+                                          //Else, Add updatedLinesLinkFolder (BEFORE WE UPDATE IT) to undoLinesLinkFolderFile 
+                                            else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
+
+
+                                          //Update the Corresponding row of the updated data
+                                            updatedLinesLinkFolderFile.set( (rowIndex+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(rowIndex)[0], daysTextArea.getText()) );
+
+                                          //Update the Notification Text
+                                            changesAlertLabel.setText("*Changes to be Saved");
+
+                                        }
+
+                                      //Catch Errors
+                                        catch(Exception fileReadError){ System.out.println("File IO Error [Paused Links]: " + fileReadError); }
+
+                                    }
+
+                                    
+
+                                  //End the For-loop
+                                    break;
+
+                                }
 
 
                               //Pause the TextArea
@@ -1581,6 +1670,78 @@ public class LinkFolder{
 //  You would do your textfile write here...
 //    If the link already exists within the .txt file, update it's contents with   originalText
 //---------------------------------------------------------------------------------------------
+
+                              //If the file exists, find the line of data corresponding to the link we are pausing, if it exists, modify it, if not create it (Append to the .txt file)
+                                if(Files.exists(Path.of(pausedLinksPath))){
+
+                                  //[DEBUG!!]
+                                    System.out.println("File EXISTS: " + pausedLinksPath);
+
+                                  //[Try]
+                                    try{
+
+                                      //Gather the lines of the file
+                                        String[] linesOfPausedFile = Files.readAllLines(Path.of(pausedLinksPath)).toArray(new String[0]);
+
+
+                                      //Parse over the .txt file's lines and find the one corresponding to the Link we want to unpause do this via matching the Links
+                                      //    parsedLine.split('/t')[0]  ==  Link     parsedLine.split('/t')[1]  ==  Day(s) of Week/Execution
+                                      //Parse over the file's content and look for a matching link
+                                        for(String parsedLine : linesOfPausedFile){
+
+//[LEFT OFF HERE!!]
+
+//[DEBUG!!]
+System.out.println("PARSING LINE: " + parsedLine);
+
+                                          //Match the links, if a match exists, update the entry & rewrite the new contents to the File
+                                            //Code here..
+
+                                          //If no link is ever found, append the new links data via:  originalLink  &  originalDay
+
+
+
+                                        }
+
+                                      //Link Exists, read, modify, & rewrite the files content's
+                                        //Code here...
+
+                                      //Else, Link DNE, create an entry by Appending the new Data to the File
+                                        //Code here...
+
+                                    }
+
+                                //[Catch]
+                                  catch(Exception pausedLinksFileError){ System.out.println("Paused Links File Error: " + pausedLinksFileError); }
+
+//[How to Append];  USE THIS FOR THE  Else Branch  ABOVE
+//  Files.writeString(Path.of(linkFolderPath), "Hello\tYes", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+
+                                }
+
+                              //Else the file DNE, create it and make an entry for the link
+                                else{
+
+                                  //[Try]
+                                    try{
+
+                                      //[DEBUG!!]
+                                        System.out.println("File DNE: " + pausedLinksPath);
+
+                                      //Create the File
+                                        File newPausedLinksFile = new File( pausedLinksPath );
+                                          newPausedLinksFile.createNewFile();
+
+                                      //Write the name of the LinkFolder into the New LinkFolder File
+                                      //	This will be the first line of the .txt
+                                        Files.writeString(Path.of(pausedLinksPath), originalLinksText + "\t" + originalDaysText + "\n");
+
+                                    }
+
+                                  //[Catch]
+                                    catch(Exception pausedLinksFileError){ System.out.println("Paused Links File Creation Error: " + pausedLinksFileError); }
+
+                                }
 
 
                               //Break/end
@@ -2268,7 +2429,6 @@ public class LinkFolder{
       }
 
 
-//[NEW!!]
     //[10 Link Max Limit]
     //Return the # of non-empty rows
       private short NumberNonEmptyRows(){

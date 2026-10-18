@@ -44,7 +44,7 @@ cd ..
 
 REM Create Directory based on their existence
 if not exist executables mkdir executables
-
+if not exist data mkdir data
 
 
 REM Compile Java source files
@@ -75,6 +75,7 @@ jpackage ^
 REM [Copy Files to Program Dir]
 xcopy executables LinkManager\executables /E /I >nul
 xcopy dist LinkManager\dist /E /I >nul
+xcopy data LinkManager\data /E /I >nul
 mkdir LinkManager\LinkFolders >nul
 
 
@@ -91,6 +92,7 @@ del /Q "LinkManager.zip" & rmdir /S /Q "LinkManager"
 REM Clear/Remove the [bin] directory (temp)
 rmdir /s /q bin
 rmdir /s /q runtime
+rmdir /s /q data
 
 REM Closing Statement
 echo Program successfully compiled!
