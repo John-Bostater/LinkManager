@@ -35,6 +35,8 @@
  - When saving via the Save Button in the "Unsaved Changes" Page/Scene create a temporary text displaying "Successfully Saved" to notify user's
     (Do this since there is no confirmation text currently displayed which could lead users to believe their save was unsuccessful (or they missclicked))
 
+ - If a user presses Ctrl + P on a paused link set it backt o what it was originally (OR set back to Everyday if no previous data exists)
+
 
 [NEW IDEA!!]
 
@@ -43,8 +45,6 @@
 
  - If a user tries to enter an invalid link, prevent them  (do this via WindowLess run? that would be the easiest way)
       do this under the Action-event handler for:  saveButton.setOnAction
-
-- [Ctrl + P]: Pause a link (do this by setting Days to Execute to PAUSE for the selectedRow)
 
 - If a user tires to run an invalid link mark the row for deletion? (use  rowSelectedToOpen)
 
@@ -432,6 +432,16 @@ public class LinkFolder{
                         if(keyEntered.getCharacter().equals(" ")){ keyEntered.consume(); daysTextBox.setText(daysTextBox.getText() + "/"); daysTextBox.positionCaret(daysTextBox.getText().length()); return; }
 
                     });
+
+                  //Key Blocking: Spaces replaced with  '/'  as this seperates Day(s) of week to execute
+                  //  User has entered a space, consume to ignore event/key
+                    daysTextBox.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+
+                      //[Escape] exit focus
+                        if(keyPressed.getCode() == KeyCode.ESCAPE){ keyPressed.consume(); linkFolderSpreadSheet.requestFocus(); return; }
+
+                    });
+
 
                   //Action-event handling (a user enters text into the textarea)
                     daysTextBox.setOnKeyReleased(keyEntered -> {
@@ -1492,7 +1502,6 @@ public class LinkFolder{
                 }
 
 
-//[LEFT OFF HERE!!]
               //[Ctrl + P]: Pause the Link
                 else if( keyPressed.isControlDown()
                     && (keyPressed.getCode() == KeyCode.ENTER || keyPressed.getCode() == KeyCode.P)
@@ -1522,18 +1531,24 @@ public class LinkFolder{
 
                               //Access the Day(s) of Week TextArea
                                 TextArea daysTextArea = (TextArea)daysCell.getGraphic();
-                                  daysTextArea.setText("PAUSE");
-
-                              //Update the Notification Text
-                                changesAlertLabel.setText("*Changes to be Saved");
 
 
                               //Rows/Strings to remove from the TableView & LinkFolder File ()
                                 if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
 
+//[LEFT OFF HERE!!]
 
-                              //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
-                                linkFolderSpreadSheet.getItems().get(rowIndex)[1] = daysTextArea.getText();
+//[TO DO!!]
+//  For the Else-IF, create a new nested if-branch checking for the link's existence within   'PausedLinks.txt'
+//    Have a .txt file that will store:  <Link>  <Day(s) of Week to Execute> OF EVERY PAUSED LINK!!
+//      (this way we can reference & 'UNPAUSE' Links to Restore their original execution date)
+//    This data will be written the first time a user   PAUSES a LINK  and then have it's line removed from the .txt file once it has been 'Restored'/unpaused
+//    You will have to parse the .txt file, if the .txt file DNE (corrupted) or the link is missing, just fill with 'Everyday'
+//     You would also have to save the 
+
+                              //Else-If the textarea already contains 'PAUSE', revert changes by 1 (activate Undo button)
+                                else if(daysTextArea.getText().equals("PAUSE") && undoLinesLinkFolderFileArray != null){ undoButton.fire(); return; }
+
 
                               //Populate the updated lines of the LinkFolderFile
                                 if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
@@ -1544,6 +1559,22 @@ public class LinkFolder{
 
                               //Update the Corresponding row of the updated data
                                 updatedLinesLinkFolderFile.set( (rowIndex+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(rowIndex)[0], daysTextArea.getText()) );
+
+                              //Update the Notification Text
+                                changesAlertLabel.setText("*Changes to be Saved");
+
+//[TO DO!!]
+//  You would do your textfile write here...
+//-----------------------------------------------------------------------------------------------------------------------------------------------
+//    If the link already exists within the .txt file, update it's contents with   daysTextArea.getText()  before it gets set back to PAUSE below
+//-----------------------------------------------------------------------------------------------------------------------------------------------
+
+
+                              //Pause the TextArea
+                                daysTextArea.setText("PAUSE");
+
+                              //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
+                                linkFolderSpreadSheet.getItems().get(rowIndex)[1] = daysTextArea.getText();
 
 
                               //Break/end
@@ -1918,7 +1949,11 @@ public class LinkFolder{
                 secondaryStage.close();
 
               //Close the Prime Stage (if the user has initiated a full exit Program Window's [X] Button)
-                if(fullExit){ primeStage.close(); }
+                if(fullExit){ primeStage.close(); return; }
+
+              //Activate the gobackButton
+                goBackButton.fire();
+
 
               //[DEBUG!!]
                 System.out.println("Saving");
