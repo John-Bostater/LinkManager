@@ -451,7 +451,8 @@ public class LinkFolder{
                         if(    (keyEntered.getCode() == KeyCode.LEFT) || (keyEntered.getCode() == KeyCode.RIGHT)
                             || (keyEntered.getCode() == KeyCode.UP) || (keyEntered.getCode() == KeyCode.DOWN)
                             || (keyEntered.getCode() == KeyCode.SHIFT) || (keyEntered.getCode() == KeyCode.CONTROL)
-                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A)
+                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A) || (keyEntered.getCode() == KeyCode.TAB)
+                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.C)
                         ){ keyEntered.consume(); return; }
 
                       //[Second Key-Blocking handler] (prevents changes being staged)
@@ -481,7 +482,7 @@ public class LinkFolder{
 
                       //[DEBUG!!]
                       //  Print the last version before changes
-                        System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
+//                        System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
 
                       //Update the Notification/Flag
                         changesAlertLabel.setText("*Changes to be Saved");
@@ -1525,13 +1526,15 @@ public class LinkFolder{
                           //Identify the row we want to mark for Deletion
                             if(rowIndex == rowSelectedToOpen){
 
-                              //Access the TableCell(s) in the desired row and column
-                                TableCell<?, ?> linksCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(0);
-                                  TableCell<?, ?> daysCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
+                              //Access the TableCell in the desired row and column
+                                TableCell<?, ?> daysCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
 
                               //Access the Day(s) of Week TextArea
                                 TextArea daysTextArea = (TextArea)daysCell.getGraphic();
 
+//[NEW!!]
+                              //Gather the current Text (before we modify it)
+                                String originalText = daysTextArea.getText();
 
                               //Rows/Strings to remove from the TableView & LinkFolder File ()
                                 if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
@@ -1539,15 +1542,25 @@ public class LinkFolder{
 //[LEFT OFF HERE!!]
 
 //[TO DO!!]
-//  For the Else-IF, create a new nested if-branch checking for the link's existence within   'PausedLinks.txt'
-//    Have a .txt file that will store:  <Link>  <Day(s) of Week to Execute> OF EVERY PAUSED LINK!!
-//      (this way we can reference & 'UNPAUSE' Links to Restore their original execution date)
-//    This data will be written the first time a user   PAUSES a LINK  and then have it's line removed from the .txt file once it has been 'Restored'/unpaused
-//    You will have to parse the .txt file, if the .txt file DNE (corrupted) or the link is missing, just fill with 'Everyday'
-//     You would also have to save the 
+//  For the Else-If, create a new nested if-branch checking for the link's existence within   'PausedLinks.txt'
+//    Have a .txt file that will store:  <Link>  <Day(s) of Week to Execute>  OF EVERY PAUSED LINK!!
+//      (this way we can reference & 'UNPAUSE' Links to Restore their original execution date during asynchronous start ups of the program)
+//
+//    This data will be written the first time a user  PAUSES  a LINK 
+//      When a user UNPAUSES a Link it's line will be removed from the .txt file since it has been unpaused/restored
+//
+//    This is done so that the next time a Link is paused a user will 
+//      You will have to parse the .txt file, if the .txt file DNE (corrupted) or the link is missing, just fill with 'Everyday'
 
                               //Else-If the textarea already contains 'PAUSE', revert changes by 1 (activate Undo button)
-                                else if(daysTextArea.getText().equals("PAUSE") && undoLinesLinkFolderFileArray != null){ undoButton.fire(); return; }
+                                else if(daysTextArea.getText().equals("PAUSE") && undoLinesLinkFolderFileArray != null){ undoButton.fire(); break; }
+
+
+                              //Pause the TextArea
+                                daysTextArea.setText("PAUSE");
+
+                              //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
+                                linkFolderSpreadSheet.getItems().get(rowIndex)[1] = daysTextArea.getText();
 
 
                               //Populate the updated lines of the LinkFolderFile
@@ -1564,17 +1577,10 @@ public class LinkFolder{
                                 changesAlertLabel.setText("*Changes to be Saved");
 
 //[TO DO!!]
+//---------------------------------------------------------------------------------------------
 //  You would do your textfile write here...
-//-----------------------------------------------------------------------------------------------------------------------------------------------
-//    If the link already exists within the .txt file, update it's contents with   daysTextArea.getText()  before it gets set back to PAUSE below
-//-----------------------------------------------------------------------------------------------------------------------------------------------
-
-
-                              //Pause the TextArea
-                                daysTextArea.setText("PAUSE");
-
-                              //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
-                                linkFolderSpreadSheet.getItems().get(rowIndex)[1] = daysTextArea.getText();
+//    If the link already exists within the .txt file, update it's contents with   originalText
+//---------------------------------------------------------------------------------------------
 
 
                               //Break/end
