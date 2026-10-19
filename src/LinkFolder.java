@@ -1574,7 +1574,7 @@ public class LinkFolder{
 
 
                                               //Matching Link Found
-                                                if( parsedLine.split("\t")[0].equals(originalLinksText) ){
+                                                if(parsedLine.split("\t")[0].equals(originalLinksText) && parsedLine.split("\t")[2].equals(mainTitle.getText())){
 
                                                   //Update the Day's TextArea
                                                     daysTextArea.setText(parsedLine.split("\t")[1]);
@@ -1658,10 +1658,6 @@ public class LinkFolder{
                                       //Lines of the file
                                         String[] linesOfPausedFile = Files.readAllLines(Path.of(pausedLinksFilePath)).toArray(new String[0]);
 
-//[TO DO!!]
-//  Add the linkfolder's name to each link's data in:  PausedLinks.txt
-//    {i.e.   updatedLinesOfPausedFile.add(originalLinksText + "\t" + originalDaysText + "\t" + mainTitle.getText());}
-
 
                                       //Gather the lines of the file (for rewriting/updating the file)
                                         ArrayList<String> updatedLinesOfPausedFile = new ArrayList<>();
@@ -1675,10 +1671,10 @@ public class LinkFolder{
 
 
                                           //[Link we want to PAUSE already exists, update with new data]
-                                            if(parsedLine.split("\t")[0].equals(originalLinksText)){
+                                            if(parsedLine.split("\t")[0].equals(originalLinksText) && parsedLine.split("\t")[2].equals(mainTitle.getText())){
 
                                               //Create the updated version of the parsed line
-                                                updatedLinesOfPausedFile.add(originalLinksText + "\t" + originalDaysText);
+                                                updatedLinesOfPausedFile.add(originalLinksText + "\t" + originalDaysText + "\t" + mainTitle.getText());
 
                                               //Link has been found
                                                 linkFound = true;
@@ -1692,7 +1688,7 @@ public class LinkFolder{
 
 
                                       //If no Link is ever found, append the new links data via:  originalLink  &  originalDay
-                                        if(!linkFound){ updatedLinesOfPausedFile.add(originalLinksText + "\t" + originalDaysText); }
+                                        if(!linkFound){ updatedLinesOfPausedFile.add(originalLinksText + "\t" + originalDaysText + "\t" + mainTitle.getText()); }
 
 
                                       //Rewrite the file's contents with the 'updatedLinesOfPausedFile'   (Do this everytime regardless)
@@ -1717,7 +1713,7 @@ public class LinkFolder{
 
                                       //Write the name of the LinkFolder into the New LinkFolder File
                                       //	This will be the first line of the .txt
-                                        Files.writeString(Path.of(pausedLinksFilePath), originalLinksText + "\t" + originalDaysText);
+                                        Files.writeString(Path.of(pausedLinksFilePath), originalLinksText + "\t" + originalDaysText + "\t" + mainTitle.getText());
 
                                     }
 
