@@ -96,3 +96,6 @@ rmdir /s /q data
 
 REM Closing Statement
 echo Program successfully compiled!
+
+REM Call the script to Unrelease & run our  'final' compilation  (look for JVM  &  other  .exe  errors)
+call runRelease

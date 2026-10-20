@@ -21,6 +21,7 @@ compileAllExecutables.bat
 !compile/run.bat
 !compile/finalCompile.bat
 !compile/compileAllExecutables.bat
+!compile/runRelease.bat
 !compile/Note.txt
 javac.*
 runtime

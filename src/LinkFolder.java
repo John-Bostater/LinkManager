@@ -35,8 +35,7 @@
  - When saving via the Save Button in the "Unsaved Changes" Page/Scene create a temporary text displaying "Successfully Saved" to notify user's
     (Do this since there is no confirmation text currently displayed which could lead users to believe their save was unsuccessful (or they missclicked))
 
- - Removing Links from the LinkFolder/SpreadSheet should also remove it's reference from  PausedLinks.txt (ONLY IF WE ARE REMOVING A PAUSED LINK!!)
-      ADD THE LINKFOLDERS NAME TO EACH LINK's DATA TO BETTER DIFFERENTIATE BETWEEN THEM!! (this way no two LinkFolder's overlap links)
+ - Removing Links from the LinkFolder/SpreadSheet should also remove it's reference from  PausedLinks.txt (ONLY DO THIS WHEN A USER SAVES)
 
 
 [NEW IDEA!!]
@@ -770,9 +769,6 @@ public class LinkFolder{
             });
 
 
-//[TO DO!!]
-//  If a user renames a linkfolder, look in:  PausedLinks.txt  & update the linkfolder name of any Paused Links
-
           //[Submit LinkFolder Rename]
             submitLinkFolderNameButton.setOnAction(e -> {
 
@@ -832,6 +828,50 @@ public class LinkFolder{
                   //String containing the path to the user's desktop
                     String userDesktopPathString = String.format("C:\\Users\\%s\\OneDrive\\Desktop\\", System.getProperty("user.name"));
 
+//[LEFT OFF HERE!!]
+
+//[NEW!!]
+                  //If  [PausedLinks.txt]  exists, parse all of the lines & edit those with the old linkFolder name to the new naming
+                    if(Files.exists(Path.of(pausedLinksFilePath))){
+
+                      //[Try]
+                        try{
+
+                          //Collect all lines of data from the  PausedLinks  file
+                						String[] pausedLinksLines = Files.readAllLines(Path.of(pausedLinksFilePath)).toArray(new String[0]);
+
+                          //ArrayList containing the modified data
+                            ArrayList<String> modifiedPausedLinksLines = new ArrayList<>();
+
+
+                          //Parse over all the lines of PausedLinks
+                            for(String parsedLine : pausedLinksLines){
+
+                              //[Link Needing Renaming Found]
+                                if(parsedLine.split("\t")[2].equals(oldLinkFolderFileName)){
+
+                                  //Build the String with the updated naming
+                                    String updatedString = String.format(parsedLine.split("\t")[0] + "\t" + parsedLine.split("\t")[1] + "\t" + linkFolderFileName);
+
+                                  //Add the new string to the modified Links File
+                                    modifiedPausedLinksLines.add(updatedString);
+
+                                }
+
+                              //Else, collect the line as is
+                                else{ modifiedPausedLinksLines.add(parsedLine); }
+
+                            }
+
+                          //Rewrite the data to the .txt file
+                            Files.writeString(Path.of(pausedLinksFilePath), String.join("\n", modifiedPausedLinksLines.toArray(new String[0])));
+
+                        }
+
+                      //[Catch]
+                        catch(Exception fileIOError){ System.out.println("Paused Links Renaming Error: " + fileIOError); }
+                    }
+
 
                   //If the LinkFolder has a Desktop Shortcut, create a new one with the new naming & delete the old
                     if( Files.exists(Path.of(userDesktopPathString + oldLinkFolderFileName + ".lnk")) ){
@@ -851,16 +891,13 @@ public class LinkFolder{
                         //String consoleLessCommand = new String( new ProcessBuilder("executables\\CreateShortcut.exe", String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderFileName)).start().getInputStream().readAllBytes() );
 
 
-                      //Inform the user of the updated name (any staged changes will be lost)
+                      //Inform the user olorf the updated name (any staged changes will be lost)
                         TemporaryChangeAlert("*LinkFolder & it's Desktop Shortcut Successfully Renamed", 2);
-
-                      //Return, do not continue
-                        return;
 
                     }
 
                   //Else, there is no Shortcut, proceed with regular update notification
-                    TemporaryChangeAlert("*LinkFolder Successfully Renamed", 2);
+                    else{ TemporaryChangeAlert("*LinkFolder Successfully Renamed", 2); }
 
                 }
 

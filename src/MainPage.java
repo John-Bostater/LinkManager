@@ -998,10 +998,6 @@ public class MainPage{
 		  });
 
 
-//[LEFT OFF HERE!!]
-//	The below branch works evertime the program exits, make a public method for LinkFolder to determine if the 'Unsaved Changes' Stage is showing it's scene!!
-//		IF it is, do not continue with clearing backups & removing any of those backup(s) PAUSED Links
-
 		  //Handling for when the primary stage closes
 			primeStage.setOnHidden(event -> {
 
@@ -1009,7 +1005,7 @@ public class MainPage{
 				String pausedLinksDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\PausedLinks.txt", System.getProperty("user.name"));
 
 
-			  //(Parse Backup-LinkFolders (if it exists) and remove any Deleted LinkFolder(s) links from:  PausedLinks.txt & remove any
+			  //(Parse Backup-LinkFolders (if it exists) and remove any Deleted LinkFolder(s) links from:  PausedLinks.txt
 				if(Files.exists(Path.of(backupFolderDirString)) && Files.exists(Path.of(pausedLinksDirString))){
 
 
