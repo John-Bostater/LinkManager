@@ -1254,6 +1254,8 @@ public class LinkFolder{
 
 //[TO DO!!]
 //  Add a Syntax check handler here that makes sure all rows have compliant  day(s) formatting  before saving  (since they can be dynamically edited)
+//
+//  Remove any links from:  PausedLinks.txt  that no longer exist!
 
           //Save changes to the .txt file
             saveButton.setOnAction(e -> {
@@ -2022,7 +2024,8 @@ public class LinkFolder{
 
         //[Event Handling - PrimeStage]
         //==============================================================================================================================
-          //Close the Stage in case the First stage closes
+
+          //Stage Closing Event
             primeStage.addEventHandler(WindowEvent.WINDOW_CLOSE_REQUEST, event -> {
 
               //Set the flag to true
@@ -2116,9 +2119,6 @@ public class LinkFolder{
 
               //Close the Secondary Stage
                 secondaryStage.close();
-
-              //[DEBUG!!]
-                System.out.println("Saving");
 
             });
 

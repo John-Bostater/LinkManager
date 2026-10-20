@@ -39,6 +39,9 @@
 		{Ctrl + A} should move the user to 'create a new LinkFolder scene'
 			Also create a new button for the 'Manage LinkFolder(s) Scene'
 
+ - Create a Runtime function that will check all existing linkfolders and ensure that their .txt file name matches the name written  @ line 0  of the .txt file
+	If there are discrepencies a copy will be made of the file with the correct naming found @ line 0  & the file with the incorrect naming will be deleted
+
 */
 
 
@@ -58,6 +61,7 @@ import javafx.util.Duration;
 import javafx.scene.Node;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.stage.WindowEvent;
 
 
 //File I/O
@@ -828,10 +832,10 @@ public class MainPage{
 		//============================================================================
 
 
-		//[Action-Event Handling for the MainPage Scene Itself]
+		//[Action-Event Handling for the MainPage Scene & PrimeStage]
 		//==============================================================================================================================
 		  //Can listen for keys entered by the user (any item, button, textArea, etc. being selected doesn't disrupt the key listener)
-			
+
 		  //[Main Page/Scene Key Handling]
 			mainPage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
@@ -992,6 +996,92 @@ public class MainPage{
 			  //Else, do nothing
 
 		  });
+
+
+//[LEFT OFF HERE!!]
+//	The below branch works evertime the program exits, make a public method for LinkFolder to determine if the 'Unsaved Changes' Stage is showing it's scene!!
+//		IF it is, do not continue with clearing backups & removing any of those backup(s) PAUSED Links
+
+		  //Handling for when the primary stage closes
+			primeStage.setOnHidden(event -> {
+
+			  //Collect the path to the  PausedLinks  String
+				String pausedLinksDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\PausedLinks.txt", System.getProperty("user.name"));
+
+
+			  //(Parse Backup-LinkFolders (if it exists) and remove any Deleted LinkFolder(s) links from:  PausedLinks.txt & remove any
+				if(Files.exists(Path.of(backupFolderDirString)) && Files.exists(Path.of(pausedLinksDirString))){
+
+
+				  //Collect the name of each Deleted LinkFolder Dir and use it to remove links from:  PausedLinks.txt  (if any exist)
+					try{
+
+					  //Collect all the lines of the  PausedLinks  file
+						String[] pausedLinksLines = Files.readAllLines(Path.of(pausedLinksDirString)).toArray(new String[0]);
+
+					  //Gather all the Deleted LinkFolders
+						File[] listOfDeletedLinkFolders = new File(backupFolderDirString).listFiles();
+
+
+					  //Parse all of the LinkFolders/Files
+						for(File parsedFile : listOfDeletedLinkFolders){
+
+
+						  //ArrayList containing the editedStrings  (this will be converted to a String Array and update:  pausedLinksLines  )
+						  //	The ArrayList will do this via   pausedLinksLines = updatedLinesPausedLinks.toArray(new String[0]);
+							ArrayList<String> updatedLinesPausedLinks = new ArrayList<>();
+
+
+						  //Continue if the parsed file is a .txt
+						  //  Split the name @ .txt & use to gather the name w/o .txt via index 0
+							if(parsedFile.getName().contains(".txt")){
+
+							  //Open:  PausedLinks.txt  collect strings into  ArrayList<String>  skip over/DONT collect  links/strings  with the  parsedFile's  name
+								String deletedLinkFolderName = parsedFile.getName().split(".txt")[0];
+
+
+							  //Parse over all the lines of  PausedLinks.txt, collect all lines that do NOT contain the string 'deletedLinkFolderName' to  updatedLinesPausedLinks
+							  //	this is found at:  parsedLine.split("\t")[2]
+								for(String parsedLine : pausedLinksLines){
+
+
+								  //If the Paused Link does NOT contain: deletedLinkFolderName  collect
+									if(!parsedLine.split("\t")[2].equals(deletedLinkFolderName)){ updatedLinesPausedLinks.add(parsedLine); }
+
+								  //Else, omitt the line parsed (contains PAUSED Link from Delted LinkFolder)
+
+								}
+
+
+							  //Lines have been collected, updated  [pausedLinksLines]  with the  [updatedLinesPausedLinks]
+							  //	This way we can loop again with the updated data to remove anymore deleted/removed LinkFolder's Links
+								pausedLinksLines = updatedLinesPausedLinks.toArray(new String[0]);
+
+							}
+
+						  //Else, do nothing
+
+						}
+
+
+					  //Rewrite the  Text back into PausedLinks.txt
+					  //  PausedLinks.txt  will either be modified or unchanged depending on if any Paused Links have been removed or not
+						Files.writeString(Path.of(pausedLinksDirString), String.join("\n", pausedLinksLines));
+
+					  //[DEBUG!!]
+						System.out.println("\nPausedLinks.txt has been either [Modified] or [Unchanged]");
+
+					}
+
+				  //Catch Errors with File IO
+					catch(Exception e){ System.out.println("!Error Sourcing Backup-LinkFolders to remove links of: " + e); }						
+
+				}
+
+			  //Delete the Backup LinkFolders (a user has exited/ended the program)
+				DeleteBackupLinkFolders();
+
+			});
 
 		//==============================================================================================================================
 
@@ -1432,15 +1522,14 @@ public class MainPage{
 		  //[Return check]  See if the Directory DNE, return if it doesn't
 			if(!Files.exists( Path.of(backupFolderDirString) )){ return; }
 
-
 		  //[DEBUG!!]
-			System.out.println("\nDeleting Backup LinkFolders!");			
+			System.out.println("\nDeleting Backup LinkFolders!");
 
 		  //Clear the Stack (If we haven't already)
 			deletedLinkFoldersStack.clear();
 
 
-		  //Run Command for deleting all the entirety of the Backup-LinkFolders Dir 
+		  //Run Command for deleting the Backup-LinkFolders Dir 
 			try{
 
 			  //Parse & Delete all files from the Directory before deleting the directory itself

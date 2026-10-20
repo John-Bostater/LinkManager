@@ -90,47 +90,9 @@ heapMonitor.start();
 //==========================================
 
 
-
-//[IMPLEMENT A USER SETTINGS CHECK HERE]
-//  In case the user would like to be able to undo  "deleted" folders when a new session starts (i.e. user shuts down & starts program again)
-
-        //Action-Event handling for the user shutting down the program
-          primaryStage.setOnCloseRequest(closeEvent -> {
-
-            //[DEBUG!!]
-              //System.out.println("\nApplication is closing!\n");
-
-
-            //Delete the Backup LinkFolder(s) Folder & it's Files (if they exist)
-
-            //Set the String/name of the Backup-LinkFolder(s)
-              String backupFolderDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\Backup-LinkFolders\\", System.getProperty("user.name"));
-
-
-            //[Return check]  See if the Directory DNE, return if it doesn't
-              if(!Files.exists( Path.of(backupFolderDirString) )){ return; }
-
-
-            //[DEBUG!!]
-              System.out.println("\nDeleting Backup LinkFolders!");			
-
-
-            //Run Command for deleting all the entirety of the Backup-LinkFolders Dir 
-              try{
-
-                //Parse & Delete all files from the Directory before deleting the directory itself
-                  Process deletionProcess = new ProcessBuilder("cmd", "/c", "rmdir", "/s", "/q", backupFolderDirString).start();
-
-              }
-
-            //[Catch Errors]
-              catch(Exception deletionError){ System.out.println("Backup Folder Deletion Error: " + deletionError); }
-
-          });
-
-
         //[Run the program/load the welcome page]
           driver.loadWelcomePage();
+
       //---------------------------------------------------------
 
     }

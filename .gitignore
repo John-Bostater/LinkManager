@@ -11,6 +11,7 @@ src/Uninstall.cs
 *.zip
 bin/*
 dist/*
+data
 LinkManager
 LinkFolder-Backup
 Release
