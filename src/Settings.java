@@ -14,6 +14,10 @@
 
  - Implement a settings page where the user can choose to NOT have back-up LinkFolders clear themselves when the program ends. 
 
+ - Open the settings page as a secondary window (use another Stage for it)
+
+ - Have public methods for  getting/returning  a user's specific setting(s) value:  i.e. return  [true/false] for  'Fullscreen', etc.
+
 */
 
 

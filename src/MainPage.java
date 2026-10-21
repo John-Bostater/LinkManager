@@ -28,19 +28,20 @@
 
  - Allow the user to access Tutorial Videos from the MainPage
 
- - Allow the user to navigate the LinkFolderSpreadSheet of the  [Manage & Edit LinkFolder] Page  via the <Up> & <Down> Arrow keys!
-
- - [Limit of 10 LinkFolders is set]
-		Fix this limit by only showing linkFolders 10 at a time (load first 10, then next 10 once the user exceeds rowSelectedToOpen > 9 
-		if there were 20 LinkFolders total, then when the user goes back show the first 10 linkfolders
-		think of there being 'Pages of linkFolders' per se, also allow a user to navigate these 'pages' via arrow buttons
-
  - [Manage LinkFolder(s) Scene]:
 		{Ctrl + A} should move the user to 'create a new LinkFolder scene'
 			Also create a new button for the 'Manage LinkFolder(s) Scene'
 
  - Create a Runtime function that will check all existing linkfolders and ensure that their .txt file name matches the name written  @ line 0  of the .txt file
 	If there are discrepencies a copy will be made of the file with the correct naming found @ line 0  & the file with the incorrect naming will be deleted
+
+
+[NOTES]:
+
+ - [Limit of 10 LinkFolders is set]
+		Fix this limit by only showing linkFolders 10 at a time (load first 10, then next 10 once the user exceeds rowSelectedToOpen > 9 
+		if there were 20 LinkFolders total, then when the user goes back show the first 10 linkfolders
+		think of there being 'Pages of linkFolders' per se, also allow a user to navigate these 'pages' via arrow buttons
 
 */
 
