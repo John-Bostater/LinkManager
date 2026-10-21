@@ -30,6 +30,7 @@
  - Editing an existing link should also edit it's reference within PausedLinks.txt (if it exists)
     you will need a reference to the old link so we can find it to modify/update the line
 
+
 [NEW IDEA(S)]
 
  - If the user presses  [TAB]  when NO folder is selected, but a button from  [functionalityButtonBox]  is
@@ -126,6 +127,12 @@ public class LinkFolder{
 
     //[VBox]
       VBox functionalityButtonBox;
+
+//[NEW!!]
+//  Used for tracking & updating pausedLinks before they are saved
+    //[HashMap]
+      HashMap<String, String> updatedPausedLinksMap;
+
   //-----------------------------------------------------------------------------------------
 
 
@@ -147,6 +154,10 @@ public class LinkFolder{
 
         //Define the FilePath
           pausedLinksFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\PausedLinks.txt", System.getProperty("user.name"));
+
+//[NEW!!]
+        //Create the HashMap
+          updatedPausedLinksMap = new HashMap<>();
 
 
         //[Create the LinkFolder Scene]
@@ -342,12 +353,35 @@ public class LinkFolder{
                         updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", linkTextBox.getText(), (String)linkFolderSpreadSheet.getItems().get(getIndex())[1]) );
 
 
-                      //If the Label already states changes to be saved, return
-                        if(changesAlertLabel.getText().equals("*Changes to be Saved")){ return; }
+                      //[DEBUG!!]
+                        System.out.println("\nCorrepsonding Link: " + linesOfLinkFolderFile[getIndex()+1].split("\t")[0]);
 
-                      //Else, Update the Label to state that:  *there are changes to be saved
+//[NEW!!]
+                      //Add the Link to the HashMap of updatedLinkFolderLines (ONLY if the Days is PAUSED)
+                        if(   !(updatedPausedLinksMap.containsKey(linesOfLinkFolderFile[getIndex()+1]))
+                          &&  (linkFolderSpreadSheet.getItems().get(getIndex())[1].equals("PAUSE"))
+                        ){
+
+                          //Add the New Entry to the Hashmap
+                            updatedPausedLinksMap.put(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText());
+
+                          //[DEBUG!!]
+                            System.out.println("Paused Link Being edited!");
+
+                        }
+
+                      //Else If, the Link already exists, update with the new data/edited string
+                        else if((updatedPausedLinksMap.containsKey(linesOfLinkFolderFile[getIndex()+1]))
+                          &&  (linkFolderSpreadSheet.getItems().get(getIndex())[1].equals("PAUSE"))
+                        ){
+
+                          //Add the New Entry to the Hashmap
+                            updatedPausedLinksMap.replace(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText());
+
+                        }
+
+                      //Update the Label to state that:  *there are changes to be saved
                         changesAlertLabel.setText("*Changes to be Saved");
-
 
                     });
 
@@ -1280,11 +1314,18 @@ public class LinkFolder{
 
 
 //[TO DO!!]
-//
 //  Add a Syntax check handler here that makes sure all rows have compliant  day(s) formatting  before saving  (since they can be dynamically edited)
+//
+//  Figure out why sometimes when we save edited link's will disappear?
+//    I think it may be related to rowselected's value but I could be wrong, need to stress test more to see whats going wrong
+//    Could also be related to the  changesAlertLabel  Pausing links  etc.  (think it may be related to pausing links)
 
           //Save changes to the .txt file
             saveButton.setOnAction(e -> {
+
+              //[DEBUG!!]
+                System.out.println("Saving, row Selected: " + rowSelectedToOpen);
+
 
               //[Return Check]: If there are no changes to be saved
               //  May have to add another check for  updatedLinesLinkFolderFile  either being NULL or EMPTY
@@ -1345,109 +1386,177 @@ public class LinkFolder{
                   //Turn off flag too
                     linksEditableFlag = false;
 
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//  Remove any links from:  PausedLinks.txt  that no longer exist!
-//    only if the file (PausedLinks.txt) exists
 
                   //PausedLinks.txt  exists, do our audit to remove any non-existent links
                     if(Files.exists(Path.of(pausedLinksFilePath))){
 
 
-                      //[Try]
+//[LEFT OFF HERE!!]
+
+//[Everything BELOW this line is NEW!!]
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+//[TO DO!!]
+//  If a paused link is edited. we need to update the paused link's reference within  'PausedLinks.txt'
+//    OR find a way to stage changes (possibly create a copy of PausedLinks.txt called  PausedLinks-Edited.txt?)
+//    If,  PausedLinks-Edited.txt  exists when a user saves deleted PausedLinks.txt and renames PausedLinks-Edited.txt
+//      if a user leaves without saving and PausedLinks-Edited.txt exists, delete PausedLinks-Edited.txt
+//    Possibly 'Stage' changes in the key-handling for the  Link's TextArea under the Links Column Definition
+//
+//  Do a HashMap where the Key is the link's original name & the value is the updated name?
+//    (do this everytime a user edits a link so we can quickly update the keyvalue everytime an edit is made?)
+//
+//    ONLY DO THIS IF THE LINK EDITED IS CURRENTLY PAUSED!!
+//
+//   If the link is unpaused before saving, remove entry from HashMap?
+//
+//  Do this before the logic below for removing non-existent links
+
+                      //Holds the Lines of the PausedLinksFile
+                        String[] linesOfPausedLinksFile;
+
+                      //ArrayList used for updating the contents of  PausedLinks.txt
+                        ArrayList<String> updatedPausedLinks;
+
+
+                      //There are Paused Links to be Edited
+                        if(!updatedPausedLinksMap.isEmpty()){
+
+
+                          //[Try]:  Update Edited Paused Links within   PausedLinks.txt  IF they are paused
+                            try{
+
+                              //All of the PausedLink(s) lines of Text
+                                linesOfPausedLinksFile = Files.readAllLines(Path.of(pausedLinksFilePath)).toArray(new String[0]);
+
+                              //ArrayList containing the updated data
+                                updatedPausedLinks = new ArrayList<>();
+
+
+                              //Parse the linesOfPausedLinksFile
+                                for(String parsedLine : linesOfPausedLinksFile){
+
+
+                                  //Link Parsed is part of the LinkFolder & it's link contains the 
+                                    if(   (parsedLine.split("\t")[2].equals(mainTitle.getText()))
+                                      &&  (updatedPausedLinksMap.containsKey(parsedLine.split("\t")[0]))
+                                    ){
+
+                                      //String containing the updated information
+                                        String updatedString = String.join("\t", updatedPausedLinksMap.get(parsedLine.split("\t")[0]), parsedLine.split("\t")[1], parsedLine.split("\t")[2]);
+
+                                      //Add the String to the updatedPausedLinks 
+                                        updatedPausedLinks.add(updatedString);
+
+                                      //[DEBUG!!]
+                                        System.out.println("Updated String: " + updatedString);
+
+                                    }
+
+                                  //Else, collect the line as is
+                                    else{ updatedPausedLinks.add(parsedLine); }
+
+                                }
+
+                         
+                              //Rewrite  PausedLinks.txt  with the updated data
+                                Files.writeString(Path.of(pausedLinksFilePath), String.join("\n", updatedPausedLinks.toArray(new String[0])));
+
+                              //Clear the HashMap (fresh start)
+                                updatedPausedLinksMap.clear();
+
+                            }
+
+                          //[Catch]
+                            catch(Exception errorException){ System.out.println("PausedLinks IO Error when Updating Links to their Update versions: \n\t" + errorException); }
+
+                        }
+
+//[Everything ABOVE this line is NEW!!]
+//----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                      //[Try]:  Remove DeadLinks from  PausedLinks.txt
                         try{
 
                           //[Collect Links that no longer exist in  PausedLinks.txt]
                           //-----------------------------------------------------------------------------------------------------------------------------------------
 
-                          //All of the PausedLink(s) lines of Text
-                            String[] linesOfPausedLinksFile = Files.readAllLines(Path.of(pausedLinksFilePath)).toArray(new String[0]);
+                            //All of the PausedLink(s) lines of Text
+                              linesOfPausedLinksFile = Files.readAllLines(Path.of(pausedLinksFilePath)).toArray(new String[0]);
 
-                          //ArrayList containing all of the  nonExistentLinks
-                            ArrayList<String> nonExistentLinks = new ArrayList<>();
-
-
-                          //Parse the linesOfPausedLinksFile (we want to see if these links exist)
-                            for(String parsedLine : linesOfPausedLinksFile){
-
-                              //Flag to track whether or not the link is found (resets for every new:  parsedLine)
-                                boolean pausedLinkFound = false;
+                            //ArrayList containing all of the  nonExistentLinks
+                              ArrayList<String> nonExistentLinks = new ArrayList<>();
 
 
-                              //Skip 'parsedLine' if it does NOT relate/contain the nametage to our current linkfolder
-                                if(!(parsedLine.split("\t")[2].equals(mainTitle.getText()))){ continue; }
+                            //Parse the linesOfPausedLinksFile (we want to see if these links exist)
+                              for(String parsedLine : linesOfPausedLinksFile){
 
-                              //Parse all of the rows/links of   linkFolderSpreadSheet
-                                for(short i=0; i < NumberNonEmptyRows(); i++){
-
-                                  //If the Link & LinkName matches, set flag to true & break since it exists & there is nothing to collect  parsedLine.split("\t")[2].equals(mainTitle.getText())
-                                    if(  (parsedLine.split("\t")[2].equals(mainTitle.getText()))
-                                      && (parsedLine.split("\t")[0].equals(linkFolderSpreadSheet.getItems().get(i)[0]))
-                                    ){
-
-                                      //Update Flag
-                                        pausedLinkFound = true;
-
-                                      //Link Found, end search
-                                        break;
-
-                                    }
-
-                                  //Else, set to false
-                                    else{ pausedLinkFound = false; }
-
-                                }
-
-                              //If the PausedLink was never found, add it to our ArrayList of Links to be removed from PausedLinks.txt
-                              //  (do this since it is dead/DNE in the SpreadSheet anymore)
-                                if(!pausedLinkFound){ nonExistentLinks.add(parsedLine); }
-
-                            }
+                                //Flag to track whether or not the link is found (resets for every new:  parsedLine)
+                                  boolean pausedLinkFound = false;
 
 
-                          //[DEBUG!!]
-                          //  See the size/# of  nonExistentLinks
-                            System.out.println("\n# of Nonexistent Links: " + nonExistentLinks.size());
-                              for(String nonExistentLink : nonExistentLinks){ System.out.println(nonExistentLink); }
+                                //Skip 'parsedLine' if it does NOT relate/contain the nametage to our current linkfolder
+                                  if(!(parsedLine.split("\t")[2].equals(mainTitle.getText()))){ continue; }
+
+                                //Parse all of the rows/links of   linkFolderSpreadSheet
+                                  for(short i=0; i < NumberNonEmptyRows(); i++){
+
+                                    //If the Link & LinkName matches, set flag to true & break since it exists & there is nothing to collect  parsedLine.split("\t")[2].equals(mainTitle.getText())
+                                      if(  (parsedLine.split("\t")[2].equals(mainTitle.getText()))
+                                        && (parsedLine.split("\t")[0].equals(linkFolderSpreadSheet.getItems().get(i)[0]))
+                                      ){
+
+                                        //Update Flag
+                                          pausedLinkFound = true;
+
+                                        //Link Found, end search
+                                          break;
+
+                                      }
+
+                                    //Else, set to false
+                                      else{ pausedLinkFound = false; }
+
+                                  }
+
+                                //If the PausedLink was never found, add it to our ArrayList of Links to be removed from PausedLinks.txt
+                                //  (do this since it is dead/DNE in the SpreadSheet anymore)
+                                  if(!pausedLinkFound){ nonExistentLinks.add(parsedLine); }
+
+                              }
 
 
                           //[Remove any  Non-Existent Links  from  PausedLinks.txt]
                           //-----------------------------------------------------------------------------------------------------------------------------------------
 
-                          //Updated contents of  PausedLinks.txt  (we will be writing contents)
-                            ArrayList<String> updatedPausedLinks = new ArrayList<>();
+                            //Updated contents of  PausedLinks.txt  (we will be writing contents)
+                              updatedPausedLinks = new ArrayList<>();
 
 
-                          //Parse all lines of:  PausedLinks.txt  also parse all  nonExistentLinks  to see if there is a match, if there is do NOT collect the link
-                          //  if there is not a match collect the line as such
-                            for(String parsedLine : linesOfPausedLinksFile){
+                            //Parse all lines of:  PausedLinks.txt  also parse all  nonExistentLinks  to see if there is a match, if there is do NOT collect the link
+                            //  if there is not a match collect the line as such
+                              for(String parsedLine : linesOfPausedLinksFile){
 
-                              //Flag for determining whether we will collect,  parsedLine  or not
-                                boolean collectParsedLine = true; 
-
-
-                              //Parse all of the nonExistent links
-                                for(String nonExistentLink : nonExistentLinks){
-
-                                  //Link marked for removal, do NOT collect
-                                    if(parsedLine.equals(nonExistentLink)){ collectParsedLine = false; break; }
-
-                                }
-
-                              //Collect the parsedLine based on the flag
-                                if(collectParsedLine){ updatedPausedLinks.add(parsedLine); }
-
-                            }
+                                //Flag for determining whether we will collect,  parsedLine  or not
+                                  boolean collectParsedLine = true; 
 
 
-                          //[DEBUG!!]
-                            System.out.println("\nUpdated Paused Links Size: " + updatedPausedLinks.size());
-                              for(String updatedLink : updatedPausedLinks){ System.out.println(updatedLink); }
+                                //Parse all of the nonExistent links
+                                  for(String nonExistentLink : nonExistentLinks){
+
+                                    //Link marked for removal, do NOT collect
+                                      if(parsedLine.equals(nonExistentLink)){ collectParsedLine = false; break; }
+
+                                  }
+
+                                //Collect the parsedLine based on the flag
+                                  if(collectParsedLine){ updatedPausedLinks.add(parsedLine); }
+
+                              }
 
 
-                          //Rewrite PausedLinks.txt with the updated information
-                            Files.writeString(Path.of(pausedLinksFilePath), String.join("\n", updatedPausedLinks.toArray(new String[0])));
+                            //Rewrite PausedLinks.txt with the updated information
+                              Files.writeString(Path.of(pausedLinksFilePath), String.join("\n", updatedPausedLinks.toArray(new String[0])));
 
                         }
 
@@ -1613,7 +1722,7 @@ public class LinkFolder{
 
               //[Ctrl + S]: Save
                 if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.S){
-
+          
                   //Activate the button to save changes
                     saveButton.fire();
 
