@@ -1304,32 +1304,24 @@ public class LinkFolder{
                 linkRowsToRemove.clear();
 
 
-              //If the Label already states changes to be saved, return
-                if(changesAlertLabel.getText().equals("*Changes to be Saved")){ return; }
-
-              //Else, Update the Label to state that:  *there are changes to be saved
+              //Make Label state there are changes to be saved
                 changesAlertLabel.setText("*Changes to be Saved");
 
             });
 
 
-//[TO DO!!]
-//  Add a Syntax check handler here that makes sure all rows have compliant  day(s) formatting  before saving  (since they can be dynamically edited)
-//
-//  Figure out why sometimes when we save edited link's will disappear?
-//    I think it may be related to rowselected's value but I could be wrong, need to stress test more to see whats going wrong
-//    Could also be related to the  changesAlertLabel  Pausing links  etc.  (think it may be related to pausing links)
 
           //Save changes to the .txt file
             saveButton.setOnAction(e -> {
 
-              //[DEBUG!!]
-                System.out.println("Saving, row Selected: " + rowSelectedToOpen);
-
-
               //[Return Check]: If there are no changes to be saved
               //  May have to add another check for  updatedLinesLinkFolderFile  either being NULL or EMPTY
                 if(changesAlertLabel.getText().isEmpty()){ return; }
+
+
+              //Clear the Changes Alert Label (since we passed the return check)
+                changesAlertLabel.setText("");
+
 
               //Secondary Stage Check (edge case)
                 if(secondaryStage != null){
@@ -1344,12 +1336,26 @@ public class LinkFolder{
               //  The Second array will contain the updated content of the LinkFolder
                 try{
 
+
                   //Catch Errors/empty rows & remove them
                   //  Parse all of the [updatedLinesLinkFolderFile]  from index 1 onward (0th contains the LinkFolder's Name)
-                    for(short i=1; i < updatedLinesLinkFolderFile.size(); i++){ if(updatedLinesLinkFolderFile.get(i).length() <= 9){ updatedLinesLinkFolderFile.remove(i); } }
+                    for(short i=1; i < updatedLinesLinkFolderFile.size(); i++){
+
+                      //Remove the Row IF it's data does not meet the minimum length requirement
+                        if(updatedLinesLinkFolderFile.get(i).length() <= 9){
+
+                          //Inform the user why their Row was deleted/removed
+                            TemporaryChangeAlert("*Removed a Non-Compliant Row (Length of [Link] & [Day(s)] Text <= 9)", 2);
+
+                          //Remove the Non-Compliant Row
+                            updatedLinesLinkFolderFile.remove(i); 
+
+                        }
+
+                      }
 
                   //[Do a Check of the final item]  (check for size 2 bc of 0th line containing the LinkFolder's title)
-                    if(updatedLinesLinkFolderFile.size() == 2 && updatedLinesLinkFolderFile.get(1).length() <= 9){ /*System.out.println("REMOVING LAST ROW");*/ updatedLinesLinkFolderFile.remove(1); }
+                    if(updatedLinesLinkFolderFile.size() == 2 && updatedLinesLinkFolderFile.get(1).length() <= 9){ updatedLinesLinkFolderFile.remove(1); }
 
 
                   //Write the New File data to the LinkFolder we currently have open
@@ -1367,9 +1373,6 @@ public class LinkFolder{
                   //Clear the TextBox for adding a new link
                     addLinkToLinkFolderTxt.clear();
 
-
-                  //Update the Label informing the user
-                    if(changesAlertLabel.getText().equals("*Changes to be Saved")){ changesAlertLabel.setText(""); }
 
                   //Remove any existing items from the HBox: inputFieldBox
                     if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
@@ -1389,28 +1392,6 @@ public class LinkFolder{
 
                   //PausedLinks.txt  exists, do our audit to remove any non-existent links
                     if(Files.exists(Path.of(pausedLinksFilePath))){
-
-
-//[LEFT OFF HERE!!]
-
-//[Everything BELOW this line is NEW!!]
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-//[TO DO!!]
-//  If a paused link is edited. we need to update the paused link's reference within  'PausedLinks.txt'
-//    OR find a way to stage changes (possibly create a copy of PausedLinks.txt called  PausedLinks-Edited.txt?)
-//    If,  PausedLinks-Edited.txt  exists when a user saves deleted PausedLinks.txt and renames PausedLinks-Edited.txt
-//      if a user leaves without saving and PausedLinks-Edited.txt exists, delete PausedLinks-Edited.txt
-//    Possibly 'Stage' changes in the key-handling for the  Link's TextArea under the Links Column Definition
-//
-//  Do a HashMap where the Key is the link's original name & the value is the updated name?
-//    (do this everytime a user edits a link so we can quickly update the keyvalue everytime an edit is made?)
-//
-//    ONLY DO THIS IF THE LINK EDITED IS CURRENTLY PAUSED!!
-//
-//   If the link is unpaused before saving, remove entry from HashMap?
-//
-//  Do this before the logic below for removing non-existent links
 
                       //Holds the Lines of the PausedLinksFile
                         String[] linesOfPausedLinksFile;
@@ -1472,8 +1453,6 @@ public class LinkFolder{
 
                         }
 
-//[Everything ABOVE this line is NEW!!]
-//----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
                       //[Try]:  Remove DeadLinks from  PausedLinks.txt
                         try{
@@ -1564,7 +1543,6 @@ public class LinkFolder{
                         catch(Exception pausedLinksIOError){ System.out.println("Paused Links Non-Existent link Removal Error: " + pausedLinksIOError); }
 
                     }
-
 
                   //[DEBUG!!]
                     System.out.println("\nCONTENTS SAVED"); 
