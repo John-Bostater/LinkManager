@@ -57,7 +57,7 @@
 
 <br>
 
-- **CTRL + P** &nbsp; Pause a certian link from executing
+- **CTRL + P** &nbsp; Pause a certain link from executing
 
 <br>
 
