@@ -165,6 +165,12 @@ public class MainPage{
 	public MainPage(Stage primaryStage){
 
 
+//[TO DO!!]:  TEST!!
+//	Test out setting all  if(linkFolder == null)  to   if(true)   do NOT call upon method for deleting linkFolder?
+//		(attempt to only have one LinkFolder instead of  Creating & Deleting them everytime a user enters & exits the LinkFolder)
+//		(also attempt to not do the  mainPage = null  manageEditFolderBox = null) [this may be unecessary allocations too]
+
+
 	  //[Welcome Page Scene Creation]        
 	  //The 'Welcome Page' is the "Portal to the Portals", so to speak.
 	  //i.e.  We will navigate to the other portals from here {Patient, Nurse Doctor}
@@ -174,7 +180,7 @@ public class MainPage{
 		if(primeStage == null){ primeStage = primaryStage; }
 
 	  //Create the LinkFolder Object if it does not already exist	
-		if(linkFolder == null){ linkFolder = new LinkFolder(primeStage, this); }
+		if(linkFolder == null){ System.out.println("Creating New LinkFolder!"); linkFolder = new LinkFolder(primeStage, this); }
 
 
 	  //[Labels]
@@ -435,7 +441,7 @@ public class MainPage{
 				  if(linkFolder != null){  mainPage = null; manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
 
 				//Same as above but for error handling
-				  else if(linkFolder == null){ linkFolder = new LinkFolder(primeStage, this);  mainPage = null; manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
+				  else if(linkFolder == null){ System.out.println("Creating New LinkFolder!!"); linkFolder = new LinkFolder(primeStage, this);  mainPage = null; manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
 
 				//Set the Mainpage to Bull
 				  mainPage = null;
@@ -659,7 +665,7 @@ public class MainPage{
 
 				  //Create a new LinkFolder if necessary
 				  //	Diagnostic
-					if(linkFolder == null && primeStage != null){ linkFolder = new LinkFolder(primeStage, this); }
+					if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!"); linkFolder = new LinkFolder(primeStage, this); }
 
 
 				  //Corrupt File Catch
@@ -718,6 +724,11 @@ public class MainPage{
 
 	//Create the Main Page
 	  public void CreateMainPage(){
+
+//[NEW!!]
+		//Return case
+		  if(mainPage != null){ return; }
+
 
 		//[Labels]
 		//============================================================================================
@@ -940,7 +951,7 @@ public class MainPage{
 
 				  //Create a new LinkFolder if necessary
 				  //	Diagnostic
-					if(linkFolder == null && primeStage != null){ linkFolder = new LinkFolder(primeStage, this); }
+					if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!!"); linkFolder = new LinkFolder(primeStage, this); }
 
 				  //Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
 					try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); rowSelectedToOpen = -1; }
@@ -1089,6 +1100,9 @@ public class MainPage{
 	//	Since we deallocate the VBox so often & call this method from two other locations
 	  private void CreateNewManageEditFolderBox(){
 
+//[NEW!!]
+		//Return case
+		  if(manageEditFolderBox != null){ return; }
 
 		//[Instantiation]
 		  if(deletedLinkFoldersStack == null){ deletedLinkFoldersStack = new Stack<>(); }
@@ -1154,7 +1168,7 @@ public class MainPage{
 
 			  //Create a new LinkFolder if necessary
 			  //	Diagnostic
-				if(linkFolder == null && primeStage != null){ linkFolder = new LinkFolder(primeStage, this); }
+				if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!!!"); linkFolder = new LinkFolder(primeStage, this); }
 
 			  //Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
 				try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); }
@@ -1465,8 +1479,14 @@ public class MainPage{
 	  }
 
 
+//[LEFT OFF HERE!!]
+
+//	[Comment out here to Try new program flow!!]
+//		Removing this function could alleviate  Memory Allocation issues
+
+
 	//Delete the LinkFolder Reference
-	  public void DeleteLinkFolder(){ linkFolder = null; }
+	  public void DeleteLinkFolder(){ linkFolder.ClearLinkFolder(); linkFolder = null; }
 
 
 	//[Welcome Page Load]

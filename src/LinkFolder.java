@@ -39,6 +39,14 @@
 
 - If a user tries to run an invalid link mark the row for deletion? (use  rowSelectedToOpen)
 
+- Need to find out how to clear all Memory Leaks when Opening LinkFolder(s) & Leaving them!! 
+    Use task manager to track RAM usage/memory optimization.
+      There are data leaks occuring/Objects or data not being deallocated when leasving a LinkFolder & opening a new one (& so on)
+
+^^ Maybe try to only have one linkFolder Object get created and whenever we leave it will deallocate it's data and  "opening" a new linkfolder will just load in the new data related to the LinkFolder?
+    Track Console Prints such as:  "Creating LinkFolder !!!"  to determine where we would be loading in new information
+    the  [goBack]  Button's action event handler will instead clear items such as:  linkFolderSpreadSheet, updatedLinesLinkFolderFile, etc.
+
 */
 
 
@@ -84,7 +92,7 @@ public class LinkFolder{
       private Scene linkFolderScene, unsavedChangesScene;
 
     //Labels
-      private Label mainTitle, changesAlertLabel, linkNameLabel, editableStatusLabel, dayNameLabel, removeLinkLabel;
+      private Label mainTitle, changesAlertLabel, editableStatusLabel;
 
     //TableView/SpreadSheet
       private TableView<Object[]> linkFolderSpreadSheet;
@@ -121,13 +129,14 @@ public class LinkFolder{
       private short rowSelectedToOpen = -1;
 
     //Flags
-      private boolean linksEditableFlag = false, userFocusedOnLink = false, fullExit = false;
+      private boolean linksEditableFlag = false, userFocusedOnLink = false, fullExit = false, eventHandlingImplemented = false;
 
     //[VBox]
       VBox functionalityButtonBox;
 
     //[HashMap]
       HashMap<String, String> updatedPausedLinksMap;
+
 
   //-----------------------------------------------------------------------------------------
 
@@ -137,6 +146,13 @@ public class LinkFolder{
 
     //Create the Scene & Action-Event Handlers for buttons, textfield inputs, etc.
       public LinkFolder(Stage primaryStage, MainPage mainPageObject){
+
+        //[DEBUG!!]
+          System.out.println("LinkFolder Constructor Called");
+
+        //Return case (LinkFolder already exists?)
+          if(eventHandlingImplemented){ System.out.println("Here!?!?"); return; }
+
 
         //Set the primaryStage is for displaying any other pages or scenes specific to this object
           primeStage = primaryStage;
@@ -213,7 +229,6 @@ public class LinkFolder{
           //Set all Link's in the LinkFolder as editable
             Button setLinksAsEditableButton = new Button("Set Links As Editable");
 
-//[NEW!!]
           //Pause the Selected Row
             Button pauseLinkButton = new Button("Pause Selected Row");
 
@@ -553,6 +568,7 @@ public class LinkFolder{
           //[Remove Column]
           //  Remove the Link Via a RadioButton (the link & it's information will be save in case the user would like to)
             tableColumn2.setCellFactory(col -> new TableCell<Object[], RadioButton>() {
+
 
               //Define a RadioButton so we can apply Action-Event Handling
                 RadioButton removalRadioButton = new RadioButton();
@@ -1201,7 +1217,6 @@ public class LinkFolder{
 
             });
 
-//[NEW!!]
           //Pause the Selected Link
             pauseLinkButton.setOnAction(e -> {
 
@@ -1612,9 +1627,78 @@ public class LinkFolder{
             });
 
 
+//[LEFT OFF HERE!!]
+
+//[NEW!!]
+
+//[TO DO!!]
+//  Deallocate all Objects we can before going back (check TaskManager for Memory Leaks/Usage)
+
           //[Exit the LinkFolder]: Take us back to Manage & Edit LinkFolder(s)
-            goBackButton.setOnAction(e -> { linkFolderSpreadSheet = null; linkFolderScene = null; rowSelectedToOpen = -1; mainPageObject.DeleteLinkFolder(); mainPageObject.LoadManageEditLinkFolder(); mainPageObject.LoadMainPage(); });
-              goBackButton.getStyleClass().add("exitButton0");
+            goBackButton.setOnAction(e -> {
+
+            //[Working]
+            //------------------------------------------------------------
+            //*
+
+              //Deallocate Objects
+                linkFolderSpreadSheet = null;
+                linkFolderScene = null;
+                updatedPausedLinksMap = null;
+                rowSelectedToOpen = -1;
+                unsavedChangesScene = null;
+                mainTitle = null;
+                editableStatusLabel = null;
+                renameLinkFolderTxt = null;
+                addLinkToLinkFolderTxt = null;
+                daysOfWeekToExecuteLinkTxt = null;
+                inputFieldBox = null;
+                renameLinkFolderInputBox = null;
+                addLinkToFolderInputBox = null;
+                linesOfLinkFolderFile = null;
+                linkRowsToRemove = null;
+                updatedLinesLinkFolderFile = null;
+                undoLinesLinkFolderFileArray = null;
+                updatedPausedLinksMap = null;
+                functionalityButtonBox = null;
+
+
+              //Call MainPage Object to perform tasks
+                this.mainPageObject.LoadManageEditLinkFolder();
+                this.mainPageObject.LoadMainPage();
+
+              //Delete the LinkFolder via the mainPageObject's reference
+                this.mainPageObject.DeleteLinkFolder();
+
+            //*/
+            //------------------------------------------------------------
+
+
+            //[Try new program flow here]
+            //  Clear data instead of setting everything to null, this way we can reallocate with new data whenever  OpenLinkFolder is called
+            //    i.e  we do not need to create a new LinkFolder
+            //------------------------------------------------------------
+            /*
+
+              //CODE HERE!!
+                linkFolderSpreadSheet.getItems().clear();
+                linkFolderSpreadSheet.refresh();
+                //linkFolderSpreadSheet = null;
+                linesOfLinkFolderFile = null;
+                updatedLinesLinkFolderFile.clear();
+                mainTitle.setText("");
+
+              //Call MainPage Object to perform tasks
+                this.mainPageObject.LoadManageEditLinkFolder();
+                this.mainPageObject.LoadMainPage();
+                this.mainPageObject.DeleteLinkFolder();
+
+            //*/
+            //------------------------------------------------------------
+
+            });
+              //Configure Styling
+                goBackButton.getStyleClass().add("exitButton0");
 
           //Don't allow the user to accidentally go back (may change this later)
             goBackButton.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {
@@ -2133,6 +2217,19 @@ public class LinkFolder{
               //Close the Secondary Stage
                 secondaryStage.close();
 
+
+//[LEFT OFF HERE!!]
+
+//[NEW!!]
+            //[Working]
+            //------------------------------------------------------------
+            //*
+              //Set the Stage to null once done
+                secondaryStage = null;
+
+            //*/
+            //------------------------------------------------------------
+
             });
 
           //[Cancel Handling]
@@ -2442,8 +2539,6 @@ public class LinkFolder{
       }
 
 
-//[NEW!!]
-
     //Method to pause the Selected Row/Link
       private void PauseTheSelectedRow(){
 
@@ -2663,6 +2758,24 @@ public class LinkFolder{
               }
 
           }
+
+      }
+
+
+//[LEFT OFF HERE!!]
+
+//[NEW!!]
+
+	  //Method to deallocate all of the LinkFolder(s) data
+      public void ClearLinkFolder(){
+
+        //Set the secondaryStage to null (if NOT showing)
+          if(!secondaryStage.isShowing()){ secondaryStage = null; }
+
+        //Clear up other items (methods called before this one rely on these Objects)
+          changesAlertLabel = null;
+          primeStage = null;
+          this.mainPageObject = null;
 
       }
 
