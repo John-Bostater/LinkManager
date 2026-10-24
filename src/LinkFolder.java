@@ -16,15 +16,10 @@
 
  - Create a button that will open all links in the LinkFolder (regardless of date)
 
- - Pressing the Escape button should allow a user to lose the focus from:  [Day(s) of Week to Execute]
-
  - When saving via the Save Button in the "Unsaved Changes" Page/Scene create a temporary text displaying "Successfully Saved" to notify user's
     (Do this since there is no confirmation text currently displayed which could lead users to believe their save was unsuccessful (or they missclicked))
 
  - Get the 'Pages' concept working, or make this a paid for version of the Application
-
- - Editing an existing link should also edit it's reference within PausedLinks.txt (if it exists)
-    you will need a reference to the old link so we can find it to modify/update the line
 
  - Stress test Staging Changes & Saving them (I don't think there are any, but an unknown Edge Case could exist)
 
@@ -329,23 +324,26 @@ public class LinkFolder{
 
                     });
 
-
-                  //Action-event handling (a user unfocuses from the textArea)
-                    linkTextBox.setOnKeyReleased(keyEntered -> {
+                  //Block accidental changes from being staged
+                    linkTextBox.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
                       //Key-Blocking/Stage-Blocking
-                      //  [Shift]  [Ctrl]  [Left]  [Right]
-                        if(    (keyEntered.getCode() == KeyCode.LEFT) || (keyEntered.getCode() == KeyCode.RIGHT)
-                            || (keyEntered.getCode() == KeyCode.UP) || (keyEntered.getCode() == KeyCode.DOWN)
-                            || (keyEntered.getCode() == KeyCode.SHIFT) || (keyEntered.getCode() == KeyCode.CONTROL)
-                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A) || (keyEntered.getCode() == KeyCode.TAB)
+                        if(    (keyPressed.getCode() == KeyCode.LEFT) || (keyPressed.getCode() == KeyCode.RIGHT)
+                            || (keyPressed.getCode() == KeyCode.UP) || (keyPressed.getCode() == KeyCode.DOWN)
+                            || (keyPressed.getCode() == KeyCode.SHIFT) || (keyPressed.getCode() == KeyCode.CONTROL)
+                            || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.A) || (keyPressed.getCode() == KeyCode.TAB)
+                            || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.C)
+                            || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z)
                         ){ return; }
 
                       //Set the user's focus to the [Save button if there are changes to be staged
-                        else if(keyEntered.getCode() == KeyCode.ENTER && changesAlertLabel.getText().equals("*Changes to be Saved") && !linksEditableFlag){ saveButton.requestFocus(); return; }
+                        else if(keyPressed.getCode() == KeyCode.ENTER && changesAlertLabel.getText().equals("*Changes to be Saved") && !linksEditableFlag){ saveButton.requestFocus(); return; }
 
                       //Else, block the user from staging changes (a latter check to process above branch)
-                        else if(keyEntered.getCode() == KeyCode.ENTER){ return; }
+                        else if(keyPressed.getCode() == KeyCode.ENTER){ return; }
+
+                      //[Escape] exit focus
+                        else if(keyPressed.getCode() == KeyCode.ESCAPE){ keyPressed.consume(); linkFolderSpreadSheet.requestFocus(); return; }
 
 
                       //Rows/Strings to remove from the TableView & LinkFolder File ()
@@ -393,7 +391,6 @@ public class LinkFolder{
                         changesAlertLabel.setText("*Changes to be Saved");
 
                     });
-
 
                   //Set CSS styling
                     getStyleClass().add("linkTextBox");
@@ -476,26 +473,23 @@ public class LinkFolder{
                   //  User has entered a space, consume to ignore event/key
                     daysTextBox.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
+                      //Key-Blocking/Stage-Blocking
+                      //  [Shift]  [Ctrl]  [Left]  [Right]
+                        if(    (keyPressed.getCode() == KeyCode.LEFT) || (keyPressed.getCode() == KeyCode.RIGHT)
+                            || (keyPressed.getCode() == KeyCode.UP) || (keyPressed.getCode() == KeyCode.DOWN)
+                            || (keyPressed.getCode() == KeyCode.SHIFT) || (keyPressed.getCode() == KeyCode.CONTROL)
+                            || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.A) || (keyPressed.getCode() == KeyCode.TAB)
+                            || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.C)
+                        ){ return; }
+
+                      //[Second Key-Blocking handler] (prevents changes being staged)
+                        else if(keyPressed.getCode() == KeyCode.SPACE){ keyPressed.consume(); return; }
+
+
                       //[Escape] exit focus
                         if(keyPressed.getCode() == KeyCode.ESCAPE){ keyPressed.consume(); linkFolderSpreadSheet.requestFocus(); return; }
 
-                    });
-
-
-                  //Action-event handling (a user enters text into the textarea)
-                    daysTextBox.setOnKeyReleased(keyEntered -> {
-
-                      //Key-Blocking/Stage-Blocking
-                      //  [Shift]  [Ctrl]  [Left]  [Right]
-                        if(    (keyEntered.getCode() == KeyCode.LEFT) || (keyEntered.getCode() == KeyCode.RIGHT)
-                            || (keyEntered.getCode() == KeyCode.UP) || (keyEntered.getCode() == KeyCode.DOWN)
-                            || (keyEntered.getCode() == KeyCode.SHIFT) || (keyEntered.getCode() == KeyCode.CONTROL)
-                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.A) || (keyEntered.getCode() == KeyCode.TAB)
-                            || (keyEntered.isControlDown() && keyEntered.getCode() == KeyCode.C)
-                        ){ keyEntered.consume(); return; }
-
-                      //[Second Key-Blocking handler] (prevents changes being staged)
-                        else if(keyEntered.getCode() == KeyCode.SPACE){ keyEntered.consume(); return; }
+                      //Else, Stage changes to be saved
 
 
                       //Rows/Strings to remove from the TableView & LinkFolder File ()
@@ -1731,11 +1725,6 @@ public class LinkFolder{
             linkFolderScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 
         //==============================================================================================================================
-
-
-//[TO DO!!]
-//  Allow a user to Select/Navigate the links of the LinkFolder via the UP & DOWN arrow keys
-//    (Also possibly look into the  LEFT  &  RIGHT  keys with [requestFocus] the TextAreas of non-empty rows? this could be problematic though)
 
 
         //[Action-Event Handling for the Scene]

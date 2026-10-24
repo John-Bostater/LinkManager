@@ -165,12 +165,6 @@ public class MainPage{
 	public MainPage(Stage primaryStage){
 
 
-//[TO DO!!]:  TEST!!
-//	Test out setting all  if(linkFolder == null)  to   if(true)   do NOT call upon method for deleting linkFolder?
-//		(attempt to only have one LinkFolder instead of  Creating & Deleting them everytime a user enters & exits the LinkFolder)
-//		(also attempt to not do the  mainPage = null  manageEditFolderBox = null) [this may be unecessary allocations too]
-
-
 	  //[Welcome Page Scene Creation]        
 	  //The 'Welcome Page' is the "Portal to the Portals", so to speak.
 	  //i.e.  We will navigate to the other portals from here {Patient, Nurse Doctor}
@@ -354,22 +348,12 @@ public class MainPage{
 		//	If the TextArea contains the default text, clear it
 		  linkFolderNameTxtBox.setOnMouseClicked(e -> { if(linkFolderNameTxtBox.getText().contains("LinkFolder" + lastLinkFolderNum)){ linkFolderNameTxtBox.clear(); } });
 
-		//Clear the Default Text if a user types too
-		  linkFolderNameTxtBox.setOnKeyPressed(e -> {
+//[NEW!!]
+		//Focus Handler for the LinkFolderName Box (selecting a link willl )
+		  linkFolderNameTxtBox.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {
 
-			//If the TextArea contains the default text, clear it
-			  if(linkFolderNameTxtBox.getText().contains("LinkFolder" + lastLinkFolderNum)){ 
-
-				//User has pasted a new String
-				  if(e.isControlDown() && e.getCode() == KeyCode.V){ linkFolderNameTxtBox.setText(Clipboard.getSystemClipboard().getString()); }
-
-				//Else, insert the single char entered
-				  else if(!e.isControlDown() && !e.isShiftDown()
-						&& e.getCode() != KeyCode.UP && e.getCode() != KeyCode.DOWN && e.getCode() != KeyCode.LEFT
-						&& e.getCode() != KeyCode.RIGHT && e.getCode() != KeyCode.ESCAPE
-				  ){ linkFolderNameTxtBox.setText(e.getCharacter()); linkFolderNameTxtBox.positionCaret(1); } 
-
-			  }
+			//Select all text when focused
+			  if(isFocused){ linkFolderNameTxtBox.selectAll(); }
 
 		  });
 
@@ -438,13 +422,10 @@ public class MainPage{
 
 				//Call the LinkFolder method for loading the information relevant to the "LinkFolder" the user is going to open
 				//	This method will also display the linkFolder we are going to open
-				  if(linkFolder != null){  mainPage = null; manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
+				  if(linkFolder != null){ manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
 
 				//Same as above but for error handling
-				  else if(linkFolder == null){ System.out.println("Creating New LinkFolder!!"); linkFolder = new LinkFolder(primeStage, this);  mainPage = null; manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
-
-				//Set the Mainpage to Bull
-				  mainPage = null;
+				  else if(linkFolder == null){ System.out.println("Creating New LinkFolder!!"); linkFolder = new LinkFolder(primeStage, this); manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
 
 			  }
 
@@ -658,7 +639,7 @@ public class MainPage{
 					catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", tableRow.getItem()[0]) ); return; }
 
 				  //Set the pages to null (LinkFolder successfully opened)
-					mainPage = null; manageEditFolderBox = null;
+				 	manageEditFolderBox = null;
 
 
 //[IMPLEMENT A USER SETTINGS CHECK HERE]
@@ -942,7 +923,7 @@ public class MainPage{
 					catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); return; }
 
 				  //Set the pages to null (LinkFolder successfully opened)
-					mainPage = null; manageEditFolderBox = null;
+				 	manageEditFolderBox = null;
 
 				}
 
@@ -1159,7 +1140,7 @@ public class MainPage{
 				catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); return; }
 
 			  //Set the pages to null (LinkFolder successfully opened)
-				mainPage = null; manageEditFolderBox = null;
+			 	manageEditFolderBox = null;
 
 
 //[IMPLEMENT A USER SETTINGS CHECK HERE]
@@ -1420,7 +1401,7 @@ public class MainPage{
 
 		//[VBox for Manage & Edit a LinkFolder]
 		  manageEditFolderBox = new VBox(15, welcomeLabel, changesAlertLabel, functionBox, linkFolderSpreadSheet, smallButtonBox, goBackButton);
-			  manageEditFolderBox.getStyleClass().add("buttonAlign");
+			manageEditFolderBox.getStyleClass().add("buttonAlign");
 
 	  }
 
@@ -1578,25 +1559,6 @@ public class MainPage{
 
 				  //Else if the row selected matches the index, highlight accordingly
 					else if(rowCount == rowSelectedToOpen){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: lightgray;"); } 
-
-
-//[POTENTIAL TO DO!!]
-//	Finish & Implement the following below
-/*
-				  //Unselect the row if its marked as true (i.e. the row is red)
-					else if( ((String)rowData[1]).equals("true") && rowCount == rowSelectedToOpen){
-
-					  //Set the row's background to transparent
-						parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); 
-
-					  //Set the rowData[1] back to "false"
-						//Code here...
-
-					  //Deactive the radio button (i.e.  unselect it/remove the black dot)
-						//Code here...
-
-					}
-//*/
 
 				}
 
