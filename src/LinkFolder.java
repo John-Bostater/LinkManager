@@ -23,6 +23,9 @@
 
  - Stress test Staging Changes & Saving them (I don't think there are any, but an unknown Edge Case could exist)
 
+  - Work on Memory Freeing/Optimization, may try method with only using one LinkFolder Object & 1 MainPage Object too
+    [no success in previous attempts, version now works fine, just could be optomized better]
+
 
 [NEW IDEA(S)]
 
@@ -96,7 +99,7 @@ public class LinkFolder{
       private TextArea renameLinkFolderTxt, addLinkToLinkFolderTxt, daysOfWeekToExecuteLinkTxt;
 
     //Input Field HBox(s)
-      private HBox inputFieldBox, renameLinkFolderInputBox, addLinkToFolderInputBox;
+      private HBox inputFieldBox, renameLinkFolderInputBox, addLinkToFolderInputBox, bottomButtonAlign;
 
 
     //Object/Link to the MainPage
@@ -532,6 +535,8 @@ public class LinkFolder{
                     daysTextBox.setPrefHeight(5);
                     daysTextBox.setMinHeight(0);
                     daysTextBox.setMaxHeight(Double.MAX_VALUE);
+                    daysTextBox.setFocusTraversable(false);
+
                 }
 
 
@@ -1612,9 +1617,6 @@ public class LinkFolder{
             });
 
 
-//[TO DO!!]
-//  Work on Memory Freeing/Optimization, may try method with only using one LinkFolder Object & 1 MainPage Object too
-
           //[Exit the LinkFolder]: Take us back to Manage & Edit LinkFolder(s)
             goBackButton.setOnAction(e -> {
 
@@ -1637,6 +1639,7 @@ public class LinkFolder{
                 updatedLinesLinkFolderFile = null;
                 undoLinesLinkFolderFileArray = null;
                 updatedPausedLinksMap = null;
+                bottomButtonAlign = null;
                 functionalityButtonBox = null;
 
 
@@ -1699,7 +1702,7 @@ public class LinkFolder{
 
 
           //HBOX for Aligning the Bottom buttons
-            HBox bottomButtonAlign = new HBox(20, saveButton, undoButton);
+            bottomButtonAlign = new HBox(20, saveButton, undoButton);
               //Set the CSS
                 bottomButtonAlign.getStyleClass().add("buttonAlign");
 
@@ -2003,11 +2006,25 @@ public class LinkFolder{
 
 
               //[TAB]
-                else if(keyPressed.getCode() == KeyCode.TAB && rowSelectedToOpen != -1 && inputFieldBox.getChildren().size() == 0){ 
+                else if(keyPressed.getCode() == KeyCode.TAB && inputFieldBox.getChildren().size() == 0){ 
+
+
+                  //If buttons are in focus, move the user's focus to the bottom row
+                    if(ButtonInFocus() && rowSelectedToOpen == -1){ ((Button)bottomButtonAlign.getChildren().get(0)).requestFocus(); }
+
+                  //Another button focus event
+                    else if( ((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(3)).isFocused() ){ keyPressed.consume(); ((Button)bottomButtonAlign.getChildren().get(0)).requestFocus(); return; }
+
+                  //Return Check
+                    else if(((Button)bottomButtonAlign.getChildren().get(0)).isFocused()){ return; }
+
+
+                  //[Return Case]
+                    else if(rowSelectedToOpen == -1 || ButtonInFocus()){ return; }
+
 
                   //Move the user's focus to the day(s) textArea in the same row
                     keyPressed.consume();
-
 
                   //Track the rows parsed
                     short rowIndex = 0;
