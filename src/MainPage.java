@@ -576,24 +576,6 @@ public class MainPage{
 				rowSelectedToOpen = (short)tableRow.getIndex();
 
 
-
-//[MAJOR TO DO!!]
-/*
-    Try & see if you can parse the linkfolder spreadsheet via:
-
-      for (int i = 0; i < linkFolderSpreadSheet.getItems().size(); i++) {
-          Object[] rowData = linkFolderSpreadSheet.getItems().get(i);
-
-          // Apply your coloring logic to the row data here.
-      }
-
-    This way you're not limited to only the 10 rows that are visible & are able to have more than 10 LinkFolders without things getting wonky
-
-[Note]: You are going to do this for every instance of the    .table-row-cell   for-loop(s) that appear in both this .java file  &  LinkFolder's
-
-*/
-
-
 			  //Parse all of the Rows to update all unselected rows back to default coloring
 				for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
 
@@ -725,7 +707,7 @@ public class MainPage{
 	//Create the Main Page
 	  public void CreateMainPage(){
 
-//[NEW!!]
+
 		//Return case
 		  if(mainPage != null){ return; }
 
@@ -1100,7 +1082,7 @@ public class MainPage{
 	//	Since we deallocate the VBox so often & call this method from two other locations
 	  private void CreateNewManageEditFolderBox(){
 
-//[NEW!!]
+
 		//Return case
 		  if(manageEditFolderBox != null){ return; }
 

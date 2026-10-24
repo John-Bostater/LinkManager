@@ -235,15 +235,11 @@ public class LinkFolder{
           //Remove all of the links that have been marked (radio buttons pressed)
             Button removeLinksButton = new Button("Remove All Marked Links");
 
-//[TO DO!!]
-//  Implement the button to go back one page
 
 //[Note]: This could get confusing below..
-          //Button to go back one page (loads: Manage & Edit LinkFolders)
+          //Button to go Close the program
 //            Button exitButton = new Button("Back to Main Page");
 
-//[TO DO!!]
-//  MOVE THIS BUTTON TO THE BOTTOM RIGHT OF THE PAGE!!
           //Exit the Scene (go Back to MainMenu/Page)
             Button goBackButton = new Button("Go Back");
 
@@ -1256,11 +1252,6 @@ public class LinkFolder{
                 else if(linkRowsToRemove == null ){ linkRowsToRemove = new ArrayList<>(); }
 
 
-//[TO DO!!]
-//  Change linkRowsToRemove to an ArrayList<short> to store the index of the rows we want to remove (this will match the .txt making removal easier when this index is +1)
-//    Reverse parse this list to remove those specific index(s) from the String[] containng the files contents
-
-
               //Collect all of the row Objects we want to remove
                 ArrayList<Object[]> rowsToRemoveList = new ArrayList<>();
 
@@ -1627,19 +1618,11 @@ public class LinkFolder{
             });
 
 
-//[LEFT OFF HERE!!]
-
-//[NEW!!]
-
 //[TO DO!!]
-//  Deallocate all Objects we can before going back (check TaskManager for Memory Leaks/Usage)
+//  Work on Memory Freeing/Optimization, may try method with only using one LinkFolder Object & 1 MainPage Object too
 
           //[Exit the LinkFolder]: Take us back to Manage & Edit LinkFolder(s)
             goBackButton.setOnAction(e -> {
-
-            //[Working]
-            //------------------------------------------------------------
-            //*
 
               //Deallocate Objects
                 linkFolderSpreadSheet = null;
@@ -1669,32 +1652,6 @@ public class LinkFolder{
 
               //Delete the LinkFolder via the mainPageObject's reference
                 this.mainPageObject.DeleteLinkFolder();
-
-            //*/
-            //------------------------------------------------------------
-
-
-            //[Try new program flow here]
-            //  Clear data instead of setting everything to null, this way we can reallocate with new data whenever  OpenLinkFolder is called
-            //    i.e  we do not need to create a new LinkFolder
-            //------------------------------------------------------------
-            /*
-
-              //CODE HERE!!
-                linkFolderSpreadSheet.getItems().clear();
-                linkFolderSpreadSheet.refresh();
-                //linkFolderSpreadSheet = null;
-                linesOfLinkFolderFile = null;
-                updatedLinesLinkFolderFile.clear();
-                mainTitle.setText("");
-
-              //Call MainPage Object to perform tasks
-                this.mainPageObject.LoadManageEditLinkFolder();
-                this.mainPageObject.LoadMainPage();
-                this.mainPageObject.DeleteLinkFolder();
-
-            //*/
-            //------------------------------------------------------------
 
             });
               //Configure Styling
@@ -2217,18 +2174,8 @@ public class LinkFolder{
               //Close the Secondary Stage
                 secondaryStage.close();
 
-
-//[LEFT OFF HERE!!]
-
-//[NEW!!]
-            //[Working]
-            //------------------------------------------------------------
-            //*
               //Set the Stage to null once done
                 secondaryStage = null;
-
-            //*/
-            //------------------------------------------------------------
 
             });
 
@@ -2761,10 +2708,6 @@ public class LinkFolder{
 
       }
 
-
-//[LEFT OFF HERE!!]
-
-//[NEW!!]
 
 	  //Method to deallocate all of the LinkFolder(s) data
       public void ClearLinkFolder(){
