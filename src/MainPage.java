@@ -527,6 +527,9 @@ public class MainPage{
 
 				});
 
+			  //Set the Focus Traversability off
+				removalRadioButton.setFocusTraversable(false);
+
 			}
 
 

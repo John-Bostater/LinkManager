@@ -29,21 +29,8 @@
 
 [NEW IDEA(S)]
 
- - If the user presses  [TAB]  when NO folder is selected, but a button from  [functionalityButtonBox]  is
-    move the user's focus to  [Save]  [Undo]  bottomButtonAlign, set back if the user pressed  [TAB]  again?
-
  - If a user tries to enter an invalid link, prevent them  (do this via WindowLess run? that would be the easiest way)
       do this under the Action-event handler for:  saveButton.setOnAction
-
-- If a user tries to run an invalid link mark the row for deletion? (use  rowSelectedToOpen)
-
-- Need to find out how to clear all Memory Leaks when Opening LinkFolder(s) & Leaving them!! 
-    Use task manager to track RAM usage/memory optimization.
-      There are data leaks occuring/Objects or data not being deallocated when leasving a LinkFolder & opening a new one (& so on)
-
-^^ Maybe try to only have one linkFolder Object get created and whenever we leave it will deallocate it's data and  "opening" a new linkfolder will just load in the new data related to the LinkFolder?
-    Track Console Prints such as:  "Creating LinkFolder !!!"  to determine where we would be loading in new information
-    the  [goBack]  Button's action event handler will instead clear items such as:  linkFolderSpreadSheet, updatedLinesLinkFolderFile, etc.
 
 */
 
@@ -262,6 +249,7 @@ public class LinkFolder{
             setLinksAsEditableButton.getStyleClass().add("regularButton1");
             pauseLinkButton.getStyleClass().add("regularButton1");
             removeLinksButton.getStyleClass().add("regularButton1");
+            submitLinkButton.getStyleClass().add("secondarySaveButton");
             saveButton.getStyleClass().add("undoButton");
             undoButton.getStyleClass().add("undoButton");
 
@@ -627,6 +615,9 @@ public class LinkFolder{
                         }
 
                     });
+
+                  //Do not allow to be focus traversable
+                    removalRadioButton.setFocusTraversable(false);
 
                 }
 
@@ -1070,6 +1061,22 @@ public class LinkFolder{
                   //Clear the Enter Link TextArea
                     addLinkToLinkFolderTxt.clear();
 
+                  //Clear the Enter Link TextArea
+                    addLinkToLinkFolderTxt.clear();
+                      daysOfWeekToExecuteLinkTxt.clear();
+
+
+//[IMPLEMENT A USER SETTINGS CHECK HERE]
+//  Give the user a choice between either
+//    - keeping the window for adding new links open or 
+//    - close the window everytime a link is submitted
+
+                  //Set the user's focus back to the addLinkToLinkFolderTxt
+                    //addLinkToLinkFolderTxt.requestFocus();
+
+                  //Close the Window/Remove from  inputFieldBox
+                    inputFieldBox.getChildren().remove(0);
+
                   //Do not continue
                     return;
 
@@ -1083,9 +1090,21 @@ public class LinkFolder{
               //Add the new Link to the TableView/LinkFolderSpreadsheet
                 linkFolderSpreadSheet.getItems().add(new String[]{addLinkToLinkFolderTxt.getText(), daysOfWeekToExecuteLinkTxt.getText(), "false"});
 
-
               //Clear the Enter Link TextArea
                 addLinkToLinkFolderTxt.clear();
+                  daysOfWeekToExecuteLinkTxt.clear();
+
+
+//[IMPLEMENT A USER SETTINGS CHECK HERE]
+//  Give the user a choice between either
+//    - keeping the window for adding new links open or 
+//    - close the window everytime a link is submitted
+
+              //Set the user's focus back to the addLinkToLinkFolderTxt
+                //addLinkToLinkFolderTxt.requestFocus();
+
+              //Close the Window/Remove from  inputFieldBox
+                inputFieldBox.getChildren().remove(0);
 
             });
 
