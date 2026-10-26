@@ -117,11 +117,10 @@ public class LinkFolder{
       private boolean linksEditableFlag = false, userFocusedOnLink = false, fullExit = false, eventHandlingImplemented = false;
 
     //[VBox]
-      VBox functionalityButtonBox;
+      private VBox functionalityButtonBox;
 
     //[HashMap]
-      HashMap<String, String> updatedPausedLinksMap;
-
+      private HashMap<String, String> updatedPausedLinksMap;
 
   //-----------------------------------------------------------------------------------------
 
@@ -315,8 +314,15 @@ public class LinkFolder{
 
                     });
 
-                  //Block accidental changes from being staged
-                    linkTextBox.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+//[NOTE]:
+//  Sometimes Phantom/Empty Changes are able to stage 
+//
+//  These are able to go away via:  linkTextBox.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+//    BUT the issue is that every changes don't stage unless a user enters a key twice (or has to paste a link twice!)
+//    When stress testing it a bit more it actually seems fine? Just something to note/keep an eye on
+
+                  //Key Handling for Link's TextArea for Staging new Changes to be Saved
+                    linkTextBox.setOnKeyReleased(keyPressed -> {
 
                       //Key-Blocking/Stage-Blocking
                         if(    (keyPressed.getCode() == KeyCode.LEFT) || (keyPressed.getCode() == KeyCode.RIGHT)
@@ -460,9 +466,14 @@ public class LinkFolder{
 
                     });
 
+//[NOTE]:
+//  Sometimes Phantom/Empty Changes are able to stage here too
+//    These are able to go away via:  daysTextBox.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> { 
+//      BUT there are issues with this implementation messing up staging changes, requiring a user to type the same thing twice! (not good)
+
                   //Key Blocking: Spaces replaced with  '/'  as this seperates Day(s) of week to execute
                   //  User has entered a space, consume to ignore event/key
-                    daysTextBox.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+                    daysTextBox.setOnKeyReleased(keyPressed -> {
 
                       //Key-Blocking/Stage-Blocking
                       //  [Shift]  [Ctrl]  [Left]  [Right]

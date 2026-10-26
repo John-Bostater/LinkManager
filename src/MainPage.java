@@ -104,7 +104,7 @@ public class MainPage{
 	  private LinkFolder linkFolder;
 
 	//[HBox]: Button box for program functionality
-	  HBox functionBox, smallButtonBox;
+	  private HBox functionBox, smallButtonBox;
 
 
 	//Object for the Settings Object:  Displaying Scene for editing settings

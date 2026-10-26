@@ -1,11 +1,11 @@
-# Game plan
+# **LinkManager**
 This Application will allow a user to manage website & local app link(s) by saving them to 'Folders' in which they can open either one link or all of them quickly
-(this will use the user's default browser [Windows OS only])
+(This will use the user's default browser)
+<br> **[Windows OS only]**
 
 <br>
 
-
-# Features
+## **Features**
 
 The Desktop application will allow users to:
 
@@ -24,15 +24,15 @@ The Desktop application will allow users to:
 
 
 
-# What LinkFolder works with
+## **What LinkFolder works with**
 
 - Web links:  http(s)
 
-- Shortcut(s):  .lnk
+- Shortcuts:  .lnk
 
-- Executable(s):  .exe
+- Executables:  .exe
 
-- Batch Script(s):  .bat
+- Batch Scripts:  .bat
 
 - & more!
 
@@ -40,27 +40,26 @@ The Desktop application will allow users to:
 
 
 
-# How to Uninstall the Application
+## **How to Uninstall the Application**
 
-### After Installing Release.zip & Extracting
-Save **Uninstall.bat** somewhere before you delete the holding Directory(s) of the program [Release] & [Release.zip]
+### **After Installing Release.zip & Extracting**
+Save **Uninstall.bat** somewhere before you delete the holding Directory(s) of the program [Release] & [Release.zip] <br>
 This will Automatically uninstall the LinkFolder program & have the batch script delete itself at the same time (zero-trace)
 
 <br>
 
 
 
-# Why I created this Application
+## **Why I created this Application**
 I created this program as I like being able to click upon a single item on my Desktop that performs multiple actions.
 Instead of having to manually open up my programs for the day (vs code, chrome, etc.) I instead was using batch scripts for doing such.
-I didn't like having to manage the batch scripts & their links via a text editor, so I instead had the idea of creating this Application for doing such.
-
-Having a GUI for saving links to Folders & being able to execute them & the day(s) of week they execute is useful for my everyday uses of new workflows, picking up where i left off, etc.
+I didn't like having to manage the batch scripts & their links via a text editor, so I instead had the idea of creating this Application for doing such. <br>
+Having a GUI for saving links to Folders & being able to execute them & the day(s) of week they execute is useful for my everyday uses of new workflows, picking up where I left off, etc.
 
 <br>
 
 
 
-# [Future Idea(s)]
+## **Future Idea(s)**
 
 - Link this program to a chrome extension that will collect saved links and add them to the user's application/link folders
