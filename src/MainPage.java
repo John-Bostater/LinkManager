@@ -28,10 +28,6 @@
 
  - Allow the user to access Tutorial Videos from the MainPage
 
- - [Manage LinkFolder(s) Scene]:
-		{Ctrl + A} should move the user to 'create a new LinkFolder scene'
-			Also create a new button for the 'Manage LinkFolder(s) Scene'
-
  - Create a Runtime function that will check all existing linkfolders and ensure that their .txt file name matches the name written  @ line 0  of the .txt file
 	If there are discrepencies a copy will be made of the file with the correct naming found @ line 0  & the file with the incorrect naming will be deleted
 
@@ -861,6 +857,19 @@ public class MainPage{
 
 				  //Highlight all rows again
 					HighlightSpreadSheetRow();
+
+				}
+
+//[NEW!!]
+			  //Move the user to the Page for 
+				else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.A){
+
+				  //Return if the Page is not already being shown
+					if(primeStage.getScene() == newLinkFolderPage){ return; }
+
+				  //Else, load the Scene
+					primeStage.setScene(newLinkFolderPage);
+					  primeStage.show();
 
 				}
 

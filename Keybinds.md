@@ -1,6 +1,6 @@
 # Keybinds
 
-### MainPage
+### Main Page
 - **ESCAPE** &nbsp; Leave the Page
 
 <br>
@@ -14,6 +14,10 @@
 <br>
 
 - **CTRL + M** &nbsp; Mark a Row for Deletion
+
+<br>
+
+- **CTRL + A** &nbsp; Create a New LinkFolder
 
 <br>
 
