@@ -122,6 +122,20 @@ public class LinkFolder{
     //[HashMap]
       private HashMap<String, String> updatedPausedLinksMap;
 
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  Assign these & Implement them, find a way to destroy references?
+//    These will be assigned when passed to the  LinkFolder(s)  Constructor!!
+
+//[NEW!!]
+    //[Settings Object]
+      private Settings settingsObject;
+
+    //[Tutorials Object]
+      private Tutorials tutorialsObject;
+
   //-----------------------------------------------------------------------------------------
 
 
@@ -1651,6 +1665,7 @@ public class LinkFolder{
             goBackButton.setOnAction(e -> {
 
               //Deallocate Objects
+              //  (this may be unecessary but I'm keeping it anyways since it isn't hurting anything per se)
                 linkFolderSpreadSheet = null;
                 linkFolderScene = null;
                 updatedPausedLinksMap = null;
@@ -2755,6 +2770,12 @@ public class LinkFolder{
           changesAlertLabel = null;
           primeStage = null;
           this.mainPageObject = null;
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  Clear the references to the  [Tutorials]  &  [Settings] Objects
+
 
       }
 

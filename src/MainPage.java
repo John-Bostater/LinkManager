@@ -11,14 +11,11 @@
 		-	a user can use checkboxes on these links should they like to select certain links to be opened, also have a button to open a link individually
 
 [Note(s)]:
-
  - Buttons to Open a new LinkFolder & Undo a Deletion are not able to be reached via the keyboard (since they are binded to  [Ctrl + S | Z] )
-
 
 [Save Data & Txt files in]: C:\Users\<userName>\AppData\Local\LinkManager\LinkFolders
 
 [Links are opened via an Exe]:
-
 	WindowlessRun.exe 	(this takes args which specify which links to open & from which folder)
 
 
@@ -26,7 +23,7 @@
 
  - Allow the user to uninstall the entire program/application from the App
 
- - Allow the user to access Tutorial Videos from the MainPage
+ - Finish the Tutorials Object
 
  - Create a Runtime function that will check all existing linkfolders and ensure that their .txt file name matches the name written  @ line 0  of the .txt file
 	If there are discrepencies a copy will be made of the file with the correct naming found @ line 0  & the file with the incorrect naming will be deleted
@@ -103,13 +100,6 @@ public class MainPage{
 	  private HBox functionBox, smallButtonBox;
 
 
-	//Object for the Settings Object:  Displaying Scene for editing settings
-	  //private Settings settingsObject;
-
-	//Object for the Tutorials Object:	Displaying Scene for Showing Tutorials or Selecting Tutorials to view
-	  //private Tutorials tutorialsObject;
-
-
 	//SpreadSheet/TableView containing existing LinkFolder(s)
 	  private TableView<Object[]> linkFolderSpreadSheet;
 
@@ -152,6 +142,21 @@ public class MainPage{
 
 	//Count the number of pages  (increment when:  rowSelectedToOpen % 10 == 0  )
 	  private short numberOfPages = 0;
+
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//	Create these Objects in the MainPage(s) constructor
+
+
+//[NEW!!]
+    //[Settings Object]
+      private Settings settingsObject;
+
+    //[Tutorials Object]
+      private Tutorials tutorialsObject;
+
 
   //-------------------------------------------------------------------------------------------------------------
 

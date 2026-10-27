@@ -35,7 +35,10 @@ REM Navigate to the bin directory/folder  {Assuming we are in \src}
 cd .. & cd bin
 
 
-REM Finish creating and run the program
+REM [Program Execution W/ Garbage Collection Logs]
+REM java -Xlog:gc* --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml -verbose:gc Main
+
+REM [Regular Program Execution]
 java --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml -verbose:gc Main
 
 

@@ -37,7 +37,7 @@ copy Styles.css ..\bin\Styles.css >nul
 
 
 REM Create Class(s)/Object(s) of specified .java file(s), place into [bin] of LinkManager
-javac -Xlint:unchecked -Xlint:deprecation --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml -d "C:\Users\%USERNAME%\CodingWorkSpace\LinkManager\bin" Main.java
+javac -Xlint:unchecked -Xlint:deprecation --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml,javafx.media -d "C:\Users\%USERNAME%\CodingWorkSpace\LinkManager\bin" Main.java
 
 REM Go back one directory
 cd ..
@@ -48,7 +48,7 @@ if not exist data mkdir data
 
 
 REM Compile Java source files
-javac --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml -d bin src\*.java
+javac --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml,javafx.media -d bin src\*.java
 
 REM Create the application JAR
 if not exist dist mkdir dist
@@ -57,7 +57,7 @@ jar --create --file dist\LinkManager.jar --main-class=Main -C bin .
 REM Create a self-contained Java runtime with JavaFX modules
 jlink ^
  --module-path "%JAVA_HOME%\jmods;C:\Users\%USERNAME%\Downloads\javafx-jmods-22.0.1" ^
- --add-modules javafx.controls,javafx.fxml ^
+ --add-modules javafx.controls,javafx.fxml,javafx.media ^
  --output runtime
 
 REM Package the application using the bundled runtime
@@ -72,10 +72,11 @@ jpackage ^
 
 
 
-REM [Copy Files to Program Dir]
+REM [Copy Files & Folders to the Program Dir we will Zip]:  LinkManager
 xcopy executables LinkManager\executables /E /I >nul
 xcopy dist LinkManager\dist /E /I >nul
 xcopy data LinkManager\data /E /I >nul
+xcopy tutorials LinkManager\tutorials /E /I >nul
 mkdir LinkManager\LinkFolders >nul
 
 

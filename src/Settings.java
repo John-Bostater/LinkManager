@@ -22,29 +22,96 @@
 
 
 //[Libraries]
-//------------------------------------
-import java.io.*;
-//------------------------------------
+//--------------------------------------
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.scene.input.*;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.stage.Stage;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
+import javafx.scene.Node;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.stage.WindowEvent;
+
+
+//File I/O
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.StandardCopyOption;
+//--------------------------------------
 
 
 public class Settings{
 
-/*
+  //[Elements]
+  //-------------------------------
+
+    //[Stage]
+      private Stage settingsStage;
+
+    //[Scene]
+      private Scene settingsScene;
+
+  //-------------------------------
+
+
   //[Constructor]
   //---------------------------------------------------------------------------------
 
     //Create the Scene & Action-Event Handlers for buttons, textfield inputs, etc.
-	  public Settings(Stage primaryStage){
+      public Settings(){
 
-	  }
+        //[DEBUG!!]
+          System.out.println("Constructing Settings Object");
+
+
+//[LEFT OFF HERE!!]
+
+        //Construct the Scene here & Assign it
+        
+
+        //[Buttons]
+        //----------------------------------------
+
+        //----------------------------------------
+
+
+        //[MediaPlayer]
+        //----------------------------------------
+
+        //----------------------------------------
+
+
+        //[Alignments]
+        //----------------------------------------
+
+        //----------------------------------------
+
+
+        //Assign the Scene
+          //Code here...
+
+      }
 
   //---------------------------------------------------------------------------------
 
-*/
 
   //[Methods]
-  //--------------------------------------------
+  //-----------------------------------------------------------------
 
-  //--------------------------------------------
+    //Method to Display the Window for the Settings Page
+      public void DisplaySettingsWindow(){ settingsStage.show(); }
+
+  //-----------------------------------------------------------------
 
 }
