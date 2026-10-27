@@ -69,6 +69,7 @@ public class Tutorials{
 
         //[Stage]
           tutorialsStage = new Stage();
+            tutorialsStage.setTitle("Tutorial Videos");
 
 
         //Construct the Scene here & Assign it
@@ -76,7 +77,7 @@ public class Tutorials{
 
         //[Labels]
         //-----------------------------------------------------------------------
-          Label mainText = new Label("Settings");
+          Label mainText = new Label("Tutorials");
             mainText.getStyleClass().add("welcomeHeader0");
         //-----------------------------------------------------------------------
 
@@ -103,7 +104,7 @@ public class Tutorials{
 
 
         //Assign the Scene & set it's CSS
-          tutorialsScene = new Scene(mainText, 800, 800);
+          tutorialsScene = new Scene(finalAlignment, 800, 800);
             tutorialsScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 
         //Set the Scene in the Stage
@@ -114,11 +115,14 @@ public class Tutorials{
 
 
   //[Methods]
-  //----------------------------------------------------------------------------------
+  //--------------------------------------------------------------------------------------------------
 
     //Method to Display the Window for the Tutorials Page
       public void DisplayTutorialsWindow(){ tutorialsStage.show(); }
 
-  //----------------------------------------------------------------------------------
+    //Method to close the Window for the Tutorials Page (does nothing if nothing is being shown)
+      public void CloseTutorialsWindow(){ if(tutorialsStage.isShowing()){ tutorialsStage.close(); } }
+
+  //--------------------------------------------------------------------------------------------------
 
 }

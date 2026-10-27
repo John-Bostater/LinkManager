@@ -24,7 +24,7 @@
  - Stress test Staging Changes & Saving them (I don't think there are any, but an unknown Edge Case could exist)
 
   - Work on Memory Freeing/Optimization, may try method with only using one LinkFolder Object & 1 MainPage Object too
-    [no success in previous attempts, version now works fine, just could be optomized better]
+    [no success in previous attempts, version now works fine, just could be optimized better]
 
 
 [NEW IDEA(S)]
@@ -143,7 +143,7 @@ public class LinkFolder{
   //-------------------------------------------------------------------------------------------------------
 
     //Create the Scene & Action-Event Handlers for buttons, textfield inputs, etc.
-      public LinkFolder(Stage primaryStage, MainPage mainPageObject){
+      public LinkFolder(Stage primaryStage, MainPage mainPageObject, Tutorials tutorialsObject, Settings settingsObject){
 
         //[DEBUG!!]
           System.out.println("LinkFolder Constructor Called");
@@ -159,8 +159,15 @@ public class LinkFolder{
           undoLinesLinkFolderFileArray = new ArrayList<ArrayList<String>>();
           updatedLinesLinkFolderFile = new ArrayList<>();
 
-        //Set the MainPage Object (let's us Exit the Scene)
+        //Assign Objects
           this.mainPageObject = mainPageObject;
+          this.tutorialsObject = tutorialsObject;
+          this.settingsObject = settingsObject;
+
+
+        //[DEBUG!!]
+          System.out.println(String.format("Object Existences: %s %s %s", (this.mainPageObject != null), (this.tutorialsObject != null), (this.settingsObject != null)));
+
 
         //Define the FilePath
           pausedLinksFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\PausedLinks.txt", System.getProperty("user.name"));
@@ -2770,12 +2777,8 @@ public class LinkFolder{
           changesAlertLabel = null;
           primeStage = null;
           this.mainPageObject = null;
-
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//  Clear the references to the  [Tutorials]  &  [Settings] Objects
-
+          this.tutorialsObject = null;
+          this.settingsObject = null;
 
       }
 

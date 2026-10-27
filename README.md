@@ -1,7 +1,7 @@
 # **LinkManager**
-This Application will allow a user to manage website & local app link(s) by saving them to 'Folders' in which they can open either one link or all of them quickly
-(This will use the user's default browser)
-<br> **[Windows OS only]**
+**[Windows OS only]** <br> 
+This Application will allow a user to manage website & local app link(s) by saving them to 'LinkFolders' where they can be quickly opened via shortcuts on the user's Desktop.
+(Any Weblinks opened will use the user's default browser set through Windows)
 
 <br>
 
@@ -19,6 +19,8 @@ The Desktop application will allow users to:
 	The Desktop Shortcut will respect the Day(s) of the week each link is set to open on.
 
 - Runs Completely **Locally** no connected services & therefore no network usage.
+
+- Keyboard Shortcuts: &nbsp; [Keybinds.md](Keybinds.md)
 
 <br>
 

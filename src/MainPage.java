@@ -173,8 +173,13 @@ public class MainPage{
 			//[Set/Use the Stage for this Object]
 				if(primeStage == null){ primeStage = primaryStage; }
 
+			//Create the Tutorials and Settings Objects (if they are null)
+				if(tutorialsObject == null){ tutorialsObject = new Tutorials(); }
+					if(settingsObject == null){ settingsObject = new Settings(); }
+
+
 			//Create the LinkFolder Object if it does not already exist	
-				if(linkFolder == null){ System.out.println("Creating New LinkFolder!"); linkFolder = new LinkFolder(primeStage, this); }
+				if(linkFolder == null){ System.out.println("Creating New LinkFolder!"); linkFolder = new LinkFolder(primeStage, this, tutorialsObject, settingsObject); }
 
 
 			//[Labels]
@@ -198,7 +203,7 @@ public class MainPage{
 		
 				//3 pathways of navigation
 					Button continueBtn = new Button("Continue");
-					Button tutorialBtn = new Button("Tutorial");
+					Button tutorialBtn = new Button("Tutorials");
 					Button exitBtn = new Button("Exit");
 
 			//=============================================================================================
@@ -240,11 +245,98 @@ public class MainPage{
 				
 			//Action Event Handling  {Welcome Page}
 			//================================================================================================================
-				
+
+				//Handling for when the primary stage closes
+					primeStage.setOnHidden(event -> {
+
+//[NEW!!]
+						//Call Close the windows for (Settings) & (Tutorials)
+							if(settingsObject != null & tutorialsObject != null){ tutorialsObject.CloseTutorialsWindow(); settingsObject.CloseSettingsWindow(); }
+
+						//Collect the path to the  PausedLinks  String
+							String pausedLinksDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\PausedLinks.txt", System.getProperty("user.name"));
+
+
+						//(Parse Backup-LinkFolders (if it exists) and remove any Deleted LinkFolder(s) links from:  PausedLinks.txt
+							if(Files.exists(Path.of(backupFolderDirString)) && Files.exists(Path.of(pausedLinksDirString))){
+
+
+								//Collect the name of each Deleted LinkFolder Dir and use it to remove links from:  PausedLinks.txt  (if any exist)
+									try{
+
+										//Collect all the lines of the  PausedLinks  file
+											String[] pausedLinksLines = Files.readAllLines(Path.of(pausedLinksDirString)).toArray(new String[0]);
+
+										//Gather all the Deleted LinkFolders
+											File[] listOfDeletedLinkFolders = new File(backupFolderDirString).listFiles();
+
+
+										//Parse all of the LinkFolders/Files
+											for(File parsedFile : listOfDeletedLinkFolders){
+
+
+												//ArrayList containing the editedStrings  (this will be converted to a String Array and update:  pausedLinksLines  )
+													//	The ArrayList will do this via   pausedLinksLines = updatedLinesPausedLinks.toArray(new String[0]);
+													ArrayList<String> updatedLinesPausedLinks = new ArrayList<>();
+
+
+												//Continue if the parsed file is a .txt
+												//  Split the name @ .txt & use to gather the name w/o .txt via index 0
+													if(parsedFile.getName().contains(".txt")){
+
+														//Open:  PausedLinks.txt  collect strings into  ArrayList<String>  skip over/DONT collect  links/strings  with the  parsedFile's  name
+															String deletedLinkFolderName = parsedFile.getName().split(".txt")[0];
+
+
+														//Parse over all the lines of  PausedLinks.txt, collect all lines that do NOT contain the string 'deletedLinkFolderName' to  updatedLinesPausedLinks
+														//	this is found at:  parsedLine.split("\t")[2]
+															for(String parsedLine : pausedLinksLines){
+
+
+																//If the Paused Link does NOT contain: deletedLinkFolderName  collect
+																	if(!parsedLine.split("\t")[2].equals(deletedLinkFolderName)){ updatedLinesPausedLinks.add(parsedLine); }
+
+																//Else, omitt the line parsed (contains PAUSED Link from Delted LinkFolder	)
+
+															}
+
+
+														//Lines have been collected, updated  [pausedLinksLines]  with the  [updatedLinesPausedLinks]
+														//	This way we can loop again with the updated data to remove anymore deleted/removed LinkFolder's Links
+															pausedLinksLines = updatedLinesPausedLinks.toArray(new String[0]);
+
+													}
+
+												//Else, do nothing
+
+											}
+
+
+										//Rewrite the  Text back into PausedLinks.txt
+										//  PausedLinks.txt  will either be modified or unchanged depending on if any Paused Links have been removed or not
+											Files.writeString(Path.of(pausedLinksDirString), String.join("\n", pausedLinksLines));
+
+										//[DEBUG!!]
+											System.out.println("\nPausedLinks.txt has been either [Modified] or [Unchanged]");
+
+									}
+
+								//Catch Errors with File IO
+									catch(Exception e){ System.out.println("!Error Sourcing Backup-LinkFolders to remove links of: " + e); }						
+
+							}
+
+						//Delete the Backup LinkFolders (a user has exited/ended the program)
+							DeleteBackupLinkFolders();
+
+					});
+
 				//Load the scene for the LinkFolder Manager
 					continueBtn.setOnAction(e -> { LoadMainPage(); }); 
 				
-				
+				//Load the Tutorials Window				
+					tutorialBtn.setOnAction(e -> { if(tutorialsObject != null){ tutorialsObject.DisplayTutorialsWindow(); } });
+
 				//End the program (More of a debug thing but why not keep it)
 					exitBtn.setOnAction(e -> {
 		
@@ -425,7 +517,7 @@ public class MainPage{
 								if(linkFolder != null){ manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
 
 							//Same as above but for error handling
-								else if(linkFolder == null){ System.out.println("Creating New LinkFolder!!"); linkFolder = new LinkFolder(primeStage, this); manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
+								else if(linkFolder == null){ System.out.println("Creating New LinkFolder!!"); linkFolder = new LinkFolder(primeStage, this, tutorialsObject, settingsObject); manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
 
 							}
 
@@ -631,7 +723,7 @@ public class MainPage{
 
 									//Create a new LinkFolder if necessary
 									//	Diagnostic
-										if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!"); linkFolder = new LinkFolder(primeStage, this); }
+										if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!"); linkFolder = new LinkFolder(primeStage, this, tutorialsObject, settingsObject); }
 
 
 									//Corrupt File Catch
@@ -714,7 +806,7 @@ public class MainPage{
 						Button manageLinkFoldersBtn = new Button("Manage & edit Link Folder(s)");
 
 					//[Button For More Tutorials/More Information]
-						Button moreInfoBtn = new Button("Tutorials & More Information");
+						Button tutorialBtn0 = new Button("Tutorials");
 
 //[TO DO!!]
 //	Put a button here to display information & links to myself & my work! '
@@ -731,7 +823,7 @@ public class MainPage{
 					//Set the CSS for the Labels
 						createLinkFolderBtn.getStyleClass().add("regularButton");
 						manageLinkFoldersBtn.getStyleClass().add("regularButton");
-						moreInfoBtn.getStyleClass().add("regularButton");
+						tutorialBtn0.getStyleClass().add("regularButton");
 						settingsBtn.getStyleClass().add("regularButton");
 						closeBtn.getStyleClass().add("exitButton1");
 
@@ -776,11 +868,18 @@ public class MainPage{
 
 						});
 
-					//Call the Method:  OpenLinkFolder(String linkFolderPath)
+
+					//[Tutorials]
+						tutorialBtn0.setOnAction(e -> { if(tutorialsObject != null){ tutorialsObject.DisplayTutorialsWindow(); } });
+
+
+					//[Settings]
+						settingsBtn.setOnAction(e -> { if(settingsObject != null){ settingsObject.DisplaySettingsWindow(); } });
 
 
 					//Go Back (Set all of the global Objects to 'null' and go back)
 						closeBtn.setOnAction(e -> { primeStage.close(); });
+
 				//======================================================================================
 
 
@@ -798,7 +897,7 @@ public class MainPage{
 				//============================================================================
 
 					//[VBox for ordering buttons, text, etc.]
-						buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, moreInfoBtn, settingsBtn, closeBtn);
+						buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, tutorialBtn0, settingsBtn, closeBtn);
 							//Align the vbox elements to be in the center
 								buttonBox.setAlignment(Pos.CENTER);
 
@@ -928,7 +1027,7 @@ public class MainPage{
 
 									//Create a new LinkFolder if necessary
 									//	Diagnostic
-										if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!!"); linkFolder = new LinkFolder(primeStage, this); }
+										if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!!"); linkFolder = new LinkFolder(primeStage, this, tutorialsObject, settingsObject); }
 
 									//Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
 										try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); rowSelectedToOpen = -1; }
@@ -986,87 +1085,6 @@ public class MainPage{
 
 						});
 
-
-					//Handling for when the primary stage closes
-						primeStage.setOnHidden(event -> {
-
-							//Collect the path to the  PausedLinks  String
-								String pausedLinksDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\PausedLinks.txt", System.getProperty("user.name"));
-
-
-							//(Parse Backup-LinkFolders (if it exists) and remove any Deleted LinkFolder(s) links from:  PausedLinks.txt
-								if(Files.exists(Path.of(backupFolderDirString)) && Files.exists(Path.of(pausedLinksDirString))){
-
-
-									//Collect the name of each Deleted LinkFolder Dir and use it to remove links from:  PausedLinks.txt  (if any exist)
-										try{
-
-											//Collect all the lines of the  PausedLinks  file
-												String[] pausedLinksLines = Files.readAllLines(Path.of(pausedLinksDirString)).toArray(new String[0]);
-
-											//Gather all the Deleted LinkFolders
-												File[] listOfDeletedLinkFolders = new File(backupFolderDirString).listFiles();
-
-
-											//Parse all of the LinkFolders/Files
-												for(File parsedFile : listOfDeletedLinkFolders){
-
-
-													//ArrayList containing the editedStrings  (this will be converted to a String Array and update:  pausedLinksLines  )
-														//	The ArrayList will do this via   pausedLinksLines = updatedLinesPausedLinks.toArray(new String[0]);
-														ArrayList<String> updatedLinesPausedLinks = new ArrayList<>();
-
-
-													//Continue if the parsed file is a .txt
-													//  Split the name @ .txt & use to gather the name w/o .txt via index 0
-														if(parsedFile.getName().contains(".txt")){
-
-															//Open:  PausedLinks.txt  collect strings into  ArrayList<String>  skip over/DONT collect  links/strings  with the  parsedFile's  name
-																String deletedLinkFolderName = parsedFile.getName().split(".txt")[0];
-
-
-															//Parse over all the lines of  PausedLinks.txt, collect all lines that do NOT contain the string 'deletedLinkFolderName' to  updatedLinesPausedLinks
-															//	this is found at:  parsedLine.split("\t")[2]
-																for(String parsedLine : pausedLinksLines){
-
-
-																	//If the Paused Link does NOT contain: deletedLinkFolderName  collect
-																		if(!parsedLine.split("\t")[2].equals(deletedLinkFolderName)){ updatedLinesPausedLinks.add(parsedLine); }
-
-																	//Else, omitt the line parsed (contains PAUSED Link from Delted LinkFolder	)
-
-																}
-
-
-															//Lines have been collected, updated  [pausedLinksLines]  with the  [updatedLinesPausedLinks]
-															//	This way we can loop again with the updated data to remove anymore deleted/removed LinkFolder's Links
-																pausedLinksLines = updatedLinesPausedLinks.toArray(new String[0]);
-
-														}
-
-													//Else, do nothing
-
-												}
-
-
-											//Rewrite the  Text back into PausedLinks.txt
-											//  PausedLinks.txt  will either be modified or unchanged depending on if any Paused Links have been removed or not
-												Files.writeString(Path.of(pausedLinksDirString), String.join("\n", pausedLinksLines));
-
-											//[DEBUG!!]
-												System.out.println("\nPausedLinks.txt has been either [Modified] or [Unchanged]");
-
-										}
-
-									//Catch Errors with File IO
-										catch(Exception e){ System.out.println("!Error Sourcing Backup-LinkFolders to remove links of: " + e); }						
-
-								}
-
-							//Delete the Backup LinkFolders (a user has exited/ended the program)
-								DeleteBackupLinkFolders();
-
-						});
 
 				//==============================================================================================================================
 
@@ -1145,7 +1163,7 @@ public class MainPage{
 
 							//Create a new LinkFolder if necessary
 							//	Diagnostic
-								if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!!!"); linkFolder = new LinkFolder(primeStage, this); }
+								if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!!!"); linkFolder = new LinkFolder(primeStage, this, tutorialsObject, settingsObject); }
 
 							//Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
 								try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); }

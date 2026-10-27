@@ -7,6 +7,8 @@
 [Description]:
 	Settings Page/Object for allowing a user to edit certain program behaviors as they see fit
 
+  This Object will Display a Window For Adjusting Settings while also managing settings values via  getters and setters
+    Data values can be called/seen from  LinkFolder.java and MainPage.java
 
 [IDEAS FOR SETTINGS]
 
@@ -16,7 +18,7 @@
 
  - Open the settings page as a secondary window (use another Stage for it)
 
- - Have public methods for  getting/returning  a user's specific setting(s) value:  i.e. return  [true/false] for  'Fullscreen', etc.
+ - Have public methods for  getting/returning  a user's specific setting(s) value:  i.e. return  [true/false] for  'Fullscreen', NightMode, etc.
 
 */
 
@@ -74,6 +76,10 @@ public class Settings{
         //[DEBUG!!]
           System.out.println("Constructing Settings Object");
 
+        //[Stage]
+          settingsStage = new Stage();
+            settingsStage.setTitle("Settings");
+
 
 //[LEFT OFF HERE!!]
 
@@ -94,13 +100,20 @@ public class Settings{
 
 
         //[Alignments]
-        //----------------------------------------
+        //------------------------------------------------------------------------------
 
-        //----------------------------------------
+          //Main/Final Vertical Alignment
+            VBox finalAlignment = new VBox(5, mainText);
+
+        //------------------------------------------------------------------------------
 
 
-        //Assign the Scene
-          //Code here...
+        //Assign the Scene & set it's CSS
+          settingsScene = new Scene(finalAlignment, 800, 800);
+            settingsScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+
+        //Set the Scene in the Stage
+          settingsStage.setScene(settingsScene);
 
       }
 
@@ -108,11 +121,14 @@ public class Settings{
 
 
   //[Methods]
-  //-----------------------------------------------------------------
+  //-----------------------------------------------------------------------------------------------------
 
     //Method to Display the Window for the Settings Page
       public void DisplaySettingsWindow(){ settingsStage.show(); }
 
-  //-----------------------------------------------------------------
+    //Method to close the Window for the Settings Page (does nothing if nothing is being shown)
+      public void CloseSettingsWindow(){ if(settingsStage.isShowing()){ settingsStage.close(); } }
+
+  //-----------------------------------------------------------------------------------------------------
 
 }

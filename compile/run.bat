@@ -9,6 +9,10 @@ REM [Description]: Test run of the program using the [bin] directory & the javaf
 
 
 
+REM Create the Directory for binary C# Files (if it DNE already)
+if not exist executables mkdir executables
+
+
 REM Recompile all of the executables (in case of any changes or updates)
 REM call compileAllExecutables.bat
 
