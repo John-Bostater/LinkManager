@@ -28,7 +28,7 @@ copy Styles.css ..\bin\Styles.css >nul
 
 
 REM Create Class(s)/Object(s) of specified .java file(s), place into [bin] of LinkManager
-javac -Xlint:unchecked -Xlint:deprecation --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml -d "C:\Users\%USERNAME%\CodingWorkSpace\LinkManager\bin" Main.java
+javac -Xlint:unchecked -Xlint:deprecation --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml,javafx.media -d "C:\Users\%USERNAME%\CodingWorkSpace\LinkManager\bin" Main.java
 
    
 REM Navigate to the bin directory/folder  {Assuming we are in \src}
@@ -36,10 +36,10 @@ cd .. & cd bin
 
 
 REM [Program Execution W/ Garbage Collection Logs]
-REM java -Xlog:gc* --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml -verbose:gc Main
+REM java -Xlog:gc* --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml,javafx.media -verbose:gc Main
 
 REM [Regular Program Execution]
-java --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml -verbose:gc Main
+java --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml,javafx.media -verbose:gc Main
 
 
 REM Navigate back to the Main Directory: LinkManager

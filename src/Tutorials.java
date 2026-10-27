@@ -67,11 +67,19 @@ public class Tutorials{
         //[DEBUG!!]
           System.out.println("Constructing Tutorials Object");
 
+        //[Stage]
+          tutorialsStage = new Stage();
 
-//[LEFT OFF HERE!!]
 
         //Construct the Scene here & Assign it
         
+
+        //[Labels]
+        //-----------------------------------------------------------------------
+          Label mainText = new Label("Settings");
+            mainText.getStyleClass().add("welcomeHeader0");
+        //-----------------------------------------------------------------------
+
 
         //[Buttons]
         //----------------------------------------
@@ -86,14 +94,20 @@ public class Tutorials{
 
 
         //[Alignments]
-        //----------------------------------------
+        //------------------------------------------------------------------------------
 
-        //----------------------------------------
+          //Main/Final Vertical Alignment
+            VBox finalAlignment = new VBox(5, mainText);
+
+        //------------------------------------------------------------------------------
 
 
-        //Assign the Scene
-          //Code here...
+        //Assign the Scene & set it's CSS
+          tutorialsScene = new Scene(mainText, 800, 800);
+            tutorialsScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 
+        //Set the Scene in the Stage
+          tutorialsStage.setScene(tutorialsScene);
       }
 
   //---------------------------------------------------------------------------------
