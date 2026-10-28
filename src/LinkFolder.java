@@ -23,14 +23,20 @@
 
  - Stress test Staging Changes & Saving them (I don't think there are any, but an unknown Edge Case could exist)
 
-  - Work on Memory Freeing/Optimization, may try method with only using one LinkFolder Object & 1 MainPage Object too
-    [no success in previous attempts, version now works fine, just could be optimized better]
+ - Work on Memory Freeing/Optimization, may try method with only using one LinkFolder Object & 1 MainPage Object too
+   [no success in previous attempts, version now works fine, just could be optimized better]
+
+ - When a user selects a row display its 'Name'/Tag in the InputFieldBox? or find another location in which we can display the tagged names 
+    ALSO  allow a user to add & edit tags/names to Links  (allows a user to differentiate between links)
+      Default Links will be named  ( "LinkN"   where N = a number)
+
+    ^ ALLOW A USER TO CHANGE THE COLOR OF THE TEXT VIA THE SETTINGS!!
 
 
 [NEW IDEA(S)]
 
  - If a user tries to enter an invalid link, prevent them  (do this via WindowLess run? that would be the easiest way)
-      do this under the Action-event handler for:  saveButton.setOnAction
+    do this under the Action-event handler for:  saveButton.setOnAction
 
 */
 
@@ -77,7 +83,7 @@ public class LinkFolder{
       private Scene linkFolderScene, unsavedChangesScene;
 
     //Labels
-      private Label mainTitle, changesAlertLabel, editableStatusLabel;
+      private Label mainTitle, changesAlertLabel, editableStatusLabel, linkNameLabel;
 
     //TableView/SpreadSheet
       private TableView<Object[]> linkFolderSpreadSheet;
@@ -122,14 +128,6 @@ public class LinkFolder{
     //[HashMap]
       private HashMap<String, String> updatedPausedLinksMap;
 
-
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//  Assign these & Implement them, find a way to destroy references?
-//    These will be assigned when passed to the  LinkFolder(s)  Constructor!!
-
-//[NEW!!]
     //[Settings Object]
       private Settings settingsObject;
 
@@ -193,6 +191,13 @@ public class LinkFolder{
           //[Editable Link(s) Status Label]
             editableStatusLabel = new Label("Off");
               editableStatusLabel.getStyleClass().add("editableStatusLabelOff");
+
+//[LEFT OFF HERE!!]
+
+//[NEW!!]
+          //Display the Link(s) name/tag
+            linkNameLabel = new Label("LINK NAME HERE!!");
+              linkNameLabel.getStyleClass().add("linkNameLabel");
 
         //=======================================================================
 
@@ -1770,8 +1775,14 @@ public class LinkFolder{
         //Define & set the scene
         //==============================================================================================================================
 
+//[LEFT OFF HERE!!]
+
           //[VBox for ordering all of the Scene Items/Objects]
-            VBox finalAlignment = new VBox(20, mainTitle, changesAlertLabel, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, goBackButton);
+//[OLD!!]
+//            VBox finalAlignment = new VBox(20, mainTitle, changesAlertLabel, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, goBackButton);
+//[NEW!!]
+//            VBox finalAlignment = new VBox(20, mainTitle, changesAlertLabel, functionalityButtonBox, linkNameLabel, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, goBackButton);
+            VBox finalAlignment = new VBox(20, mainTitle, changesAlertLabel, functionalityButtonBox, linkFolderSpreadSheet, linkNameLabel, inputFieldBox, bottomButtonAlign, goBackButton);
               //Align the vbox elements to be in the center
                 finalAlignment.setAlignment(Pos.CENTER);
                 

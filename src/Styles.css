@@ -52,6 +52,16 @@
 }
 
 
+.linkNameLabel{
+
+	-fx-font-size: 12px;
+	-fx-text-fill: white;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+
+}
+
+
 /*[Inputs]
 *****************************************************************/
 

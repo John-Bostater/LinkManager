@@ -77,21 +77,40 @@ public class Tutorials{
 
         //[Labels]
         //-----------------------------------------------------------------------
+
           Label mainText = new Label("Tutorials");
             mainText.getStyleClass().add("welcomeHeader0");
+
         //-----------------------------------------------------------------------
 
 
         //[Buttons]
-        //----------------------------------------
+        //-----------------------------------------------------------------------
 
-        //----------------------------------------
+        //-----------------------------------------------------------------------
 
 
         //[MediaPlayer]
-        //----------------------------------------
+        //-----------------------------------------------------------------------
 
-        //----------------------------------------
+        //-----------------------------------------------------------------------
+
+
+        //[Action-Event Handling]
+        //------------------------------------------------------------------------------------------------------
+
+          //[Stage Handling]
+            tutorialsStage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+
+              //[Ctrl + Q]: Leave the Page
+                if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ tutorialsStage.close(); }
+
+              //[Escape]: Leave the Page  (if nothing is already opened)
+                else if(keyPressed.getCode() == KeyCode.ESCAPE){ tutorialsStage.close(); }
+
+            });
+
+        //------------------------------------------------------------------------------------------------------
 
 
         //[Alignments]
@@ -99,6 +118,7 @@ public class Tutorials{
 
           //Main/Final Vertical Alignment
             VBox finalAlignment = new VBox(5, mainText);
+              finalAlignment.getStyleClass().add("buttonAlign");
 
         //------------------------------------------------------------------------------
 

@@ -73,15 +73,10 @@ public class Settings{
     //Create the Scene & Action-Event Handlers for buttons, textfield inputs, etc.
       public Settings(){
 
-        //[DEBUG!!]
-          System.out.println("Constructing Settings Object");
-
         //[Stage]
           settingsStage = new Stage();
             settingsStage.setTitle("Settings");
 
-
-//[LEFT OFF HERE!!]
 
         //Construct the Scene here & Assign it
 
@@ -94,9 +89,26 @@ public class Settings{
 
 
         //[Buttons]
-        //----------------------------------------
+        //-----------------------------------------------------------------------
 
-        //----------------------------------------
+        //-----------------------------------------------------------------------
+
+
+        //[Action-Event Handling]
+        //-----------------------------------------------------------------------------------------------------
+
+          //[Stage Handling]
+            settingsStage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+
+              //[Ctrl + Q]: Leave the Page
+                if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ settingsStage.close(); }
+
+              //[Escape]: Leave the Page  (if nothing is already opened)
+                else if(keyPressed.getCode() == KeyCode.ESCAPE){ settingsStage.close(); }
+
+            });
+
+        //-----------------------------------------------------------------------------------------------------
 
 
         //[Alignments]
@@ -104,6 +116,7 @@ public class Settings{
 
           //Main/Final Vertical Alignment
             VBox finalAlignment = new VBox(5, mainText);
+              finalAlignment.getStyleClass().add("buttonAlign");
 
         //------------------------------------------------------------------------------
 
