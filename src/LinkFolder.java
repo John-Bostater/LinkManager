@@ -128,6 +128,7 @@ public class LinkFolder{
     //[HashMap]
       private HashMap<String, String> updatedPausedLinksMap;
 
+
     //[Settings Object]
       private Settings settingsObject;
 
@@ -192,9 +193,6 @@ public class LinkFolder{
             editableStatusLabel = new Label("Off");
               editableStatusLabel.getStyleClass().add("editableStatusLabelOff");
 
-//[LEFT OFF HERE!!]
-
-//[NEW!!]
           //Display the Link(s) name/tag
             linkNameLabel = new Label("LINK NAME HERE!!");
               linkNameLabel.getStyleClass().add("linkNameLabel");
@@ -1781,8 +1779,7 @@ public class LinkFolder{
 //[OLD!!]
 //            VBox finalAlignment = new VBox(20, mainTitle, changesAlertLabel, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, goBackButton);
 //[NEW!!]
-//            VBox finalAlignment = new VBox(20, mainTitle, changesAlertLabel, functionalityButtonBox, linkNameLabel, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, goBackButton);
-            VBox finalAlignment = new VBox(20, mainTitle, changesAlertLabel, functionalityButtonBox, linkFolderSpreadSheet, linkNameLabel, inputFieldBox, bottomButtonAlign, goBackButton);
+            VBox finalAlignment = new VBox(20, mainTitle, linkNameLabel, changesAlertLabel, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, goBackButton);
               //Align the vbox elements to be in the center
                 finalAlignment.setAlignment(Pos.CENTER);
                 
@@ -2444,6 +2441,15 @@ public class LinkFolder{
           }
 
       }
+
+
+//[LEFT OFF HERE!!!]
+
+//[TO DO!!!]
+//  Update the:  linkNameLabel   according to which row is currently selected!!, use  data\LinkNames\<LinkFolderName>-LinkNames.txt
+
+//[ANOTHER TO DO!!!]
+//  If a user renames the  LinkFolder we need to also rename/copy  data\LinkNames\<LinkFolderName>-LinkNames.txt  to  data\LinkNames\<NEWLinkFolderName>-LinkNames.txt
 
 
     //Method to Highlight the given row's LinkFolderSpreadSheet

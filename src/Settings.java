@@ -78,7 +78,7 @@ public class Settings{
             settingsStage.setTitle("Settings");
 
 
-        //Construct the Scene here & Assign it
+        //Construct the Settings Scene here & Assign it
 
 
         //[Labels]

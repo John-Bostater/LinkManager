@@ -144,18 +144,11 @@ public class MainPage{
 			private short numberOfPages = 0;
 
 
-//[LEFT OFF HERE!!]
+		//[Settings Object]
+			private Settings settingsObject;
 
-//[TO DO!!]
-//	Create these Objects in the MainPage(s) constructor
-
-
-//[NEW!!]
-			//[Settings Object]
-				private Settings settingsObject;
-
-			//[Tutorials Object]
-				private Tutorials tutorialsObject;
+		//[Tutorials Object]
+			private Tutorials tutorialsObject;
 
   //-------------------------------------------------------------------------------------------------------------
 
@@ -249,7 +242,6 @@ public class MainPage{
 				//Handling for when the primary stage closes
 					primeStage.setOnHidden(event -> {
 
-//[NEW!!]
 						//Call Close the windows for (Settings) & (Tutorials)
 							if(settingsObject != null & tutorialsObject != null){ tutorialsObject.CloseTutorialsWindow(); settingsObject.CloseSettingsWindow(); }
 
@@ -440,7 +432,6 @@ public class MainPage{
 				//	If the TextArea contains the default text, clear it
 					linkFolderNameTxtBox.setOnMouseClicked(e -> { if(linkFolderNameTxtBox.getText().contains("LinkFolder" + lastLinkFolderNum)){ linkFolderNameTxtBox.clear(); } });
 
-//[NEW!!]
 				//Focus Handler for the LinkFolderName Box (selecting a link willl )
 					linkFolderNameTxtBox.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {
 
@@ -961,7 +952,6 @@ public class MainPage{
 
 								}
 
-//[NEW!!]
 							//Move the user to the Page for 
 								else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.A){
 
@@ -1210,16 +1200,7 @@ public class MainPage{
 												numRowsForDeletion++;
 
 											//Create the Back-Up directory if it does not already exist
-												if(!Files.exists(Path.of(backupFolderDirString))){
-
-
-												//[DEBUG!!]
-													System.out.println("Creating  BACKUP-LINKFOLDER  Directory, since it DNE");
-
-												//Create the Directory
-													Files.createDirectory(Path.of(backupFolderDirString));
-
-											}
+												if(!Files.exists(Path.of(backupFolderDirString))){ Files.createDirectory(Path.of(backupFolderDirString)); }
 										
 
 											//Try & remove the name from the Stack if it already exists (does nothing if it DNE)
@@ -1239,6 +1220,17 @@ public class MainPage{
 
 											//Check if the LinkFolder exists, move it if so
 												if(Files.exists(Path.of(desktopShortcutPath))){ Files.move( Path.of(desktopShortcutPath), Path.of(backupFolderDirString, parsedRow[0] + ".lnk"), StandardCopyOption.REPLACE_EXISTING ); }
+
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!!]
+//  Check if:  data\LinkNames\<LinkFolderName>-LinkNames.txt  exists
+//  	IF It DOES, move the file to:  Backup-LinkFolders  (ready for deletion, can be restored with 'Undo' button)
+
+//[NEW!!]
+											//Check if the [LinkNames.txt] for the LinkFolder exists! ('delete'/move it if so)
+												//Code here...
 
 										}
 
@@ -1369,50 +1361,61 @@ public class MainPage{
 						});
 
 
-				//[Undo Deleted Folders]
-					undoDeletionButton.setOnAction(e -> {
+					//[Undo Deleted Folders]
+						undoDeletionButton.setOnAction(e -> {
 
-						//[Return check]  No LinkFolder's have been deleted  or the LinkFolder we are to bring back DNE
-							if(deletedLinkFoldersStack.size() == 0 || !Files.exists(Path.of(backupFolderDirString + deletedLinkFoldersStack.peek() + ".txt")) )
-								{ System.out.println("No Deleted LinkFolder(s) to Bring Back! [Undo]"); return; }
-
-
-						//[File-Moving attempt]  moving the  'Deleted LinkFolder'  from  BACKUP  to  LinkFolders
-							try{
-
-								//Gather the name by popping the stack
-									String linkFolderName = deletedLinkFoldersStack.pop();
+							//[Return check]  No LinkFolder's have been deleted  or the LinkFolder we are to bring back DNE
+								if(deletedLinkFoldersStack.size() == 0 || !Files.exists(Path.of(backupFolderDirString + deletedLinkFoldersStack.peek() + ".txt")) )
+									{ System.out.println("No Deleted LinkFolder(s) to Bring Back! [Undo]"); return; }
 
 
-								//Pop the Deleted LinkFolder(s) one-by-one from the stack containing Deleted/Moved LinkFolder path(s)
-								//	Peek the Name the first time, then pop to both read & remove
-									Files.move( Path.of(backupFolderDirString + linkFolderName + ".txt"), Path.of(linkFolderDirString + linkFolderName + ".txt"), StandardCopyOption.REPLACE_EXISTING );
+							//[File-Moving attempt]  moving the  'Deleted LinkFolder'  from  BACKUP  to  LinkFolders
+								try{
+
+									//Gather the name by popping the stack
+										String linkFolderName = deletedLinkFoldersStack.pop();
 
 
-								//Check if the LinkFolder has a Shortcut reference (delete/move it if so)
-							
-								//String holding reference to the desktop shortcut (if it exists)
-									String destFolder = String.format("C:\\Users\\%s\\OneDrive\\Desktop\\%s.lnk", System.getProperty("user.name"), linkFolderName);
-
-								//Check if the LinkFolder exists, move it if so
-									if(Files.exists(Path.of(backupFolderDirString, linkFolderName + ".lnk"))){ Files.move( Path.of(backupFolderDirString, linkFolderName + ".lnk"), Path.of(destFolder), StandardCopyOption.REPLACE_EXISTING ); }
-
-							}
-
-						//[Catch Errors]
-							catch(Exception undoError){ System.out.println("Error trying to restore a deleted LinkFolder: " + undoError); return; }
+									//Pop the Deleted LinkFolder(s) one-by-one from the stack containing Deleted/Moved LinkFolder path(s)
+									//	Peek the Name the first time, then pop to both read & remove
+										Files.move( Path.of(backupFolderDirString + linkFolderName + ".txt"), Path.of(linkFolderDirString + linkFolderName + ".txt"), StandardCopyOption.REPLACE_EXISTING );
 
 
-						//Delete existing data from the TableView	(as we are going to repopulate with updated data)
-							linkFolderSpreadSheet.getItems().clear();
+									//Check if the LinkFolder has a Shortcut reference (delete/move it if so)
+								
+									//String holding reference to the desktop shortcut (if it exists)
+										String destFolder = String.format("C:\\Users\\%s\\OneDrive\\Desktop\\%s.lnk", System.getProperty("user.name"), linkFolderName);
 
-						//Refresh the LinkFolderSpreadSheet (clears up any selected buttons/rows)
-							linkFolderSpreadSheet.refresh();
+									//Check if the LinkFolder exists, move it if so
+										if(Files.exists(Path.of(backupFolderDirString, linkFolderName + ".lnk"))){ Files.move( Path.of(backupFolderDirString, linkFolderName + ".lnk"), Path.of(destFolder), StandardCopyOption.REPLACE_EXISTING ); }
 
-						//Update the contents of the TableView
-							PopulateLinkFolderSpreadSheet();
 
-					});
+//[LEFT OFF HERE!!]
+
+//[TO DO!!!]
+//  IF  <LinkFolderName>-LinkNames.txt  exists within the backup(s)  move it back to  data\LinkNames\<LinkFolderName>-LinkNames.txt
+//  	IF It DOES, move the file to:  Backup-LinkFolders
+
+//[NEW!!]
+									//Description here..
+										//Code here..
+
+								}
+
+							//[Catch Errors]
+								catch(Exception undoError){ System.out.println("Error trying to restore a deleted LinkFolder: " + undoError); return; }
+
+
+							//Delete existing data from the TableView	(as we are going to repopulate with updated data)
+								linkFolderSpreadSheet.getItems().clear();
+
+							//Refresh the LinkFolderSpreadSheet (clears up any selected buttons/rows)
+								linkFolderSpreadSheet.refresh();
+
+							//Update the contents of the TableView
+								PopulateLinkFolderSpreadSheet();
+
+						});
 
 
 					//[Go Back/Exit]

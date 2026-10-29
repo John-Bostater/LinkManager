@@ -55,9 +55,10 @@
 .linkNameLabel{
 
 	-fx-font-size: 12px;
-	-fx-text-fill: white;
+	-fx-text-fill: rgb(0, 102, 255);
 	-fx-font-weight: bold;
 	-fx-font-family: 'Times New Roman';
+	-fx-padding: 2px;
 
 }
 
@@ -362,6 +363,21 @@
 }
 
 
+/*[Slider(s)]
+*********************************************************************************************************************/
+
+.videoSlider{
+
+ -fx-max-width: 400px;
+ -fx-min-width: 400px;
+
+}
+
+.videoSlider .track {
+	-fx-background-color: #808080;
+}
+
+
 /*[Button(s)]
 *********************************************************************************************************************/
 
@@ -484,6 +500,27 @@
 
 }
 
+.playVideoButton{
+
+	-fx-font-size: 16px;
+	-fx-font-weight: bold;
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: #008000;
+
+}
+
+.playVideoButton:hover{
+
+	-fx-background-color: #00b300;
+
+}
+
+.playVideoButton:focused{
+
+	-fx-background-color: #00b300;
+
+}
+
 
 .secondarySaveButton{
 
@@ -535,10 +572,9 @@
 
 .exitButton0{
 
-	-fx-font-size: 24px;
+	-fx-font-size: 22px;
 	-fx-font-weight: bold;
 	-fx-font-family: 'Times New Roman';
-	-fx-pref-height: 35px;
 	-fx-text-fill: #fafafafa;
 	-fx-background-color: #780606;
 	-fx-translate-x: 200px;
