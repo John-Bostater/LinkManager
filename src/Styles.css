@@ -352,6 +352,7 @@
 	-fx-font-weight: bold;
 	-fx-font-family: 'Times New Roman';
 	-fx-alignment: center;
+	-fx-translate-y: -8px;
 
 }
 

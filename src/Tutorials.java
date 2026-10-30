@@ -14,6 +14,14 @@
   This code was provided once as a reference then adapted & organized to my specifications for quick referencing & debugging.
     [OpenAI ChatGPT (GPT-6), October 2026.]
 
+
+[TO DO(s)]:
+
+  - Find a way to deallocate the tutorials object when it is not in use?
+    (Using up a lot of RAM when loading Tutorial videos n whatnot)
+        This would execute when the user closes the  Tutorials Window/Stage
+          Maybe pass MainPage into the constrcutor so we can call a  'self destruct' method for this object from the MainPage Object
+            (i.e. would deallocate the  Tutorials Object)
 */
 
 
@@ -62,10 +70,10 @@ public class Tutorials{
       private Scene tutorialsScene, howToUseScene, keyShortcutScene;
 
     //[MediaPlayers]
-      private MediaPlayer howToMediaPlayer;
+      private MediaPlayer howToMediaPlayer, shortCutMediaPlayer;
 
     //[Buttons]
-      private Button howToPlayButton;
+      private Button howToPlayButton, shortCutPlayButton;
 
   //--------------------------------------------------------
 
@@ -75,6 +83,9 @@ public class Tutorials{
 
     //Create the Scene & Action-Event Handlers for buttons, textfield inputs, etc.
       public Tutorials(Stage primaryStage){
+
+        //[DEBUG!!]
+          System.out.println("\nTutorials Constructor Called");
 
         //[Stage Assignments]
           tutorialsStage = new Stage();
@@ -221,6 +232,134 @@ public class Tutorials{
           //[Keyboard Shortcut Scene]
           //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            
 
+            //[Label(s)]
+            //--------------------------------------------------------------------
+
+              //Main Text
+                Label shortCutLabel = new Label("Keyboard Shortcuts");
+                  shortCutLabel.getStyleClass().add("welcomeHeader2");
+
+              //Sub Text
+                Label shortCutNoteLabel = new Label("*To follow along with the Tutorial");
+                  shortCutNoteLabel.getStyleClass().add("smallNoteLabel");
+
+            //--------------------------------------------------------------------
+
+
+            //[Video]
+              Media shortCutVideo = new Media(new File("..\\tutorials\\Test0.mp4").toURI().toString());
+
+            //[MediaPlayer & Media View]
+              shortCutMediaPlayer = new MediaPlayer(shortCutVideo);
+                MediaView shortCutMediaView = new MediaView(shortCutMediaPlayer);
+                  shortCutMediaView.setFitWidth(800); shortCutMediaView.setFitHeight(450); shortCutMediaView.setPreserveRatio(true);
+
+
+            //[Button(s)]
+            //--------------------------------------------------------------------
+ 
+              //Play Video
+                shortCutPlayButton = new Button("➤");
+                  shortCutPlayButton.getStyleClass().add("playVideoButton");
+
+              //Mute Video
+                Button shortCutMuteButton = new Button("Mute");
+                  shortCutMuteButton.getStyleClass().add("muteVideoButton");
+
+              //Reopen the MainPage (allows user to follow along with tutorial(s))
+                Button shortCutOpenMainPage = new Button("Open MainPage");
+                  shortCutOpenMainPage.getStyleClass().add("regularButton");
+
+            //--------------------------------------------------------------------
+
+
+            //[Video Slider]
+              Slider shortCutVideoSlider = new Slider();
+                shortCutVideoSlider.getStyleClass().add("videoSlider");
+
+            //[Progress Bar/Throbber]
+              ProgressIndicator shortCutProgressBar = new ProgressIndicator();
+                shortCutProgressBar.setMaxSize(40, 40);
+
+
+            //Video Play Option Alignment
+              HBox shortCutVideoAlignment = new HBox(5, shortCutProgressBar, shortCutVideoSlider, shortCutMuteButton);
+                shortCutVideoAlignment.getStyleClass().add("buttonAlign");
+
+
+            //Final Alignment
+              VBox shortCutSceneAlign = new VBox(5, shortCutLabel, shortCutMediaView, shortCutVideoAlignment, shortCutOpenMainPage, shortCutNoteLabel);
+                shortCutSceneAlign.getStyleClass().add("buttonAlign");
+
+            //Assign the Scene
+              keyShortcutScene = new Scene(shortCutSceneAlign, 1024, 650);
+                keyShortcutScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+
+
+            //[Event Handling]
+            //##################################################################################################################
+
+              //Play or Pause the videos
+                shortCutPlayButton.setOnAction(e -> {
+
+                  //If the status of the video is playing, pause it & the button when the user presses the button again
+                    if(shortCutMediaPlayer.getStatus() != MediaPlayer.Status.PLAYING){ shortCutMediaPlayer.play(); shortCutPlayButton.setText("II"); return; }
+
+                  //Else, pause the media player & update the Play Button
+                    shortCutMediaPlayer.pause(); shortCutPlayButton.setText("➤"); 
+
+                });
+
+              //Restart the video
+                shortCutMediaPlayer.setOnEndOfMedia(() -> { shortCutMediaPlayer.seek(javafx.util.Duration.ZERO); shortCutMediaPlayer.pause(); shortCutPlayButton.setText("➤"); });
+
+              //[Set Limits for the VideoSlider]
+                shortCutMediaPlayer.setOnReady(() -> { shortCutVideoSlider.setMin(0); shortCutVideoSlider.setMax(shortCutMediaPlayer.getTotalDuration().toMillis()); });
+
+              //[Update the According to Sliders Value]
+                shortCutVideoSlider.setOnMouseReleased(event -> { shortCutMediaPlayer.seek( javafx.util.Duration.millis(shortCutVideoSlider.getValue()) ); shortCutPlayButton.setText("➤"); });
+
+              //Video Slider Value Listener
+                shortCutVideoSlider.valueProperty().addListener((obs, oldValue, newValue) -> {
+
+                  //If the Value is Changing, update it
+                    if(shortCutVideoSlider.isValueChanging()){
+
+                      //Pause the video if it is playing, update playbutton text
+                        if(shortCutMediaPlayer.getStatus() == MediaPlayer.Status.PLAYING){ shortCutMediaPlayer.pause(); shortCutPlayButton.setText("II"); }
+
+                      //Seek with the new value
+                        shortCutMediaPlayer.seek( javafx.util.Duration.millis(newValue.doubleValue()) );
+
+                    }
+
+
+                  //Slide Percentage
+                    double slidePercentage = (newValue.doubleValue() - shortCutVideoSlider.getMin()) / (shortCutVideoSlider.getMax() - shortCutVideoSlider.getMin()) * 100;
+
+                  //Dynamically Color/Adapt the SlideBar according to the percentage
+                    shortCutVideoSlider.lookup(".track").setStyle(
+                      "-fx-background-color: linear-gradient(to right, " +
+                      "#2196F3 0%, #2196F3 " + slidePercentage + "%, " +
+                      "#808080 " + slidePercentage + "%, #808080 100%);"
+                    );
+
+                });
+
+
+              //How To Listener for the Video Slider
+                shortCutMediaPlayer.currentTimeProperty().addListener((obs, oldTime, newTime) -> { if(!shortCutVideoSlider.isValueChanging()){ shortCutVideoSlider.setValue(newTime.toMillis()); } });
+
+              //Have a throbber while we wait for the video to load
+                shortCutMediaPlayer.statusProperty().addListener((obs, oldStatus, newStatus) -> {
+ 
+                  //Video Ready, 'remove' the throbber
+                    if(newStatus == MediaPlayer.Status.READY && newStatus != MediaPlayer.Status.STALLED){ shortCutVideoAlignment.getChildren().set(0, shortCutPlayButton); } 
+
+                });
+
+            //##################################################################################################################
+
           //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            
 
 
@@ -282,6 +421,18 @@ public class Tutorials{
               });
 
 //[NEW!!]
+
+            //[KeyBoard Shortcuts LinkManager]
+              keyboardShortcutButton.setOnAction(e -> {
+
+                //[Load the Scene & show]
+                  tutorialsStage.setScene(keyShortcutScene);
+                  tutorialsStage.show();
+                  tutorialsStage.centerOnScreen(); 
+
+              });
+
+
             //[Mute Audio]
               muteVideoButton.setOnAction(e -> {
 
@@ -385,6 +536,9 @@ public class Tutorials{
 
         //[How To Use]
           if(howToMediaPlayer.getStatus() == MediaPlayer.Status.PLAYING){ howToMediaPlayer.pause(); howToPlayButton.setText("➤"); }
+
+        //[Keyboard Shortcut]
+          if(shortCutMediaPlayer.getStatus() == MediaPlayer.Status.PLAYING){ shortCutMediaPlayer.pause(); shortCutPlayButton.setText("➤"); }
 
 
 //[TO DO!!!]

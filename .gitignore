@@ -25,4 +25,4 @@ compileAllExecutables.bat
 !compile/Note.txt
 javac.*
 runtime
-Test.mp4
+Test*.mp4

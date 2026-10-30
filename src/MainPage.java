@@ -167,8 +167,7 @@ public class MainPage{
 				if(primeStage == null){ primeStage = primaryStage; }
 
 			//Create the Tutorials and Settings Objects (if they are null)
-				if(tutorialsObject == null){ tutorialsObject = new Tutorials(primaryStage); }
-					if(settingsObject == null){ settingsObject = new Settings(); }
+				if(settingsObject == null){ settingsObject = new Settings(); }
 
 
 			//Create the LinkFolder Object if it does not already exist	
@@ -332,7 +331,7 @@ public class MainPage{
 //		This way the user would be able to follow along with the tutorial 
 
 				//Load the Tutorials Window				
-					tutorialBtn.setOnAction(e -> { if(tutorialsObject != null){ primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); } });
+					tutorialBtn.setOnAction(e -> { if(tutorialsObject == null){ tutorialsObject = new Tutorials(primaryStage); } primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); });
 
 				//End the program (More of a debug thing but why not keep it)
 					exitBtn.setOnAction(e -> {
@@ -884,7 +883,7 @@ public class MainPage{
 //		This way the user would be able to follow along with the tutorial 
 
 					//[Tutorials]
-						tutorialBtn0.setOnAction(e -> { if(tutorialsObject != null){ primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); } });
+						tutorialBtn0.setOnAction(e -> { if(tutorialsObject == null){ tutorialsObject = new Tutorials(primeStage); } primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); });
 
 
 					//[Settings]
