@@ -167,7 +167,7 @@ public class MainPage{
 				if(primeStage == null){ primeStage = primaryStage; }
 
 			//Create the Tutorials and Settings Objects (if they are null)
-				if(tutorialsObject == null){ tutorialsObject = new Tutorials(); }
+				if(tutorialsObject == null){ tutorialsObject = new Tutorials(primaryStage); }
 					if(settingsObject == null){ settingsObject = new Settings(); }
 
 
@@ -326,17 +326,22 @@ public class MainPage{
 				//Load the scene for the LinkFolder Manager
 					continueBtn.setOnAction(e -> { LoadMainPage(); }); 
 				
+
+//[IMPLEMENT A USER SETTINGS CHECK HERE]
+//	Have a settings check to see if the user would like to keep the mainpage(s) window open  (i.e. letting the user decide if they would like  primeStage.close() to fire or not)
+//		This way the user would be able to follow along with the tutorial 
+
 				//Load the Tutorials Window				
-					tutorialBtn.setOnAction(e -> { if(tutorialsObject != null){ tutorialsObject.DisplayTutorialsWindow(); } });
+					tutorialBtn.setOnAction(e -> { if(tutorialsObject != null){ primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); } });
 
 				//End the program (More of a debug thing but why not keep it)
 					exitBtn.setOnAction(e -> {
 		
 						//Clear & Delete all allocated Objects
-						welcomePage = null;
+							welcomePage = null;
 		
 						//Close the Stage/GUI
-						primeStage.close();
+							primeStage.close();
 					});
 		
 			//================================================================================================================
@@ -344,6 +349,20 @@ public class MainPage{
 
 			//Define/Create the welcomePage Scene	//[4x3] aspect ratio
 				welcomePage = new Scene(mainLayout, 1024, 768);
+
+
+			//Action-Event Handling for the Welcome Page Scene
+			//-----------------------------------------------------------------------------------------------------------------------------------
+		
+				//[Key-Handling]
+					welcomePage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+
+						//[Escape Key]: Return the user back to the main scene
+							if(keyPressed.getCode() == KeyCode.ESCAPE || keyPressed.getCode() == KeyCode.Q){ primeStage.close(); }
+
+					});
+
+			//-----------------------------------------------------------------------------------------------------------------------------------
 
 
 			//Create the 'Enter name for New LinkFolder' Scene/Page (below this line)
@@ -391,6 +410,7 @@ public class MainPage{
 				//Accept Text & Navigate Page
 					Button acceptTxtBtn = new Button("Continue");
 					Button declineTxtBtn = new Button("Cancel");
+
 			//=============================================================================================
 
 		
@@ -416,7 +436,6 @@ public class MainPage{
 					buttonsSection.setPadding(new Insets(10, 0, 10, 0));
 				
 				//Set up the main layout of the GUI 
-				//mainLayout = new VBox(20, header0, buttonsSection);
 					mainLayout = new VBox(20, header0, changesAlertLabel0, buttonsSection);
 						//Set all of the relevant Labels, Photos, and Buttons into center alignment
 							mainLayout.setPadding(new Insets(10));
@@ -860,8 +879,12 @@ public class MainPage{
 						});
 
 
+//[IMPLEMENT A USER SETTINGS CHECK HERE]
+//	Have a settings check to see if the user would like to keep the mainpage(s) window open  (i.e. letting the user decide if they would like  primeStage.close() to fire or not)
+//		This way the user would be able to follow along with the tutorial 
+
 					//[Tutorials]
-						tutorialBtn0.setOnAction(e -> { if(tutorialsObject != null){ tutorialsObject.DisplayTutorialsWindow(); } });
+						tutorialBtn0.setOnAction(e -> { if(tutorialsObject != null){ primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); } });
 
 
 					//[Settings]

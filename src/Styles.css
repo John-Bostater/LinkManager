@@ -63,6 +63,17 @@
 }
 
 
+.smallNoteLabel{
+
+	-fx-font-size: 10px;
+	-fx-text-fill: gray;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+	-fx-padding: 2px;
+
+}
+
+
 /*[Inputs]
 *****************************************************************/
 
@@ -334,6 +345,16 @@
 
 }
 
+.welcomeHeader2{
+
+	-fx-font-size: 35px;
+	-fx-text-fill: white;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+	-fx-alignment: center;
+
+}
+
 
 .newLinkFolderHeader{
 
@@ -518,6 +539,27 @@
 .playVideoButton:focused{
 
 	-fx-background-color: #00b300;
+
+}
+
+.muteVideoButton{
+
+	-fx-font-size: 16px;
+	-fx-font-weight: bold;
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: gray;
+
+}
+
+.muteVideoButton:hover{
+
+	-fx-background-color: lightgray;
+
+}
+
+.muteVideoButton:focused{
+
+	-fx-background-color:	lightgray;
 
 }
 

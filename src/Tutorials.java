@@ -56,10 +56,16 @@ public class Tutorials{
   //--------------------------------------------------------
 
     //[Stage]
-      private Stage tutorialsStage;
+      private Stage primaryStage, tutorialsStage;
 
     //[Scenes]
       private Scene tutorialsScene, howToUseScene, keyShortcutScene;
+
+    //[MediaPlayers]
+      private MediaPlayer howToMediaPlayer;
+
+    //[Buttons]
+      private Button howToPlayButton;
 
   //--------------------------------------------------------
 
@@ -68,12 +74,12 @@ public class Tutorials{
   //---------------------------------------------------------------------------------
 
     //Create the Scene & Action-Event Handlers for buttons, textfield inputs, etc.
-      public Tutorials(){
+      public Tutorials(Stage primaryStage){
 
-        //[Stage]
+        //[Stage Assignments]
           tutorialsStage = new Stage();
             tutorialsStage.setTitle("Tutorial Videos");
-
+          this.primaryStage = primaryStage;
 
         //Construct the Tutorials Scene(s) below this line
         //=================================================================================================================
@@ -81,21 +87,46 @@ public class Tutorials{
           //[How to Use Scene]
           //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            
 
-            //[Label]
-              Label howToUseLabel = new Label("How to Use LinkManager");
-                howToUseLabel.getStyleClass().add("welcomeHeader0");
+            //[Label(s)]
+            //--------------------------------------------------------------------
+
+              //Main Text
+                Label howToUseLabel = new Label("How to Use LinkManager");
+                  howToUseLabel.getStyleClass().add("welcomeHeader2");
+
+              //Sub Text
+                Label howToUseNoteLabel = new Label("*To follow along with the Tutorial");
+                  howToUseNoteLabel.getStyleClass().add("smallNoteLabel");
+
+            //--------------------------------------------------------------------
+
 
             //[Video]
               Media howToUseVideo = new Media(new File("..\\tutorials\\Test.mp4").toURI().toString());
 
             //[MediaPlayer & Media View]
-              MediaPlayer howToMediaPlayer = new MediaPlayer(howToUseVideo);
-              MediaView howToMediaView = new MediaView(howToMediaPlayer);
-                howToMediaView.setFitWidth(640); howToMediaView.setFitHeight(360); howToMediaView.setPreserveRatio(true);
+              howToMediaPlayer = new MediaPlayer(howToUseVideo);
+                MediaView howToMediaView = new MediaView(howToMediaPlayer);
+                  howToMediaView.setFitWidth(800); howToMediaView.setFitHeight(450); howToMediaView.setPreserveRatio(true);
 
-            //[Button]
-              Button playButton = new Button("➤");
-                playButton.getStyleClass().add("playVideoButton");
+
+            //[Button(s)]
+            //--------------------------------------------------------------------
+ 
+              //Play Video
+                howToPlayButton = new Button("➤");
+                  howToPlayButton.getStyleClass().add("playVideoButton");
+
+              //Mute Video
+                Button muteVideoButton = new Button("Mute");
+                  muteVideoButton.getStyleClass().add("muteVideoButton");
+
+              //Reopen the MainPage (allows user to follow along with tutorial(s))
+                Button openMainPage = new Button("Open MainPage");
+                  openMainPage.getStyleClass().add("regularButton");
+
+            //--------------------------------------------------------------------
+
 
             //[Video Slider]
               Slider videoSlider = new Slider();
@@ -107,16 +138,16 @@ public class Tutorials{
 
 
             //Video Play Option Alignment
-              HBox videoAlignment = new HBox(5, playButton, videoSlider);
+              HBox videoAlignment = new HBox(5, progressBar, videoSlider, muteVideoButton);
                 videoAlignment.getStyleClass().add("buttonAlign");
 
 
             //Final Alignment
-              VBox useSceneLayout = new VBox(5, howToUseLabel, howToMediaView, videoAlignment, progressBar);
+              VBox useSceneLayout = new VBox(5, howToUseLabel, howToMediaView, videoAlignment, openMainPage, howToUseNoteLabel);
                 useSceneLayout.getStyleClass().add("buttonAlign");
 
             //Assign the Scene
-              howToUseScene = new Scene(useSceneLayout, 1024, 600);
+              howToUseScene = new Scene(useSceneLayout, 1024, 650);
                 howToUseScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 
 
@@ -124,30 +155,38 @@ public class Tutorials{
             //##################################################################################################################
 
               //Play or Pause the videos
-                playButton.setOnAction(e -> {
+                howToPlayButton.setOnAction(e -> {
 
                   //If the status of the video is playing, pause it & the button when the user presses the button again
-                    if(howToMediaPlayer.getStatus() != MediaPlayer.Status.PLAYING){ howToMediaPlayer.play(); playButton.setText("II"); return; }
+                    if(howToMediaPlayer.getStatus() != MediaPlayer.Status.PLAYING){ howToMediaPlayer.play(); howToPlayButton.setText("II"); return; }
 
                   //Else, pause the media player & update the Play Button
-                    howToMediaPlayer.pause(); playButton.setText("➤"); 
+                    howToMediaPlayer.pause(); howToPlayButton.setText("➤"); 
 
                 });
 
               //Restart the video
-                howToMediaPlayer.setOnEndOfMedia(() -> { howToMediaPlayer.seek(javafx.util.Duration.ZERO); howToMediaPlayer.pause(); playButton.setText("➤"); });
+                howToMediaPlayer.setOnEndOfMedia(() -> { howToMediaPlayer.seek(javafx.util.Duration.ZERO); howToMediaPlayer.pause(); howToPlayButton.setText("➤"); });
 
               //[Set Limits for the VideoSlider]
                 howToMediaPlayer.setOnReady(() -> { videoSlider.setMin(0); videoSlider.setMax(howToMediaPlayer.getTotalDuration().toMillis()); });
 
               //[Update the According to Sliders Value]
-                videoSlider.setOnMouseReleased(event -> { howToMediaPlayer.seek( javafx.util.Duration.millis(videoSlider.getValue()) ); playButton.setText("➤"); });
+                videoSlider.setOnMouseReleased(event -> { howToMediaPlayer.seek( javafx.util.Duration.millis(videoSlider.getValue()) ); howToPlayButton.setText("➤"); });
 
               //Video Slider Value Listener
                 videoSlider.valueProperty().addListener((obs, oldValue, newValue) -> {
 
                   //If the Value is Changing, update it
-                    if(videoSlider.isValueChanging()){ howToMediaPlayer.seek( javafx.util.Duration.millis(newValue.doubleValue()) ); }
+                    if(videoSlider.isValueChanging()){
+
+                      //Pause the video if it is playing, update playbutton text
+                        if(howToMediaPlayer.getStatus() == MediaPlayer.Status.PLAYING){ howToMediaPlayer.pause(); howToPlayButton.setText("II"); }
+
+                      //Seek with the new value
+                        howToMediaPlayer.seek( javafx.util.Duration.millis(newValue.doubleValue()) );
+
+                    }
 
 
                   //Slide Percentage
@@ -169,11 +208,8 @@ public class Tutorials{
               //Have a throbber while we wait for the video to load
                 howToMediaPlayer.statusProperty().addListener((obs, oldStatus, newStatus) -> {
  
-                  //Video Ready, remove the throbber
-                    if(newStatus == MediaPlayer.Status.READY){ progressBar.setVisible(false); } 
-
-                  //Video NOT ready, display the throbber
-                    else if(newStatus == MediaPlayer.Status.STALLED || newStatus == MediaPlayer.Status.UNKNOWN){ progressBar.setVisible(true); }
+                  //Video Ready, 'remove' the throbber
+                    if(newStatus == MediaPlayer.Status.READY && newStatus != MediaPlayer.Status.STALLED){ videoAlignment.getChildren().set(0, howToPlayButton); } 
 
                 });
 
@@ -204,7 +240,7 @@ public class Tutorials{
 
             //[Main Title Text]
               Label mainText = new Label("Tutorials");
-                mainText.getStyleClass().add("welcomeHeader");
+                mainText.getStyleClass().add("welcomeHeader1");
 
           //-----------------------------------------------------------------------
 
@@ -245,22 +281,60 @@ public class Tutorials{
 
               });
 
+//[NEW!!]
+            //[Mute Audio]
+              muteVideoButton.setOnAction(e -> {
+
+                //[Mute Audio]
+                  if(!howToMediaPlayer.isMute()){ howToMediaPlayer.setMute(true); muteVideoButton.setText("Unmute"); return; }
+
+                //[Unmute Audio]
+                  else{ howToMediaPlayer.setMute(false); muteVideoButton.setText("Mute"); }
+
+              });
+
+
+            //[Load MainPage]
+              openMainPage.setOnAction(e -> { primaryStage.show(); });
+
 
             //[Stage Handling]
               tutorialsStage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
                 //[Ctrl + Q]: Leave the Page
-                  if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ tutorialsStage.close(); }
+                  if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){
+
+                    //Close the Tutorials Stage
+                      tutorialsStage.close();
+
+                    //If the Primary Stage is NOT showing, open it
+                      if(!primaryStage.isShowing()){ primaryStage.show(); }
+
+                    //If the Video Is playing Pause it
+                      PausePlayingVideos();
+
+                  }
 
                 //[Escape]: Leave the Page  (if nothing is already opened)
                   else if(keyPressed.getCode() == KeyCode.ESCAPE){
 
                     //If the scene is NOT displaying the main one, display it
                       if(tutorialsStage.getScene() != tutorialsScene)
-                        { tutorialsStage.setScene(tutorialsScene); tutorialsStage.show(); tutorialsStage.centerOnScreen(); return; }
+                        { tutorialsStage.setScene(tutorialsScene); tutorialsStage.show(); tutorialsStage.centerOnScreen(); PausePlayingVideos(); return; }
 
                     //Else, just close the Stage
                       tutorialsStage.close();
+
+                    //Load the MainPage
+                      if(!primaryStage.isShowing()){
+
+                        //Load the Primary Stage/Scene
+                          primaryStage.show();
+
+                        //If the Video Is playing Pause it
+                          PausePlayingVideos();
+
+                      }
 
                   }
 
@@ -283,6 +357,10 @@ public class Tutorials{
             tutorialsScene = new Scene(finalAlignment, 800, 800);
               tutorialsScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 
+
+          //[Closing the Window Event Handler]
+            tutorialsStage.setOnHidden(e -> { PausePlayingVideos(); });
+
           //Set the Scene in the Stage (Default Scene)
             tutorialsStage.setScene(tutorialsScene);
 
@@ -301,6 +379,19 @@ public class Tutorials{
 
     //Method to close the Window for the Tutorials Page (does nothing if nothing is being shown)
       public void CloseTutorialsWindow(){ if(tutorialsStage.isShowing()){ tutorialsStage.close(); } }
+
+    //Pause any videos that are playing
+      private void PausePlayingVideos(){
+
+        //[How To Use]
+          if(howToMediaPlayer.getStatus() == MediaPlayer.Status.PLAYING){ howToMediaPlayer.pause(); howToPlayButton.setText("➤"); }
+
+
+//[TO DO!!!]
+//  ADD OTHER VIDEO PAUSE EVENTS HERE!!
+
+
+      }
 
   //--------------------------------------------------------------------------------------------------------------------------------------------
 
