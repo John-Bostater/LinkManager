@@ -132,9 +132,6 @@ public class LinkFolder{
     //[Settings Object]
       private Settings settingsObject;
 
-    //[Tutorials Object]
-      private Tutorials tutorialsObject;
-
   //-----------------------------------------------------------------------------------------
 
 
@@ -142,7 +139,7 @@ public class LinkFolder{
   //-------------------------------------------------------------------------------------------------------
 
     //Create the Scene & Action-Event Handlers for buttons, textfield inputs, etc.
-      public LinkFolder(Stage primaryStage, MainPage mainPageObject, Tutorials tutorialsObject, Settings settingsObject){
+      public LinkFolder(Stage primaryStage, MainPage mainPageObject, Settings settingsObject){
 
         //[DEBUG!!]
           System.out.println("LinkFolder Constructor Called");
@@ -160,12 +157,11 @@ public class LinkFolder{
 
         //Assign Objects
           this.mainPageObject = mainPageObject;
-          this.tutorialsObject = tutorialsObject;
           this.settingsObject = settingsObject;
 
 
         //[DEBUG!!]
-          System.out.println(String.format("Object Existences: %s %s %s", (this.mainPageObject != null), (this.tutorialsObject != null), (this.settingsObject != null)));
+          System.out.println(String.format("Object Existences: %s %s", (this.mainPageObject != null), (this.settingsObject != null)));
 
 
         //Define the FilePath
@@ -1868,7 +1864,6 @@ public class LinkFolder{
                       //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
                         if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){  
 
-
                           //Identify the row we want to mark for Deletion
                             if(rowIndex < linkFolderSpreadSheet.getItems().size() && rowIndex == rowSelectedToOpen){
 
@@ -2794,8 +2789,10 @@ public class LinkFolder{
           changesAlertLabel = null;
           primeStage = null;
           this.mainPageObject = null;
-          this.tutorialsObject = null;
           this.settingsObject = null;
+
+        //Call Garbage Collector
+          System.gc();
 
       }
 

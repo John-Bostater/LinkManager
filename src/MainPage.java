@@ -171,7 +171,7 @@ public class MainPage{
 
 
 			//Create the LinkFolder Object if it does not already exist	
-				if(linkFolder == null){ System.out.println("Creating New LinkFolder!"); linkFolder = new LinkFolder(primeStage, this, tutorialsObject, settingsObject); }
+				if(linkFolder == null){ System.out.println("Creating New LinkFolder!"); linkFolder = new LinkFolder(primeStage, this, settingsObject); }
 
 
 			//[Labels]
@@ -331,7 +331,7 @@ public class MainPage{
 //		This way the user would be able to follow along with the tutorial 
 
 				//Load the Tutorials Window				
-					tutorialBtn.setOnAction(e -> { if(tutorialsObject == null){ tutorialsObject = new Tutorials(primaryStage); } primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); });
+					tutorialBtn.setOnAction(e -> { if(tutorialsObject == null){ tutorialsObject = new Tutorials(primaryStage, this); } primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); });
 
 				//End the program (More of a debug thing but why not keep it)
 					exitBtn.setOnAction(e -> {
@@ -526,7 +526,7 @@ public class MainPage{
 								if(linkFolder != null){ manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
 
 							//Same as above but for error handling
-								else if(linkFolder == null){ System.out.println("Creating New LinkFolder!!"); linkFolder = new LinkFolder(primeStage, this, tutorialsObject, settingsObject); manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
+								else if(linkFolder == null){ System.out.println("Creating New LinkFolder!!"); linkFolder = new LinkFolder(primeStage, this, settingsObject); manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
 
 							}
 
@@ -732,7 +732,7 @@ public class MainPage{
 
 									//Create a new LinkFolder if necessary
 									//	Diagnostic
-										if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!"); linkFolder = new LinkFolder(primeStage, this, tutorialsObject, settingsObject); }
+										if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!"); linkFolder = new LinkFolder(primeStage, this, settingsObject); }
 
 
 									//Corrupt File Catch
@@ -883,7 +883,7 @@ public class MainPage{
 //		This way the user would be able to follow along with the tutorial 
 
 					//[Tutorials]
-						tutorialBtn0.setOnAction(e -> { if(tutorialsObject == null){ tutorialsObject = new Tutorials(primeStage); } primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); });
+						tutorialBtn0.setOnAction(e -> { if(tutorialsObject == null){ tutorialsObject = new Tutorials(primeStage, this); } primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); });
 
 
 					//[Settings]
@@ -1039,7 +1039,7 @@ public class MainPage{
 
 									//Create a new LinkFolder if necessary
 									//	Diagnostic
-										if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!!"); linkFolder = new LinkFolder(primeStage, this, tutorialsObject, settingsObject); }
+										if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!!"); linkFolder = new LinkFolder(primeStage, this, settingsObject); }
 
 									//Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
 										try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); rowSelectedToOpen = -1; }
@@ -1175,7 +1175,7 @@ public class MainPage{
 
 							//Create a new LinkFolder if necessary
 							//	Diagnostic
-								if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!!!"); linkFolder = new LinkFolder(primeStage, this, tutorialsObject, settingsObject); }
+								if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!!!"); linkFolder = new LinkFolder(primeStage, this, settingsObject); }
 
 							//Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
 								try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); }
@@ -1500,7 +1500,7 @@ public class MainPage{
 
 
 		//Delete the LinkFolder Reference
-			public void DeleteLinkFolder(){ linkFolder.ClearLinkFolder(); linkFolder = null; }
+			public void DeleteLinkFolder(){ linkFolder.ClearLinkFolder(); linkFolder = null; System.gc(); }
 
 
 		//[Welcome Page Load]
@@ -1631,6 +1631,13 @@ public class MainPage{
 					);
 
 			}
+
+
+//[LEFT OFF HERE!!]
+
+//[NEW!!]
+		//Delete the Tutorials Object (frees up RAM when not in use)
+			public void DeleteTutorials(){ tutorialsObject = null; }
 
 	//------------------------------------------------------------------------------------------------------------------
 

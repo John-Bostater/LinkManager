@@ -75,6 +75,9 @@ public class Tutorials{
     //[Buttons]
       private Button howToPlayButton, shortCutPlayButton;
 
+    //[Reference to the MainPAge Object]
+      private MainPage mainPageObject;
+
   //--------------------------------------------------------
 
 
@@ -82,15 +85,24 @@ public class Tutorials{
   //---------------------------------------------------------------------------------
 
     //Create the Scene & Action-Event Handlers for buttons, textfield inputs, etc.
-      public Tutorials(Stage primaryStage){
+      public Tutorials(Stage primaryStage, MainPage mainPageObject){
 
         //[DEBUG!!]
           System.out.println("\nTutorials Constructor Called");
+
+
+//[LEFT OFF HERE!!]
+//  Assign the MainPage Object and then execute  ./run   open TaskManager to Track RAM and see if it is clearing!!
+//      (also make sure no issues with crashing or null objects)
+
+        //[Object Assignment]
+          this.mainPageObject = mainPageObject;
 
         //[Stage Assignments]
           tutorialsStage = new Stage();
             tutorialsStage.setTitle("Tutorial Videos");
           this.primaryStage = primaryStage;
+
 
         //Construct the Tutorials Scene(s) below this line
         //=================================================================================================================
@@ -420,7 +432,6 @@ public class Tutorials{
 
               });
 
-//[NEW!!]
 
             //[KeyBoard Shortcuts LinkManager]
               keyboardShortcutButton.setOnAction(e -> {
@@ -458,11 +469,18 @@ public class Tutorials{
                     //Close the Tutorials Stage
                       tutorialsStage.close();
 
+//[NEW!!]
+                    //Clear this Object's data (set to null for easier Garbage Collection)
+                      ClearAllObjectData();
+
                     //If the Primary Stage is NOT showing, open it
                       if(!primaryStage.isShowing()){ primaryStage.show(); }
 
                     //If the Video Is playing Pause it
                       PausePlayingVideos();
+
+                    //Delete the Tutorials Object
+                      mainPageObject.DeleteTutorials(); this.mainPageObject = null;
 
                   }
 
@@ -476,6 +494,10 @@ public class Tutorials{
                     //Else, just close the Stage
                       tutorialsStage.close();
 
+//[NEW!!]
+                    //Clear this Object's data (set to null for easier Garbage Collection)
+                      ClearAllObjectData();
+
                     //Load the MainPage
                       if(!primaryStage.isShowing()){
 
@@ -484,6 +506,9 @@ public class Tutorials{
 
                         //If the Video Is playing Pause it
                           PausePlayingVideos();
+
+                        //Delete the Tutorials Object
+                          mainPageObject.DeleteTutorials(); this.mainPageObject = null;
 
                       }
 
@@ -509,8 +534,11 @@ public class Tutorials{
               tutorialsScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 
 
+//[NEW!!]
+//  Call the MainPage Objects method for deleting the Tutorials Object?
+
           //[Closing the Window Event Handler]
-            tutorialsStage.setOnHidden(e -> { PausePlayingVideos(); });
+            tutorialsStage.setOnHidden(e -> { PausePlayingVideos(); ClearAllObjectData(); mainPageObject.DeleteTutorials(); this.mainPageObject = null; System.gc(); });
 
           //Set the Scene in the Stage (Default Scene)
             tutorialsStage.setScene(tutorialsScene);
@@ -529,10 +557,14 @@ public class Tutorials{
       public void DisplayTutorialsWindow(){ tutorialsStage.setScene(tutorialsScene); tutorialsStage.show(); tutorialsStage.centerOnScreen(); }
 
     //Method to close the Window for the Tutorials Page (does nothing if nothing is being shown)
-      public void CloseTutorialsWindow(){ if(tutorialsStage.isShowing()){ tutorialsStage.close(); } }
+      public void CloseTutorialsWindow(){ if(tutorialsStage.isShowing()){ tutorialsStage.close(); mainPageObject.DeleteTutorials(); this.mainPageObject = null; } }
 
     //Pause any videos that are playing
       private void PausePlayingVideos(){
+
+        //Return if null
+          if(howToMediaPlayer == null || shortCutMediaPlayer == null){ return; }
+
 
         //[How To Use]
           if(howToMediaPlayer.getStatus() == MediaPlayer.Status.PLAYING){ howToMediaPlayer.pause(); howToPlayButton.setText("➤"); }
@@ -544,6 +576,21 @@ public class Tutorials{
 //[TO DO!!!]
 //  ADD OTHER VIDEO PAUSE EVENTS HERE!!
 
+      }
+
+    //Method to clear all of the Global Data
+      private void ClearAllObjectData(){
+
+        //[Set Data to Null (Free)]
+          tutorialsScene = null;
+          howToUseScene = null;
+          keyShortcutScene = null;
+          howToMediaPlayer = null;
+          shortCutMediaPlayer = null;
+          howToPlayButton = null;
+          shortCutPlayButton = null;
+          tutorialsStage = null;
+          primaryStage = null;
 
       }
 
