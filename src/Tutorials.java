@@ -188,6 +188,17 @@ public class Tutorials{
 
                 });
 
+              //[Mute Audio]
+                muteVideoButton.setOnAction(e -> {
+
+                  //[Mute Audio]
+                    if(!howToMediaPlayer.isMute()){ howToMediaPlayer.setMute(true); muteVideoButton.setText("Unmute"); return; }
+
+                  //[Unmute Audio]
+                    else{ howToMediaPlayer.setMute(false); muteVideoButton.setText("Mute"); }
+
+                });
+
               //Restart the video
                 howToMediaPlayer.setOnEndOfMedia(() -> { howToMediaPlayer.seek(javafx.util.Duration.ZERO); howToMediaPlayer.pause(); howToPlayButton.setText("➤"); });
 
@@ -211,7 +222,6 @@ public class Tutorials{
 
                     }
 
-
                   //Slide Percentage
                     double slidePercentage = (newValue.doubleValue() - videoSlider.getMin()) / (videoSlider.getMax() - videoSlider.getMin()) * 100;
 
@@ -224,6 +234,9 @@ public class Tutorials{
 
                 });
 
+
+              //[Load MainPage]
+                openMainPage.setOnAction(e -> { primaryStage.show(); });
 
               //How To Listener for the Video Slider
                 howToMediaPlayer.currentTimeProperty().addListener((obs, oldTime, newTime) -> { if(!videoSlider.isValueChanging()){ videoSlider.setValue(newTime.toMillis()); } });
@@ -322,6 +335,17 @@ public class Tutorials{
 
                 });
 
+              //[Mute Audio]
+                shortCutMuteButton.setOnAction(e -> {
+
+                  //[Mute Audio]
+                    if(!howToMediaPlayer.isMute()){ howToMediaPlayer.setMute(true); muteVideoButton.setText("Unmute"); return; }
+
+                  //[Unmute Audio]
+                    else{ howToMediaPlayer.setMute(false); muteVideoButton.setText("Mute"); }
+
+                });
+
               //Restart the video
                 shortCutMediaPlayer.setOnEndOfMedia(() -> { shortCutMediaPlayer.seek(javafx.util.Duration.ZERO); shortCutMediaPlayer.pause(); shortCutPlayButton.setText("➤"); });
 
@@ -358,6 +382,8 @@ public class Tutorials{
 
                 });
 
+              //[Load MainPage]
+                shortCutOpenMainPage.setOnAction(e -> { primaryStage.show(); });
 
               //How To Listener for the Video Slider
                 shortCutMediaPlayer.currentTimeProperty().addListener((obs, oldTime, newTime) -> { if(!shortCutVideoSlider.isValueChanging()){ shortCutVideoSlider.setValue(newTime.toMillis()); } });
@@ -444,22 +470,6 @@ public class Tutorials{
               });
 
 
-            //[Mute Audio]
-              muteVideoButton.setOnAction(e -> {
-
-                //[Mute Audio]
-                  if(!howToMediaPlayer.isMute()){ howToMediaPlayer.setMute(true); muteVideoButton.setText("Unmute"); return; }
-
-                //[Unmute Audio]
-                  else{ howToMediaPlayer.setMute(false); muteVideoButton.setText("Mute"); }
-
-              });
-
-
-            //[Load MainPage]
-              openMainPage.setOnAction(e -> { primaryStage.show(); });
-
-
             //[Stage Handling]
               tutorialsStage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
@@ -469,7 +479,6 @@ public class Tutorials{
                     //Close the Tutorials Stage
                       tutorialsStage.close();
 
-//[NEW!!]
                     //Clear this Object's data (set to null for easier Garbage Collection)
                       ClearAllObjectData();
 
@@ -494,7 +503,6 @@ public class Tutorials{
                     //Else, just close the Stage
                       tutorialsStage.close();
 
-//[NEW!!]
                     //Clear this Object's data (set to null for easier Garbage Collection)
                       ClearAllObjectData();
 
@@ -534,9 +542,6 @@ public class Tutorials{
               tutorialsScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 
 
-//[NEW!!]
-//  Call the MainPage Objects method for deleting the Tutorials Object?
-
           //[Closing the Window Event Handler]
             tutorialsStage.setOnHidden(e -> { PausePlayingVideos(); ClearAllObjectData(); mainPageObject.DeleteTutorials(); this.mainPageObject = null; System.gc(); });
 
@@ -556,8 +561,10 @@ public class Tutorials{
     //Method to Display the Window for the Tutorials Page
       public void DisplayTutorialsWindow(){ tutorialsStage.setScene(tutorialsScene); tutorialsStage.show(); tutorialsStage.centerOnScreen(); }
 
+
     //Method to close the Window for the Tutorials Page (does nothing if nothing is being shown)
-      public void CloseTutorialsWindow(){ if(tutorialsStage.isShowing()){ tutorialsStage.close(); mainPageObject.DeleteTutorials(); this.mainPageObject = null; } }
+      public void CloseTutorialsWindow(){ if(tutorialsStage.isShowing()){ tutorialsStage.close(); if(mainPageObject != null){ mainPageObject.DeleteTutorials(); this.mainPageObject = null; } } }
+
 
     //Pause any videos that are playing
       private void PausePlayingVideos(){
@@ -574,9 +581,10 @@ public class Tutorials{
 
 
 //[TO DO!!!]
-//  ADD OTHER VIDEO PAUSE EVENTS HERE!!
+//  Add the final or other Pause Handling here
 
       }
+
 
     //Method to clear all of the Global Data
       private void ClearAllObjectData(){

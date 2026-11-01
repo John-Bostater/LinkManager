@@ -227,6 +227,10 @@ public class LinkFolder{
           //Create a Shortcut for the LinkFolder on the User's desktop
             Button createShortcutButton = new Button("Desktop Shortcut to Open all Available Links");
 
+//[NEW!!]
+          //Name or Rename a Link
+            Button nameLinkButton = new Button("Name a Selected Link");
+
           //Open the Link that has been selected
             Button openLinkButton = new Button("Open the Selected Link");
 
@@ -265,6 +269,7 @@ public class LinkFolder{
             addLinkToFolderButton.getStyleClass().add("regularButton1");
             createShortcutButton.getStyleClass().add("regularButton1");
             openLinkButton.getStyleClass().add("regularButton1");
+            nameLinkButton.getStyleClass().add("regularButton1");
             setLinksAsEditableButton.getStyleClass().add("regularButton1");
             pauseLinkButton.getStyleClass().add("regularButton1");
             removeLinksButton.getStyleClass().add("regularButton1");
@@ -675,12 +680,16 @@ public class LinkFolder{
               //Action-Event Handling
                 tableRow.setOnMouseClicked(e0 -> {
 
+
                   //[Only Highlight for Non empty rows]
                     if(tableRow.isEmpty()){ return; }
 
 
                   //Save the row # that the user has selected
                     rowSelectedToOpen = (short)tableRow.getIndex();
+
+                  //Call method for updating the Link Name Label with the Selected Link/Row
+                    LinkNameUpdate();
 
 
 //[IMPLEMENT A USER SETTINGS CHECK HERE]
@@ -822,6 +831,25 @@ public class LinkFolder{
                 TextArea renameTextArea = (TextArea)((HBox)inputFieldBox.getChildren().get(0)).getChildren().get(0);
                   renameTextArea.requestFocus();
                     renameTextArea.selectAll();
+
+            });
+
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  Finish implementing the action-event handling below
+//    Also need to work on file creation & pathing for the .txt containing all of the linkNames:  data\LinkNames\<LinkFolderName>-LinkNames.txt
+
+          //[Name or Rename a Link]
+            nameLinkButton.setOnAction(e -> {
+
+              //[DEBUG!!]
+                System.out.println("\nNaming the Selected Link Button FIRED");
+
+
+              //Description here..
+                //Code here..
 
             });
 
@@ -1731,7 +1759,7 @@ public class LinkFolder{
 
 
           //Horizontal Alignments for Functionality
-            HBox align0 = new HBox(5, openLinkButton, renameLinkFolderButton, createShortcutButton);
+            HBox align0 = new HBox(5, openLinkButton, renameLinkFolderButton, createShortcutButton, nameLinkButton);
               align0.getStyleClass().add("buttonAlign");
             HBox align1 = new HBox(5, addLinkToFolderButton, editableLinkButtonBox, pauseLinkButton, removeLinksButton);
               align1.getStyleClass().add("buttonAlign");
@@ -1769,12 +1797,7 @@ public class LinkFolder{
         //Define & set the scene
         //==============================================================================================================================
 
-//[LEFT OFF HERE!!]
-
           //[VBox for ordering all of the Scene Items/Objects]
-//[OLD!!]
-//            VBox finalAlignment = new VBox(20, mainTitle, changesAlertLabel, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, goBackButton);
-//[NEW!!]
             VBox finalAlignment = new VBox(20, mainTitle, linkNameLabel, changesAlertLabel, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, goBackButton);
               //Align the vbox elements to be in the center
                 finalAlignment.setAlignment(Pos.CENTER);
@@ -1895,6 +1918,10 @@ public class LinkFolder{
 
               //[Ctrl + X]: Delete the Marked Rows
                 else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.X){ removeLinksButton.fire(); }
+
+//[NEW!!]
+              //[Ctrl + N]: Name/Rename a Link
+                else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.N){ nameLinkButton.fire(); }
 
               //[Ctrl + Z]: Undo Button
                 else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z){ undoButton.fire(); }
@@ -2063,11 +2090,10 @@ public class LinkFolder{
               //[TAB]
                 else if(keyPressed.getCode() == KeyCode.TAB && inputFieldBox.getChildren().size() == 0){ 
 
+                  //Allow a user to shift-tab back to the button before it (since the event handling below is different for the same button being in focus)
+                    if( ((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(3)).isFocused() && keyPressed.isShiftDown() ){ return; }
 
-                  //If buttons are in focus, move the user's focus to the bottom row
-                    if(ButtonInFocus() && rowSelectedToOpen == -1){ ((Button)bottomButtonAlign.getChildren().get(0)).requestFocus(); }
-
-                  //Another button focus event
+                  //If a certain button is in focus, move the user's focus to the bottom row
                     else if( ((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(3)).isFocused() ){ keyPressed.consume(); ((Button)bottomButtonAlign.getChildren().get(0)).requestFocus(); return; }
 
                   //Return Check
@@ -2438,14 +2464,11 @@ public class LinkFolder{
       }
 
 
-//[LEFT OFF HERE!!!]
-
 //[TO DO!!!]
 //  Update the:  linkNameLabel   according to which row is currently selected!!, use  data\LinkNames\<LinkFolderName>-LinkNames.txt
 
 //[ANOTHER TO DO!!!]
-//  If a user renames the  LinkFolder we need to also rename/copy  data\LinkNames\<LinkFolderName>-LinkNames.txt  to  data\LinkNames\<NEWLinkFolderName>-LinkNames.txt
-
+//  If a user renames the  LinkFolder we need to also rename/copy  data\LinkNames\<LinkFolderName>-LinkNames.txt  to  data\LinkNames\<NEWLinkFolderName>-LinkNames.tx
 
     //Method to Highlight the given row's LinkFolderSpreadSheet
       private void HighlightSpreadSheetRow(){
@@ -2453,6 +2476,9 @@ public class LinkFolder{
         //Count the row iterations to higlight the correct one
           short rowCount = 0;
 
+//[NEW!!]
+        //Update the LinkName according to the user's selection
+          LinkNameUpdate();
 
         //Parse all of the Rows to update all unselected rows back to default coloring
           for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
@@ -2526,10 +2552,13 @@ public class LinkFolder{
                 (((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(0)).isFocused())
             ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(1)).isFocused())
             ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(2)).isFocused())
+            ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(3)).isFocused())
             ||  (((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(0)).isFocused())
             ||  (((Button)(((VBox)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(1))).getChildren().get(0)).isFocused())
             ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(2)).isFocused())
             ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(3)).isFocused())
+            ||  ((Button)(bottomButtonAlign.getChildren().get(0))).isFocused()
+            ||	((Button)(bottomButtonAlign.getChildren().get(1))).isFocused()
           );
 
       }
@@ -2793,6 +2822,26 @@ public class LinkFolder{
 
         //Call Garbage Collector
           System.gc();
+
+      }
+
+
+//[LEFT OFF HERE!!]
+
+//[NEW!!]
+    //Update the Link Name Label according to the Row Selected
+      private void LinkNameUpdate(){
+
+        //Update the Links name
+          if(rowSelectedToOpen == -1){ linkNameLabel.setText(""); }
+
+//[TO DO!!]
+//  Finish the Else if below
+        //Else if the Hashmap contains the Links name, reference it
+          //else if(){}
+
+        //Else, default naming
+          else{ linkNameLabel.setText("Link" + rowSelectedToOpen); }
 
       }
 

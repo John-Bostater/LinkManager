@@ -1,5 +1,5 @@
 # **LinkManager**
-**[Windows OS only]** <br> 
+**[Windows OS only]** <br> <br>
 This Application will allow a user to manage website & local app link(s) by saving them to 'LinkFolders' where they can be quickly opened via shortcuts on the user's Desktop.
 (Any Weblinks opened will use the user's default browser set through Windows)
 

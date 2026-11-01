@@ -72,7 +72,7 @@ jpackage ^
 
 
 
-REM [Copy Files & Folders to the Program Dir we will Zip]:  LinkManager
+REM [Copy Files & Folders to Program Dir]
 xcopy executables LinkManager\executables /E /I >nul
 xcopy dist LinkManager\dist /E /I >nul
 xcopy data LinkManager\data /E /I >nul

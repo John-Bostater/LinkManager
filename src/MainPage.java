@@ -917,6 +917,7 @@ public class MainPage{
 					//Set Scene & it's dimensions
 						mainPage = new Scene(buttonBox, 1024, 768);
 							mainPage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+
 				//============================================================================
 
 
@@ -1250,7 +1251,6 @@ public class MainPage{
 //  Check if:  data\LinkNames\<LinkFolderName>-LinkNames.txt  exists
 //  	IF It DOES, move the file to:  Backup-LinkFolders  (ready for deletion, can be restored with 'Undo' button)
 
-//[NEW!!]
 											//Check if the [LinkNames.txt] for the LinkFolder exists! ('delete'/move it if so)
 												//Code here...
 
@@ -1418,7 +1418,6 @@ public class MainPage{
 //  IF  <LinkFolderName>-LinkNames.txt  exists within the backup(s)  move it back to  data\LinkNames\<LinkFolderName>-LinkNames.txt
 //  	IF It DOES, move the file to:  Backup-LinkFolders
 
-//[NEW!!]
 									//Description here..
 										//Code here..
 
@@ -1633,9 +1632,6 @@ public class MainPage{
 			}
 
 
-//[LEFT OFF HERE!!]
-
-//[NEW!!]
 		//Delete the Tutorials Object (frees up RAM when not in use)
 			public void DeleteTutorials(){ tutorialsObject = null; }
 
