@@ -89,10 +89,10 @@ public class LinkFolder{
       private TableView<Object[]> linkFolderSpreadSheet;
 
     //TextAreas
-      private TextArea renameLinkFolderTxt, addLinkToLinkFolderTxt, daysOfWeekToExecuteLinkTxt;
+      private TextArea renameLinkFolderTxt, addLinkToLinkFolderTxt, daysOfWeekToExecuteLinkTxt, nameLinkTxt;
 
-    //Input Field HBox(s)
-      private HBox inputFieldBox, renameLinkFolderInputBox, addLinkToFolderInputBox, bottomButtonAlign;
+    //Input Field HBox(s)   [EXCEPT:  bottomButtonAlign]
+      private HBox inputFieldBox, renameLinkFolderInputBox, addLinkToFolderInputBox, nameLinkInputBox, bottomButtonAlign;
 
 
     //Object/Link to the MainPage
@@ -120,13 +120,14 @@ public class LinkFolder{
       private short rowSelectedToOpen = -1;
 
     //Flags
-      private boolean linksEditableFlag = false, userFocusedOnLink = false, fullExit = false, eventHandlingImplemented = false;
+      private boolean linksEditableFlag = false, userFocusedOnLink = false, fullExit = false;
 
     //[VBox]
       private VBox functionalityButtonBox;
 
-    //[HashMap]
+    //[HashMap(s)]
       private HashMap<String, String> updatedPausedLinksMap;
+        private HashMap<String, String> linkNamesMap;
 
 
     //[Settings Object]
@@ -143,9 +144,6 @@ public class LinkFolder{
 
         //[DEBUG!!]
           System.out.println("LinkFolder Constructor Called");
-
-        //Return case (LinkFolder already exists?)
-          if(eventHandlingImplemented){ System.out.println("Here!?!?"); return; }
 
 
         //Set the primaryStage is for displaying any other pages or scenes specific to this object
@@ -164,11 +162,13 @@ public class LinkFolder{
           System.out.println(String.format("Object Existences: %s %s", (this.mainPageObject != null), (this.settingsObject != null)));
 
 
-        //Define the FilePath
+        //Define the FilePath to the PausedLinks File
           pausedLinksFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\PausedLinks.txt", System.getProperty("user.name"));
 
-        //Create the HashMap
+
+        //Create the HashMaps
           updatedPausedLinksMap = new HashMap<>();
+            linkNamesMap = new HashMap<>();
 
 
         //[Create the LinkFolder Scene]
@@ -190,7 +190,7 @@ public class LinkFolder{
               editableStatusLabel.getStyleClass().add("editableStatusLabelOff");
 
           //Display the Link(s) name/tag
-            linkNameLabel = new Label("LINK NAME HERE!!");
+            linkNameLabel = new Label("");
               linkNameLabel.getStyleClass().add("linkNameLabel");
 
         //=======================================================================
@@ -205,13 +205,18 @@ public class LinkFolder{
           //TextArea/Input for Adding a Link to the user's LinkFolder
             addLinkToLinkFolderTxt = new TextArea("Add Link Here");
 
+          //TextArea/Input for Naming a Link
+            nameLinkTxt = new TextArea("Link Name Here");
+
           //TextArea/Input for deciding days of week to execute the link (only relevant if a shortcut is made)
             daysOfWeekToExecuteLinkTxt = new TextArea("Days of Week To Execute Link");
 
           //Set CSS of TextAreas
             renameLinkFolderTxt.getStyleClass().add("renameLinkFolderInput");
             addLinkToLinkFolderTxt.getStyleClass().add("linkFolderNameInput");
+            nameLinkTxt.getStyleClass().add("linkFolderNameInput");
             daysOfWeekToExecuteLinkTxt.getStyleClass().add("linkFolderNameInput");
+
         //====================================================================================================
 
 
@@ -227,7 +232,6 @@ public class LinkFolder{
           //Create a Shortcut for the LinkFolder on the User's desktop
             Button createShortcutButton = new Button("Desktop Shortcut to Open all Available Links");
 
-//[NEW!!]
           //Name or Rename a Link
             Button nameLinkButton = new Button("Name a Selected Link");
 
@@ -263,6 +267,9 @@ public class LinkFolder{
           //Submit a Link
             Button submitLinkButton = new Button("Submit");
 
+          //Submit a Link's Name
+            Button submitLinkNameButton = new Button("Submit");
+
 
           //[Set the Styling]
             renameLinkFolderButton.getStyleClass().add("regularButton1");
@@ -274,6 +281,7 @@ public class LinkFolder{
             pauseLinkButton.getStyleClass().add("regularButton1");
             removeLinksButton.getStyleClass().add("regularButton1");
             submitLinkButton.getStyleClass().add("secondarySaveButton");
+            submitLinkNameButton.getStyleClass().add("secondarySaveButton");
             saveButton.getStyleClass().add("undoButton");
             undoButton.getStyleClass().add("undoButton");
 
@@ -847,9 +855,49 @@ public class LinkFolder{
               //[DEBUG!!]
                 System.out.println("\nNaming the Selected Link Button FIRED");
 
+              //[Return Check]:  User does NOT have a row selected, inform them
+                if(rowSelectedToOpen < 0){ TemporaryChangeAlert("*Cannot Name a Link when none have been Selected", 2); return; }
 
-              //Description here..
-                //Code here..
+
+              //Place the HBox containing the  TextField  &  Submit  Button
+              //  Also place the Link's  current name into the text area (default or pre-existing name)
+                if(inputFieldBox.getChildren().size() == 0){
+
+                  //Add the Input collection to the field box
+                    inputFieldBox.getChildren().add(nameLinkInputBox);
+
+//[TO DO!!]
+//  Finish the code here
+
+                  //Check if the Link already exists within the hashmap (use the  selected row's link  as the key)
+                  //  HashMap:  linkNamesMap
+                    //Code here...
+
+                  //Else, Place the currently selected Link's Default name into the text area
+                    //Code here..
+
+                  //Request Focus to the TextArea and Select All text within
+                    nameLinkTxt.requestFocus(); nameLinkTxt.selectAll();
+
+                }
+
+              //Else, remove the inputFieldBox(s) items
+                else{ inputFieldBox.getChildren().remove(0); }
+
+            });
+
+
+//[TO DO!!]
+//  Add the action event handling for submitting a linkName
+
+          //[Submit Link Name (or Rename)]
+            submitLinkNameButton.setOnAction(e -> {
+
+              //Create  data\LinkNames\<LinkFolderName>-LinkNames.txt  if it DNE yet
+                //Code here...
+
+              //Description here
+                //Code here
 
             });
 
@@ -1777,6 +1825,10 @@ public class LinkFolder{
             //Alignment HBox for Adding a Link (Takes 2 Inputs: Link & Days to Execute {This field can be left blank})
               addLinkToFolderInputBox = new HBox(10, addLinkToLinkFolderTxt, daysOfWeekToExecuteLinkTxt, submitLinkButton);
 
+//[NEW!!]
+            //Alignment HBox for Naming (or renaming) a Link
+              nameLinkInputBox = new HBox(10, nameLinkTxt, submitLinkNameButton);
+
           //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 
@@ -1919,7 +1971,6 @@ public class LinkFolder{
               //[Ctrl + X]: Delete the Marked Rows
                 else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.X){ removeLinksButton.fire(); }
 
-//[NEW!!]
               //[Ctrl + N]: Name/Rename a Link
                 else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.N){ nameLinkButton.fire(); }
 
@@ -2025,6 +2076,7 @@ public class LinkFolder{
                     if(   (((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(0)).isFocused())
                       ||  (((Button)(((VBox)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(1))).getChildren().get(0)).isFocused())
                       ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(2)).isFocused())
+                      ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(3)).isFocused())
                     ){ return; }
 
 
@@ -2054,6 +2106,7 @@ public class LinkFolder{
                     if(   (((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(0)).isFocused())
                       ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(1)).isFocused())
                       ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(2)).isFocused())
+                      ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(3)).isFocused())
                     ){ return; }
 
 
@@ -2329,6 +2382,17 @@ public class LinkFolder{
               //Populate the rows of the LinkFolderSpreadSheet
                 PopulateLinkFolderSpreadSheet();
 
+
+//[LEFT OFF HERE!!]
+//  The row selected will be the  key  of the hashmap  (integer)  and the linkName will be the  Value (String)
+
+
+              //Define the Path to the LinkNames file (we want to load it's data to a hashmap)
+
+
+              //Load Any link names (if the file exists for this specific LinkFolder)
+                //
+
             //==============================================================================================================
 
             //Display the scene to the user
@@ -2476,7 +2540,6 @@ public class LinkFolder{
         //Count the row iterations to higlight the correct one
           short rowCount = 0;
 
-//[NEW!!]
         //Update the LinkName according to the user's selection
           LinkNameUpdate();
 
@@ -2828,7 +2891,6 @@ public class LinkFolder{
 
 //[LEFT OFF HERE!!]
 
-//[NEW!!]
     //Update the Link Name Label according to the Row Selected
       private void LinkNameUpdate(){
 

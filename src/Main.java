@@ -58,8 +58,6 @@ public class Main extends Application{
 
             while (true) {
 
-                System.gc();
-
                 Runtime runtime = Runtime.getRuntime();
 
                 long used = runtime.totalMemory() - runtime.freeMemory();
@@ -93,7 +91,6 @@ public class Main extends Application{
           driver.loadWelcomePage();
 
 
-//[NEW!!]
         //Run a Simultaneous thread to request garbage collection every 20 seconds
           Thread garbageCollectionThread = new Thread(() -> {
 
