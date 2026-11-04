@@ -32,6 +32,9 @@
 
     ^ ALLOW A USER TO CHANGE THE COLOR OF THE TEXT VIA THE SETTINGS!!
 
+ - Deleted links should have their entrys deleted within   <LinkFolderName>-LinkNames.txt
+    (if the file & entrys exists of course)
+
 
 [NEW IDEA(S)]
 
@@ -896,8 +899,14 @@ public class LinkFolder{
               //Create  data\LinkNames\<LinkFolderName>-LinkNames.txt  if it DNE yet
                 //Code here...
 
-              //Description here
-                //Code here
+              //Else, File already exists, parse its data & modify or add an entry as necessary
+                else{
+
+                  //Parse and collect every line of the file, if an entry for the link we are naming (renaming in this case) exists catch the line & modify it's data
+                  //  Else, collect the line as is
+
+
+                }
 
             });
 
