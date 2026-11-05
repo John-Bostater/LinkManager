@@ -26,14 +26,10 @@
  - Work on Memory Freeing/Optimization, may try method with only using one LinkFolder Object & 1 MainPage Object too
    [no success in previous attempts, version now works fine, just could be optimized better]
 
- - When a user selects a row display its 'Name'/Tag in the InputFieldBox? or find another location in which we can display the tagged names 
-    ALSO  allow a user to add & edit tags/names to Links  (allows a user to differentiate between links)
-      Default Links will be named  ( "LinkN"   where N = a number)
-
-    ^ ALLOW A USER TO CHANGE THE COLOR OF THE TEXT VIA THE SETTINGS!!
-
  - Deleted links should have their entrys deleted within   <LinkFolderName>-LinkNames.txt
     (if the file & entrys exists of course)
+
+ - Allow a user to change the color of the Link's Text Display  (i.e.  Link#  or  <LinkName>)
 
 
 [NEW IDEA(S)]
@@ -196,6 +192,9 @@ public class LinkFolder{
             linkNameLabel = new Label("");
               linkNameLabel.getStyleClass().add("linkNameLabel");
 
+          //Set visibility to false (default)
+            linkNameLabel.setVisible(false);
+
         //=======================================================================
 
 
@@ -265,7 +264,7 @@ public class LinkFolder{
             Button saveButton = new Button("Save");
 
           //Submit new LinkFolder Name
-            Button submitLinkFolderNameButton =  new Button("Submit");
+            Button submitLinkFolderNameButton = new Button("Submit");
 
           //Submit a Link
             Button submitLinkButton = new Button("Submit");
@@ -284,6 +283,7 @@ public class LinkFolder{
             pauseLinkButton.getStyleClass().add("regularButton1");
             removeLinksButton.getStyleClass().add("regularButton1");
             submitLinkButton.getStyleClass().add("secondarySaveButton");
+            submitLinkFolderNameButton.getStyleClass().add("secondarySaveButton");
             submitLinkNameButton.getStyleClass().add("secondarySaveButton");
             saveButton.getStyleClass().add("undoButton");
             undoButton.getStyleClass().add("undoButton");
@@ -846,12 +846,6 @@ public class LinkFolder{
             });
 
 
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//  Finish implementing the action-event handling below
-//    Also need to work on file creation & pathing for the .txt containing all of the linkNames:  data\LinkNames\<LinkFolderName>-LinkNames.txt
-
           //[Name or Rename a Link]
             nameLinkButton.setOnAction(e -> {
 
@@ -892,11 +886,6 @@ public class LinkFolder{
 
             });
 
-
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//  Add the action event handling for submitting a linkName
 
           //[Submit Link Name (or Rename)]
             submitLinkNameButton.setOnAction(e -> {
@@ -984,6 +973,12 @@ public class LinkFolder{
               //Update the Link Name Label
                 linkNameLabel.setText(linkName);
 
+              //Clear the input field box
+                inputFieldBox.getChildren().remove(0);
+
+              //Call the method to Update the LinkName Label
+                LinkNameUpdate();
+
             });
 
 
@@ -1015,8 +1010,6 @@ public class LinkFolder{
 
                   //Save the old name of the LinkFolderFile (check for Desktop Shortcut later)
                     String oldLinkFolderFileName = mainTitle.getText();
-
-//[NEW!!]
 
                   //Capture the Old LinkNames File Path
                     String oldLinkNamesFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\%s-LinkNames.txt", System.getProperty("user.name"), oldLinkFolderFileName);
@@ -1333,22 +1326,19 @@ public class LinkFolder{
 
               //Do NOT let the user enter '/n'/ENTER into the TextArea
               //  Switch focus to the Submit Button if the user tries & the name isn't empty
-                if(keyPressed.getCode() == KeyCode.ENTER){ keyPressed.consume(); if( !(renameLinkFolderTxt.getText().isEmpty()) ){ submitLinkFolderNameButton.requestFocus(); } }
+                if(keyPressed.getCode() == KeyCode.ENTER || keyPressed.getCode() == KeyCode.TAB){ keyPressed.consume(); if( !(renameLinkFolderTxt.getText().isEmpty()) ){ submitLinkFolderNameButton.requestFocus(); } }
 
               //Else, do nothing
 
             });
 
 
-//[NEW!!]
-//  KeyHandling for naming a link Text Area
-
           //[Key Handling]
             nameLinkTxt.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
               //[ENTER]
               //  Block the Key, Switch focus to the Submit Button if the user tries & the name isn't empty
-                if(keyPressed.getCode() == KeyCode.ENTER){ keyPressed.consume(); if( !(nameLinkTxt.getText().isEmpty()) ){ submitLinkNameButton.requestFocus(); } }
+                if(keyPressed.getCode() == KeyCode.ENTER || keyPressed.getCode() == KeyCode.TAB){ keyPressed.consume(); if( !(nameLinkTxt.getText().isEmpty()) ){ submitLinkNameButton.requestFocus(); } }
 
             });
 
@@ -1570,6 +1560,9 @@ public class LinkFolder{
 
             });
 
+
+//[TO DO!!]
+//  When a user saves, update any edited links that have  LinkNames  within 'LinkNames.txt', update the old link's HashMap entry with the new key/new link (same LinkName as value)
 
 
           //Save changes to the .txt file
@@ -1949,7 +1942,6 @@ public class LinkFolder{
             //Alignment HBox for Adding a Link (Takes 2 Inputs: Link & Days to Execute {This field can be left blank})
               addLinkToFolderInputBox = new HBox(10, addLinkToLinkFolderTxt, daysOfWeekToExecuteLinkTxt, submitLinkButton);
 
-//[NEW!!]
             //Alignment HBox for Naming (or renaming) a Link
               nameLinkInputBox = new HBox(10, nameLinkTxt, submitLinkNameButton);
 
@@ -2507,9 +2499,6 @@ public class LinkFolder{
                 PopulateLinkFolderSpreadSheet();
 
 
-//[LEFT OFF HERE!!]
-//  The row selected will be the  key  of the hashmap  (String: Link)  and the linkName will be the  Value (String)
-
               //Define the Path to the LinkNames file (we want to load it's data to a hashmap)
                 linkNamesFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\%s-LinkNames.txt", System.getProperty("user.name"), linkFolderFileName);
 
@@ -3046,8 +3035,11 @@ public class LinkFolder{
       private void LinkNameUpdate(){
 
         //Update the Links name
-          if(rowSelectedToOpen == -1){ linkNameLabel.setText(""); return; }
+          if(rowSelectedToOpen == -1){ linkNameLabel.setText(""); linkNameLabel.setVisible(false); return; }
 
+
+        //Set the LinkName Label as viewable
+          linkNameLabel.setVisible(true);
 
         //Gather the Link of the Row Selected
           String linkToName = String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]);
@@ -3056,7 +3048,7 @@ public class LinkFolder{
           if(linkNamesMap.containsKey(linkToName)){ linkNameLabel.setText(linkNamesMap.get(linkToName)); }
 
         //Else, default naming
-          else{ linkNameLabel.setText("Link" + rowSelectedToOpen); }
+          else{ linkNameLabel.setText(""); linkNameLabel.setVisible(false); }
 
       }
 
