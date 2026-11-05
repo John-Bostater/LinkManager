@@ -31,6 +31,8 @@
 
  - Allow a user to change the color of the Link's Text Display  (i.e.  Link#  or  <LinkName>)
 
+ - Add a small button for the user to close the  InputFieldBox  via a mouse-click (since the user may not know about the:  ESCAPE key)
+
 
 [NEW IDEA(S)]
 
@@ -127,6 +129,7 @@ public class LinkFolder{
     //[HashMap(s)]
       private HashMap<String, String> updatedPausedLinksMap;
         private HashMap<String, String> linkNamesMap;
+          private HashMap<String, String> updatedLinksMap;
 
 
     //[Settings Object]
@@ -168,6 +171,7 @@ public class LinkFolder{
         //Create the HashMaps
           updatedPausedLinksMap = new HashMap<>();
             linkNamesMap = new HashMap<>();
+              updatedLinksMap = new HashMap<>();
 
 
         //[Create the LinkFolder Scene]
@@ -419,6 +423,11 @@ public class LinkFolder{
                             updatedPausedLinksMap.replace(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText());
 
                         }
+
+//[NEW!!]
+                      //Add the link's entry to the HashMap  (updatedLinksMap), this way we can change/update
+                      //  This will run everytime since an already existing entry will just have it's entry modified instead of creatinga  new one
+                        updatedLinksMap.put(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText());
 
                       //Update the Label to state that:  *there are changes to be saved
                         changesAlertLabel.setText("*Changes to be Saved");
@@ -1561,9 +1570,10 @@ public class LinkFolder{
             });
 
 
+//[LEFT OFF HERE!!]
+
 //[TO DO!!]
 //  When a user saves, update any edited links that have  LinkNames  within 'LinkNames.txt', update the old link's HashMap entry with the new key/new link (same LinkName as value)
-
 
           //Save changes to the .txt file
             saveButton.setOnAction(e -> {
@@ -1590,7 +1600,6 @@ public class LinkFolder{
               //  The Second array will contain the updated content of the LinkFolder
                 try{
 
-
                   //Catch Errors/empty rows & remove them
                   //  Parse all of the [updatedLinesLinkFolderFile]  from index 1 onward (0th contains the LinkFolder's Name)
                     for(short i=1; i < updatedLinesLinkFolderFile.size(); i++){
@@ -1612,11 +1621,71 @@ public class LinkFolder{
                     if(updatedLinesLinkFolderFile.size() == 2 && updatedLinesLinkFolderFile.get(1).length() <= 9){ updatedLinesLinkFolderFile.remove(1); }
 
 
+//[LEFT OFF HERE!!]
+//  Trying to figure out why I am getting
+
+//[NEW!!]
+                  //Check if the:  'LinkNames.txt' exist for this file (if so, we will continue to update any modified links [this way a user does not have to rename])
+                  //  Remove old links from  'LinkNames.txt' that no longer exist/have been modified
+                    if( Files.exists( Path.of(linkNamesFilePath) ) ){
+
+                      //[Try]
+                        try{
+
+//[NOTE!!]
+//  The below code works fine for updating edited links, just need to make sure that deleted links are not being collected when we edit the 'LinkNames.txt'
+
+
+                          //Collect all the Link Names of the File
+                            String[] linesOfLinkNamesFile = Files.readAllLines(Path.of(linkNamesFilePath)).toArray(new String[0]);
+
+                          //ArrayList used to write updated contents to the 'LinkNames.txt'
+                            ArrayList<String> updatedLinesOfLinkNamesFile = new ArrayList<>();
+
+
+                          //Parse the 'LinkNames.txt' File 
+                          //  Collect lines & update those that have changed, remove those that no longer exist
+                            for(String parsedLine : linesOfLinkNamesFile){
+
+                              //Check if the parsed line is an edited link, if so create an updated entry
+                              //  Must also exist within the hashmap, which we will also have to update
+                                if(    (updatedLinksMap.containsKey(parsedLine.split("\t")[0]))
+                                    && (linkNamesMap.containsKey(parsedLine.split("\t")[0]))
+                                ){
+
+                                  //Create the updated entry
+                                    updatedLinesOfLinkNamesFile.add( String.join("\t", updatedLinksMap.get(parsedLine.split("\t")[0]), linkNamesMap.get(parsedLine.split("\t")[0]) ) );
+
+                                  //Create a new HashMap reference
+                                    linkNamesMap.put(updatedLinksMap.get(parsedLine.split("\t")[0]), linkNamesMap.get(parsedLine.split("\t")[0]));
+
+                                  //Remove the old reference from the hashmap
+                                    linkNamesMap.remove(parsedLine.split("\t")[0]);
+
+                                }
+
+                              //Else, collect the line as is (has NOT been edited)
+                                else{ updatedLinesOfLinkNamesFile.add(parsedLine); }
+
+                            }
+
+                          //Write the updated contents to the  'LinkNames.txt'
+                            Files.writeString(Path.of(linkNamesFilePath), String.join("\n", updatedLinesOfLinkNamesFile.toArray(new String[0])));
+
+                        }
+
+                      //Catch Errors
+                        catch(Exception linkNameFileError){ System.out.println("\nLink Name File Error" ); linkNameFileError.printStackTrace(); }
+
+                    }
+
+
                   //Write the New File data to the LinkFolder we currently have open
                     Files.writeString(Path.of(linkFolderFilePath), String.join("\n", updatedLinesLinkFolderFile.toArray(new String[0])));
 
                   //Update read of the LinkFolder file's contents
                     linesOfLinkFolderFile = updatedLinesLinkFolderFile.toArray(new String[0]); 
+
 
                   //Clear the contents of the undoLinesLinkFolderFileArray (if they exist)
                     undoLinesLinkFolderFileArray.clear();
@@ -1800,6 +1869,9 @@ public class LinkFolder{
 
                   //[DEBUG!!]
                     System.out.println("\nCONTENTS SAVED"); 
+
+                  //Update the Link Name
+                    LinkNameUpdate();
 
                 }
 
@@ -2682,8 +2754,6 @@ public class LinkFolder{
         //Count the row iterations to higlight the correct one
           short rowCount = 0;
 
-        //Update the LinkName according to the user's selection
-          LinkNameUpdate();
 
         //Parse all of the Rows to update all unselected rows back to default coloring
           for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
@@ -2704,6 +2774,9 @@ public class LinkFolder{
                 //Instead of return 'continue' onto the next instance
                   if(rowData == null || rowData[2] == null){ continue; }
 
+
+                //Update the LinkName according to the user's selection
+                  LinkNameUpdate();
 
                 //Highlight this row if "true", set back to default coloring/transparent if set to "false"
                   if( ((String)rowData[2]).equals("true") && rowCount != rowSelectedToOpen ){
