@@ -1570,11 +1570,6 @@ public class LinkFolder{
             });
 
 
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//  When a user saves, update any edited links that have  LinkNames  within 'LinkNames.txt', update the old link's HashMap entry with the new key/new link (same LinkName as value)
-
           //Save changes to the .txt file
             saveButton.setOnAction(e -> {
 
@@ -1621,20 +1616,12 @@ public class LinkFolder{
                     if(updatedLinesLinkFolderFile.size() == 2 && updatedLinesLinkFolderFile.get(1).length() <= 9){ updatedLinesLinkFolderFile.remove(1); }
 
 
-//[LEFT OFF HERE!!]
-//  Trying to figure out why I am getting
-
-//[NEW!!]
                   //Check if the:  'LinkNames.txt' exist for this file (if so, we will continue to update any modified links [this way a user does not have to rename])
                   //  Remove old links from  'LinkNames.txt' that no longer exist/have been modified
                     if( Files.exists( Path.of(linkNamesFilePath) ) ){
 
                       //[Try]
                         try{
-
-//[NOTE!!]
-//  The below code works fine for updating edited links, just need to make sure that deleted links are not being collected when we edit the 'LinkNames.txt'
-
 
                           //Collect all the Link Names of the File
                             String[] linesOfLinkNamesFile = Files.readAllLines(Path.of(linkNamesFilePath)).toArray(new String[0]);
@@ -1664,8 +1651,18 @@ public class LinkFolder{
 
                                 }
 
-                              //Else, collect the line as is (has NOT been edited)
-                                else{ updatedLinesOfLinkNamesFile.add(parsedLine); }
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  Ensure that removed/deleted links are not getting collected (check for thier existence within  updatedLinesOfLinkFolderFile?)
+//    Create a function that will parse over the  upatedLinesOfLinkNamesFile  to check if the link exists
+//      (since we will not be able to use .contains(), as we are matching links, not their days of week to execute)
+
+
+                              //Collect the link if it exists within the updatedLinesOfLinkFolder file currently
+                                else if(LinkExistsInUpdatedLines(parsedLine.split("\t")[0])){ updatedLinesOfLinkNamesFile.add(parsedLine); }
+
+                              //Else, do not collect the line (link has since been removed & no longer exists)
 
                             }
 
@@ -3122,6 +3119,25 @@ public class LinkFolder{
 
         //Else, default naming
           else{ linkNameLabel.setText(""); linkNameLabel.setVisible(false); }
+
+      }
+
+
+//[NEW!!]
+
+    //Quick method to check if the link exists within the  updatedLinesLinkFolderFile
+      private boolean LinkExistsInUpdatedLines(String givenLink){
+
+        //Parse over the Updated Lines (starting @ index 1, use return when we have a match to break the loop)
+          for(short i=1; i < updatedLinesLinkFolderFile.size(); i++){
+
+            //Match found
+              if( (updatedLinesLinkFolderFile.get(i).split("\t")[0]).equals(givenLink) ){ return true; }
+
+          }
+
+        //No match found, return false
+          return false;
 
       }
 
