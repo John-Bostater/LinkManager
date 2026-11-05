@@ -424,7 +424,6 @@ public class LinkFolder{
 
                         }
 
-//[NEW!!]
                       //Add the link's entry to the HashMap  (updatedLinksMap), this way we can change/update
                       //  This will run everytime since an already existing entry will just have it's entry modified instead of creatinga  new one
                         updatedLinksMap.put(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText());
@@ -836,6 +835,10 @@ public class LinkFolder{
 
           //Rename a LinkFolder Button Pressed (Brings up Data Input Fields)
             renameLinkFolderButton.setOnAction(e -> {
+
+              //[Return check]
+              //  Do NOT let a user Rename a file when there are changes to be saved
+                if(changesAlertLabel.getText().equals("*Changes to be Saved")){ TemporaryChangeAlert("*Cannot Rename LinkFolder when there are Changes Staged", 2); return; }
 
               //Remove items from inputFieldBox & Return if they already exist within the HBox
                 if(inputFieldBox.getChildren().contains(renameLinkFolderInputBox)){ inputFieldBox.getChildren().remove(0); return; }
@@ -1651,14 +1654,6 @@ public class LinkFolder{
 
                                 }
 
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//  Ensure that removed/deleted links are not getting collected (check for thier existence within  updatedLinesOfLinkFolderFile?)
-//    Create a function that will parse over the  upatedLinesOfLinkNamesFile  to check if the link exists
-//      (since we will not be able to use .contains(), as we are matching links, not their days of week to execute)
-
-
                               //Collect the link if it exists within the updatedLinesOfLinkFolder file currently
                                 else if(LinkExistsInUpdatedLines(parsedLine.split("\t")[0])){ updatedLinesOfLinkNamesFile.add(parsedLine); }
 
@@ -1866,6 +1861,12 @@ public class LinkFolder{
 
                   //[DEBUG!!]
                     System.out.println("\nCONTENTS SAVED"); 
+
+                  //Set row selected to open back to -1
+                    rowSelectedToOpen = -1;
+
+                  //Re-highlight the row selected
+                    HighlightSpreadSheetRow();
 
                   //Update the Link Name
                     LinkNameUpdate();
@@ -2739,14 +2740,11 @@ public class LinkFolder{
       }
 
 
-//[TO DO!!!]
-//  Update the:  linkNameLabel   according to which row is currently selected!!, use  data\LinkNames\<LinkFolderName>-LinkNames.txt
-
-//[ANOTHER TO DO!!!]
-//  If a user renames the  LinkFolder we need to also rename/copy  data\LinkNames\<LinkFolderName>-LinkNames.txt  to  data\LinkNames\<NEWLinkFolderName>-LinkNames.tx
-
     //Method to Highlight the given row's LinkFolderSpreadSheet
       private void HighlightSpreadSheetRow(){
+
+        //Call the LinkName Label Update method
+          LinkNameUpdate();
 
         //Count the row iterations to higlight the correct one
           short rowCount = 0;
@@ -3104,6 +3102,7 @@ public class LinkFolder{
     //Update the Link Name Label according to the Row Selected
       private void LinkNameUpdate(){
 
+
         //Update the Links name
           if(rowSelectedToOpen == -1){ linkNameLabel.setText(""); linkNameLabel.setVisible(false); return; }
 
@@ -3122,8 +3121,6 @@ public class LinkFolder{
 
       }
 
-
-//[NEW!!]
 
     //Quick method to check if the link exists within the  updatedLinesLinkFolderFile
       private boolean LinkExistsInUpdatedLines(String givenLink){
