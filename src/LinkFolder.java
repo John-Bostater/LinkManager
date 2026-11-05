@@ -873,15 +873,14 @@ public class LinkFolder{
                   //Add the Input collection to the field box
                     inputFieldBox.getChildren().add(nameLinkInputBox);
 
-//[TO DO!!]
-//  Finish the code here
 
                   //Check if the Link already exists within the hashmap (use the  selected row's link  as the key)
                   //  HashMap:  linkNamesMap
-                    //Code here...
+                    if(linkNamesMap.containsKey(linkToName)){ nameLinkTxt.setText(linkNamesMap.get(linkToName)); }
 
                   //Else, Place the currently selected Link's Default name into the text area
-                    //Code here..
+                    else{ nameLinkTxt.setText("Link" + rowSelectedToOpen); }
+
 
                   //Request Focus to the TextArea and Select All text within
                     nameLinkTxt.requestFocus(); nameLinkTxt.selectAll();
@@ -893,8 +892,6 @@ public class LinkFolder{
 
             });
 
-
-//[Finish up here]
 
 //[LEFT OFF HERE!!]
 
@@ -960,7 +957,7 @@ public class LinkFolder{
 
 
                       //Rewrite the updated contents to the file
-                        //Code here...
+                        Files.writeString(Path.of(linkNamesFilePath), String.join("\n", updatedLinesOfLinkNamesFile.toArray(new String[0])));
 
                     }
 
@@ -972,19 +969,20 @@ public class LinkFolder{
               //Create  data\LinkNames\<LinkFolderName>-LinkNames.txt  if it DNE yet write our first entry
                 else{
 
-                  //Write the Link & it's name to the File
+                  //[Try]
+                  //  Write the Link & it's name to the File
+                    try{ Files.writeString(Path.of(linkNamesFilePath), String.join("\t", linkToName, linkName)); }
+
+                  //Catch Errors
+                    catch(Exception fileException){ System.out.println("File Write Errors: " + fileException); }
 
                 }
 
+              //Modify the Link's entry in the HashMap  (creates a new entry if it DNE, else modifies an existing one)
+                linkNamesMap.put(linkToName, linkName);
 
-              //[NOTE]: The code below should execute regardless of whether there is 
-
-
-              //Add the link to the HashMap (if the key/entry does NOT already exist)
-                //Code here...
-
-              //Else, modify the Link's entry in the HashMap  (if the key/link of the rowSelectedToOpen matches)
-                //Code here...
+              //Update the Link Name Label
+                linkNameLabel.setText(linkName);
 
             });
 
@@ -3005,18 +3003,18 @@ public class LinkFolder{
       }
 
 
-//[LEFT OFF HERE!!]
-
     //Update the Link Name Label according to the Row Selected
       private void LinkNameUpdate(){
 
         //Update the Links name
-          if(rowSelectedToOpen == -1){ linkNameLabel.setText(""); }
+          if(rowSelectedToOpen == -1){ linkNameLabel.setText(""); return; }
 
-//[TO DO!!]
-//  Finish the Else if below
-        //Else if the Hashmap contains the Links name, reference it
-          //else if(){}
+
+        //Gather the Link of the Row Selected
+          String linkToName = String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]);
+
+        //If the Hashmap contains the Links name, reference it
+          if(linkNamesMap.containsKey(linkToName)){ linkNameLabel.setText(linkNamesMap.get(linkToName)); }
 
         //Else, default naming
           else{ linkNameLabel.setText("Link" + rowSelectedToOpen); }

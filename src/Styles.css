@@ -57,6 +57,9 @@
 	-fx-font-size: 12px;
 	-fx-text-fill: rgb(0, 102, 255);
 	-fx-font-weight: bold;
+/*
+	-fx-background-color: white;
+*/
 	-fx-font-family: 'Times New Roman';
 	-fx-padding: 4px;
 
