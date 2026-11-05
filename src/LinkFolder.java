@@ -103,7 +103,7 @@ public class LinkFolder{
 
     //String containing the LinkFolder File Path
     //  String containing the name of the LinkFolder
-      private String linkFolderFilePath, linkFolderFileName, pausedLinksFilePath;
+      private String linkFolderFilePath, linkFolderFileName, pausedLinksFilePath, linkNamesFilePath;
 
     //Contents of the LinkFolder File (allows us to remove & add links & rewrite quickly)
       private String[] linesOfLinkFolderFile;
@@ -688,7 +688,7 @@ public class LinkFolder{
               //Define the TableRow 
                 TableRow<Object[]> tableRow = new TableRow<>();
 
-              //Action-Event Handling
+              //[Mouse Click Handling]
                 tableRow.setOnMouseClicked(e0 -> {
 
 
@@ -862,6 +862,10 @@ public class LinkFolder{
                 if(rowSelectedToOpen < 0){ TemporaryChangeAlert("*Cannot Name a Link when none have been Selected", 2); return; }
 
 
+              //Collect the link @ rowSelectedToOpen [Used as a Key for the HashMap]
+                String linkToName = String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]);
+
+
               //Place the HBox containing the  TextField  &  Submit  Button
               //  Also place the Link's  current name into the text area (default or pre-existing name)
                 if(inputFieldBox.getChildren().size() == 0){
@@ -890,23 +894,97 @@ public class LinkFolder{
             });
 
 
+//[Finish up here]
+
+//[LEFT OFF HERE!!]
+
 //[TO DO!!]
 //  Add the action event handling for submitting a linkName
 
           //[Submit Link Name (or Rename)]
             submitLinkNameButton.setOnAction(e -> {
 
-              //Create  data\LinkNames\<LinkFolderName>-LinkNames.txt  if it DNE yet
-                //Code here...
+              //Gather the LinkName
+                String linkName = nameLinkTxt.getText();
 
-              //Else, File already exists, parse its data & modify or add an entry as necessary
-                else{
 
-                  //Parse and collect every line of the file, if an entry for the link we are naming (renaming in this case) exists catch the line & modify it's data
-                  //  Else, collect the line as is
+              //[Return Check]
+              //  Link Name TextArea is empty
+                if(linkName.isEmpty() || rowSelectedToOpen == -1){ TemporaryChangeAlert("*[Error]: Link Name Entered is Empty", 2); return; }
 
+
+              //Collect the link @ rowSelectedToOpen
+                String linkToName = String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]);
+
+              //[DEBUG!!!]
+                System.out.println("Link We Want to Name: " + linkToName);
+
+
+              //File already exists, parse its data & modify or add an entry as necessary
+                if( Files.exists( Path.of(linkNamesFilePath) ) ){
+
+                  //[Try]
+                    try{
+
+                      //Collect all lines of the file
+                        String[] linesOfLinkNamesFile = Files.readAllLines(Path.of(linkNamesFilePath)).toArray(new String[0]);;
+
+                      //ArrayList containing the updated File contents
+                        ArrayList<String> updatedLinesOfLinkNamesFile = new ArrayList<>();
+
+                      //Flag to check whether the LinkName exists within the file or not (used for appending new entries)
+                        boolean linkNameExistsFlag = false;
+
+
+                      //Parse and collect every line of the file, modify when necessary
+                        for(String parsedLine : linesOfLinkNamesFile){
+
+                          //If an entry for the link we are naming (renaming in this case) exists catch the line & modify it's data here
+                            if(parsedLine.split("\t")[0].equals(linkToName)){
+
+                              //Add the modified entry to the updatedLinesOfLinkNamesFile
+                                updatedLinesOfLinkNamesFile.add( String.join("\t", linkToName, linkName) );
+
+                              //Update the flag if the link we are naming is found!
+                                linkNameExistsFlag = true;
+
+                            }
+
+                          //Else, collect the line as is
+                            else{ updatedLinesOfLinkNamesFile.add(parsedLine); }
+
+                        }
+
+                      //If the entry does not already exist for the LinkName, add/create it here
+                        if(!linkNameExistsFlag){ updatedLinesOfLinkNamesFile.add( String.join("\t", linkToName, linkName) ); }
+
+
+                      //Rewrite the updated contents to the file
+                        //Code here...
+
+                    }
+
+                  //Catch File IO Errors
+                    catch(Exception fileIOError){ System.out.println("IO Error: " + fileIOError); }
 
                 }
+
+              //Create  data\LinkNames\<LinkFolderName>-LinkNames.txt  if it DNE yet write our first entry
+                else{
+
+                  //Write the Link & it's name to the File
+
+                }
+
+
+              //[NOTE]: The code below should execute regardless of whether there is 
+
+
+              //Add the link to the HashMap (if the key/entry does NOT already exist)
+                //Code here...
+
+              //Else, modify the Link's entry in the HashMap  (if the key/link of the rowSelectedToOpen matches)
+                //Code here...
 
             });
 
@@ -2393,14 +2471,40 @@ public class LinkFolder{
 
 
 //[LEFT OFF HERE!!]
-//  The row selected will be the  key  of the hashmap  (integer)  and the linkName will be the  Value (String)
-
+//  The row selected will be the  key  of the hashmap  (String: Link)  and the linkName will be the  Value (String)
 
               //Define the Path to the LinkNames file (we want to load it's data to a hashmap)
+                linkNamesFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\%s-LinkNames.txt", System.getProperty("user.name"), linkFolderFileName);
+
+              //Instantiate the Hashmap for tracking a Link names
+                linkNamesMap = new HashMap<>();
 
 
               //Load Any link names (if the file exists for this specific LinkFolder)
-                //
+                if( Files.exists( Path.of(linkNamesFilePath) )){
+
+                  //[DEBUG!!]
+                    System.out.println("File Exists: " + linkFolderFileName + "-LinkNames.txt");
+
+                  //Gather the lines of the file
+                    String[] linesOfLinkNamesFile = Files.readAllLines(Path.of(linkNamesFilePath)).toArray(new String[0]);
+
+
+                  //Parse the lines of the File & create HashMap Entries for any existing one
+                    for(String parsedLine : linesOfLinkNamesFile){
+
+                      //Break up the Parsed Line and create the entry
+                        linkNamesMap.put(parsedLine.split("\t")[0], parsedLine.split("\t")[1]);
+
+                    }
+
+                  //[DEBUG!!]
+                  //  See the size of the map
+                    System.out.println("\nLinkNames HashMap Size: " + linkNamesMap.size());
+
+                }
+
+              //Else, we will create the .txt file & write entries to it as we go
 
             //==============================================================================================================
 
@@ -2408,7 +2512,10 @@ public class LinkFolder{
               primeStage.setScene(linkFolderScene);
               primeStage.show();
 
-          } catch(IOException ioError){ System.out.println("ERROR READING FROM .TXT FILE, CANNOT PROCEED"); }
+          } 
+
+        //Catch File IO errors
+          catch(IOException ioError){ System.out.println("ERROR READING FROM .TXT FILE, CANNOT PROCEED"); }
 
       }
 
