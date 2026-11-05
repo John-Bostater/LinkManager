@@ -1245,14 +1245,11 @@ public class MainPage{
 												if(Files.exists(Path.of(desktopShortcutPath))){ Files.move( Path.of(desktopShortcutPath), Path.of(backupFolderDirString, parsedRow[0] + ".lnk"), StandardCopyOption.REPLACE_EXISTING ); }
 
 
-//[LEFT OFF HERE!!]
-
-//[TO DO!!!]
-//  Check if:  data\LinkNames\<LinkFolderName>-LinkNames.txt  exists
-//  	IF It DOES, move the file to:  Backup-LinkFolders  (ready for deletion, can be restored with 'Undo' button)
+											//Path to the LinkFolder's LinkName(s) file
+												String linkNamesFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\%s-LinkNames.txt", System.getProperty("user.name"), parsedRow[0]);
 
 											//Check if the [LinkNames.txt] for the LinkFolder exists! ('delete'/move it if so)
-												//Code here...
+												if(Files.exists(Path.of(linkNamesFilePath))){ Files.move( Path.of(linkNamesFilePath), Path.of(backupFolderDirString, parsedRow[0] + "-LinkNames.txt"), StandardCopyOption.REPLACE_EXISTING ); }
 
 										}
 
@@ -1412,14 +1409,11 @@ public class MainPage{
 										if(Files.exists(Path.of(backupFolderDirString, linkFolderName + ".lnk"))){ Files.move( Path.of(backupFolderDirString, linkFolderName + ".lnk"), Path.of(destFolder), StandardCopyOption.REPLACE_EXISTING ); }
 
 
-//[LEFT OFF HERE!!]
+									//Path to the LinkFolder's LinkName(s) file
+										String linkNamesFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\%s-LinkNames.txt", System.getProperty("user.name"), linkFolderName);
 
-//[TO DO!!!]
-//  IF  <LinkFolderName>-LinkNames.txt  exists within the backup(s)  move it back to  data\LinkNames\<LinkFolderName>-LinkNames.txt
-//  	IF It DOES, move the file to:  Backup-LinkFolders
-
-									//Description here..
-										//Code here..
+									//Check if the [LinkNames.txt] for the LinkFolder exists! ('delete'/move it if so)
+										if(Files.exists(Path.of(backupFolderDirString, linkFolderName + "-LinkNames.txt"))){ Files.move( Path.of(backupFolderDirString, linkFolderName + "-LinkNames.txt"), Path.of(linkNamesFilePath), StandardCopyOption.REPLACE_EXISTING ); }
 
 								}
 

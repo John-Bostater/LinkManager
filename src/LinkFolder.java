@@ -994,7 +994,7 @@ public class LinkFolder{
                 if(    renameLinkFolderTxt.getText().equals(linkFolderFileName) 
                     || renameLinkFolderTxt.getText().isEmpty()
                     || Files.exists(Path.of(String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), renameLinkFolderTxt.getText())))
-                ){ System.out.println("Rename Box Empty or Unchanged OR FILE ALREADY EXISTS!"); return; }
+                ){ TemporaryChangeAlert("*Rename Box Empty or Unchanged OR a LinkFolder with the name already exists", 2); return; }
 
 
               //Else, continue to save all of the current file's data to an Array of Strings, update the first line of the .txt parsed to the new name & save to a file with the new name
@@ -1006,18 +1006,42 @@ public class LinkFolder{
               //Save the data we have parsed to a .txt file under the newly entered LinkFolder's name
                 try{ 
 
-                  //Create the New LinkFolder File with
+                  //Create a LinkFolder File with the updated naming & the same data
                     Files.writeString(Path.of( String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linesOfLinkFolderFile[0]) ), String.join("\n", linesOfLinkFolderFile)); 
 
                   //Delete the old LinkFolder File @ linkFolderFilePath
                     Files.delete(Path.of(linkFolderFilePath));
 
+
                   //Save the old name of the LinkFolderFile (check for Desktop Shortcut later)
                     String oldLinkFolderFileName = mainTitle.getText();
 
+//[NEW!!]
+
+                  //Capture the Old LinkNames File Path
+                    String oldLinkNamesFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\%s-LinkNames.txt", System.getProperty("user.name"), oldLinkFolderFileName);
+  
+                  //Capture the New LinkNames File Path
+                    String newLinkNamesFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\%s-LinkNames.txt", System.getProperty("user.name"), renameLinkFolderTxt.getText());
+
+
+                  //Update  'LinkNames.txt'  with the new naming  (if it exist per this particular LinkFolder)
+                    if( Files.exists( Path.of(oldLinkNamesFilePath) ) ){
+
+                      //Collect all lines of text from the old file
+                        String[] linesOfLinkNamesFile = Files.readAllLines(Path.of(oldLinkNamesFilePath)).toArray(new String[0]);
+
+                      //Rewrite a New file with the updated naming
+                        Files.writeString( Path.of(newLinkNamesFilePath), String.join("\n", linesOfLinkNamesFile)); 
+
+                      //Delete the Old File (since we are done)
+                        Files.delete(Path.of(oldLinkNamesFilePath));
+
+                    }
+
+
                   //Save the new name of the LinkFolder File
                     linkFolderFileName = linesOfLinkFolderFile[0];
-
 
 //[TO DO!!]
 //  We might need to clear more data here (will find out what when debugging/stress testing)
@@ -1033,15 +1057,17 @@ public class LinkFolder{
                   //Update the File Path to the New LinkFolder's file
                     linkFolderFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderFileName);
 
+
                   //Update the Label informing the user
                     if(changesAlertLabel.getText().equals("*Changes to be Saved")){ changesAlertLabel.setText(""); }
-
 
                   //Remove the item from the input box
                     inputFieldBox.getChildren().clear();
 
+
                   //Then call the method OpenLinkFolder() with the new LinkFolder's path
                     OpenLinkFolder( linkFolderFilePath );
+
 
                   //String containing the path to the user's desktop
                     String userDesktopPathString = String.format("C:\\Users\\%s\\OneDrive\\Desktop\\", System.getProperty("user.name"));
@@ -1310,6 +1336,19 @@ public class LinkFolder{
                 if(keyPressed.getCode() == KeyCode.ENTER){ keyPressed.consume(); if( !(renameLinkFolderTxt.getText().isEmpty()) ){ submitLinkFolderNameButton.requestFocus(); } }
 
               //Else, do nothing
+
+            });
+
+
+//[NEW!!]
+//  KeyHandling for naming a link Text Area
+
+          //[Key Handling]
+            nameLinkTxt.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+
+              //[ENTER]
+              //  Block the Key, Switch focus to the Submit Button if the user tries & the name isn't empty
+                if(keyPressed.getCode() == KeyCode.ENTER){ keyPressed.consume(); if( !(nameLinkTxt.getText().isEmpty()) ){ submitLinkNameButton.requestFocus(); } }
 
             });
 
