@@ -16,7 +16,7 @@
 
  - Create a button that will open all links in the LinkFolder (regardless of date)
 
- - When saving via the Save Button in the "Unsaved Changes" Page/Scene create a temporary text displaying "Successfully Saved" to notify user's
+ - When saving via the Save Button in the "Unsaved Changes"/Secondary Save/Cancel Window Page/Scene create a temporary text displaying "Successfully Saved" to notify user's
     (Do this since there is no confirmation text currently displayed which could lead users to believe their save was unsuccessful (or they missclicked))
 
  - Get the 'Pages' concept working, or make this a paid for version of the Application
@@ -26,12 +26,15 @@
  - Work on Memory Freeing/Optimization, may try method with only using one LinkFolder Object & 1 MainPage Object too
    [no success in previous attempts, version now works fine, just could be optimized better]
 
- - Deleted links should have their entrys deleted within   <LinkFolderName>-LinkNames.txt
-    (if the file & entrys exists of course)
 
  - Allow a user to change the color of the Link's Text Display  (i.e.  Link#  or  <LinkName>)
 
  - Add a small button for the user to close the  InputFieldBox  via a mouse-click (since the user may not know about the:  ESCAPE key)
+
+-  TRY and Use [updatedLinksMap] to  unset  (*Staged changes)  when it's length is 0
+    (i.e. an edited link went back to what it was previously, therefore removings it's HashMap entry)
+      {There is a TO DO comment describing this more in detail under the Columns Action-Event Handling}
+    [If this does not work thats okay, just an idea worth trying]
 
 
 [NEW IDEA(S)]
@@ -561,7 +564,7 @@ public class LinkFolder{
 
                       //[DEBUG!!]
                       //  Print the last version before changes
-//                        System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
+                        //System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
 
                       //Update the Notification/Flag
                         changesAlertLabel.setText("*Changes to be Saved");
@@ -1649,8 +1652,8 @@ public class LinkFolder{
                                   //Create a new HashMap reference
                                     linkNamesMap.put(updatedLinksMap.get(parsedLine.split("\t")[0]), linkNamesMap.get(parsedLine.split("\t")[0]));
 
-                                  //Remove the old reference from the hashmap
-                                    linkNamesMap.remove(parsedLine.split("\t")[0]);
+                                  //Remove the old reference from the hashmap (do not do so if the link is unmodified from it's original, strange edge case issue if not)
+                                    if(!updatedLinksMap.get(parsedLine.split("\t")[0]).equals(parsedLine.split("\t")[0])){ linkNamesMap.remove(parsedLine.split("\t")[0]); }
 
                                 }
 
@@ -2191,6 +2194,9 @@ public class LinkFolder{
 
                   //Set the row Selected to open back to -1 (none selected)
                     rowSelectedToOpen = -1;
+
+                  //Update the LinkName
+                    LinkNameUpdate();
 
                 }
 
