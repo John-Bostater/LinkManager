@@ -10,6 +10,9 @@
   This Object will Display a Window For Adjusting Settings while also managing settings values via  getters and setters
     Data values can be called/seen from  LinkFolder.java and MainPage.java
 
+  Settings Data will be saved to:   data\UserSettings.txt
+
+
 [IDEAS FOR SETTINGS]
 
  - Implement a settings  where the user can choose to NOT have back-up LinkFolders clear themselves when the program ends. 
@@ -56,7 +59,7 @@ import java.nio.file.StandardCopyOption;
 public class Settings{
 
   //[Elements]
-  //-------------------------------
+  //--------------------------------------
 
     //[Stage]
       private Stage settingsStage;
@@ -64,7 +67,10 @@ public class Settings{
     //[Scene]
       private Scene settingsScene;
 
-  //-------------------------------
+    //[Strings]
+      private String userSettingsFilePath;
+
+  //--------------------------------------
 
 
   //[Constructor]
@@ -78,47 +84,98 @@ public class Settings{
             settingsStage.setTitle("Settings");
 
 
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  Finish this up below
+
+
+        //[Path to UserSettings TXT File]
+          userSettingsFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\UserSettings.txt", System.getProperty("user.name"));
+
+
+        //Create the UserSettings.txt  file if it DNE yet
+//          if(Files.exists()){}
+
+
         //Construct the Settings Scene here & Assign it
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+          //[Labels]
+          //-----------------------------------------------------------------------
+
+            //[Main Header]
+              Label mainText = new Label("Settings");
+                mainText.getStyleClass().add("welcomeHeader");
+
+            //Description here...
+              //Code here...
+
+          //-----------------------------------------------------------------------
 
 
-        //[Labels]
-        //-----------------------------------------------------------------------
-          Label mainText = new Label("Settings");
-            mainText.getStyleClass().add("welcomeHeader0");
-        //-----------------------------------------------------------------------
+          //[NOTE]:
+          //   Use a series of DropDown(s) for letting a user select between pre-defined settings
 
 
-        //[Buttons]
-        //-----------------------------------------------------------------------
+          //[Dropdowns]
+          //-----------------------------------------------------------------------
 
-        //-----------------------------------------------------------------------
+            //Description here...
+              //Code here...
 
-
-        //[Action-Event Handling]
-        //-----------------------------------------------------------------------------------------------------
-
-          //[Stage Handling]
-            settingsStage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
-
-              //[Ctrl + Q]: Leave the Page
-                if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ settingsStage.close(); }
-
-              //[Escape]: Leave the Page  (if nothing is already opened)
-                else if(keyPressed.getCode() == KeyCode.ESCAPE){ settingsStage.close(); }
-
-            });
-
-        //-----------------------------------------------------------------------------------------------------
+          //-----------------------------------------------------------------------
 
 
-        //[Alignments]
-        //------------------------------------------------------------------------------
+          //[Buttons]
+          //-----------------------------------------------------------------------
 
-          //Main/Final Vertical Alignment
-            VBox finalAlignment = new VBox(5, mainText);
-              finalAlignment.getStyleClass().add("buttonAlign");
+            //Save Button
+              Button saveButton = new Button("Save");
 
-        //------------------------------------------------------------------------------
+            //Undo Button
+              Button undoButton = new Button("Undo");
+
+            //Go Back Button
+              Button goBackButton = new Button("Go Back");
+
+            //Set CSS styling
+              goBackButton.getStyleClass().add("exitButton0");
+
+          //-----------------------------------------------------------------------
+
+
+          //[Action-Event Handling]
+          //-----------------------------------------------------------------------------------------------------
+
+            //[Stage Handling]
+              settingsStage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+
+                //[Ctrl + Q]: Leave the Page
+                  if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ settingsStage.close(); }
+
+                //[Escape]: Leave the Page  (if nothing is already opened)
+                  else if(keyPressed.getCode() == KeyCode.ESCAPE){ settingsStage.close(); }
+
+              });
+
+          //-----------------------------------------------------------------------------------------------------
+
+
+          //[Alignments]
+          //------------------------------------------------------------------------------
+
+            //Horizontal Alignment for the Save & Undo Button
+              HBox functionalityButtonBox = new HBox(5, saveButton, undoButton);
+                functionalityButtonBox.getStyleClass().add("buttonAlign");
+
+            //Main/Final Vertical Alignment
+              VBox finalAlignment = new VBox(10, mainText, functionalityButtonBox, goBackButton);
+                finalAlignment.getStyleClass().add("buttonAlign");
+
+          //------------------------------------------------------------------------------
+
+        //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
         //Assign the Scene & set it's CSS

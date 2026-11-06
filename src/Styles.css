@@ -363,9 +363,9 @@
 	-fx-font-size: 42px;
 	-fx-text-fill: white;
 	-fx-font-family: 'Times New Roman';
-	-fx-pref-width: 800px;
-	-fx-pref-height: 50px;
+	-fx-font-weight: bold;
 	-fx-alignment: center;
+	-fx-translate-y: 20px;
 
 }
 

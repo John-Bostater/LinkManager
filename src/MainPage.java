@@ -854,7 +854,6 @@ public class MainPage{
 
 							//Set the Scene of the Page and display it 
 								primeStage.setScene(newLinkFolderPage);
-								primeStage.show();
 
 						});
 
@@ -983,7 +982,6 @@ public class MainPage{
 
 									//Else, load the Scene
 										primeStage.setScene(newLinkFolderPage);
-											primeStage.show();
 
 								}
 
@@ -1501,7 +1499,28 @@ public class MainPage{
 
 				//Set the Scene of the Stage & Display it
 					primeStage.setScene(welcomePage);
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  When a user presses the Maximize window button set the user's settings for 'Fullscreen' to  true  (do this under and action-event handler elsewhere)
+//    Add the action event handler to primaryStage (or primeStage)'s  Maximize window button to write the new value to the user's setting
+//			Have the inverse of this (i.e. a handler for the minimize window button, which will set the user's setting for FullScreen back to:  false)
+//
+//	Make sure the  setMaximized is NOT already set to true also! (this would cause it to NOT be fullScreen)
+//		Only maximize the stage if:  settingsObject.getFullScreenValue()  returns:  true!!
+//
+//	Do this for all of the  [IMPLEMENT SETTINGS CHECK ...]  with:   primeStage.setMaximized(true)  below it
+
+
+//[IMPLEMENT A USER SETTINGS CHECK HERE]
+
+            //Check if the user's has the fullscreen flag activated, if so set the maximized window
+              //primeStage.setMaximized(true);
+
+				//Activate the PrimeStage (only need to do this once unless it is closed {i.e. Tutorials or Settings Window Activated})
 					primeStage.show();
+
 			}
 
 
@@ -1513,7 +1532,7 @@ public class MainPage{
 
 				//Set the Scene & display it
 					primeStage.setScene(mainPage);
-					primeStage.show();
+
 			}
 
 
@@ -1533,7 +1552,7 @@ public class MainPage{
 
 				//Set the Scene & display
 					primeStage.setScene(mainPage);
-					primeStage.show();
+
 			}
 
 

@@ -163,10 +163,6 @@ public class LinkFolder{
           this.settingsObject = settingsObject;
 
 
-        //[DEBUG!!]
-          System.out.println(String.format("Object Existences: %s %s", (this.mainPageObject != null), (this.settingsObject != null)));
-
-
         //Define the FilePath to the PausedLinks File
           pausedLinksFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\PausedLinks.txt", System.getProperty("user.name"));
 
@@ -864,8 +860,6 @@ public class LinkFolder{
           //[Name or Rename a Link]
             nameLinkButton.setOnAction(e -> {
 
-              //[DEBUG!!]
-                System.out.println("\nNaming the Selected Link Button FIRED");
 
               //[Return Check]:  User does NOT have a row selected, inform them
                 if(rowSelectedToOpen < 0){ TemporaryChangeAlert("*Cannot Name a Link when none have been Selected", 2); return; }
@@ -1735,7 +1729,6 @@ public class LinkFolder{
                               //Parse the linesOfPausedLinksFile
                                 for(String parsedLine : linesOfPausedLinksFile){
 
-
                                   //Link Parsed is part of the LinkFolder & it's link contains the 
                                     if(   (parsedLine.split("\t")[2].equals(mainTitle.getText()))
                                       &&  (updatedPausedLinksMap.containsKey(parsedLine.split("\t")[0]))
@@ -1746,9 +1739,6 @@ public class LinkFolder{
 
                                       //Add the String to the updatedPausedLinks 
                                         updatedPausedLinks.add(updatedString);
-
-                                      //[DEBUG!!]
-                                        System.out.println("Updated String: " + updatedString);
 
                                     }
 
@@ -2612,7 +2602,25 @@ public class LinkFolder{
 
             //Display the scene to the user
               primeStage.setScene(linkFolderScene);
-              primeStage.show();
+
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  When a user presses the Maximize window button set the user's settings for 'Fullscreen' to  true  (do this under and action-event handler elsewhere)
+//    Add the action event handler to primaryStage (or primeStage)'s  Maximize window button to write the new value to the user's setting
+//			Have the inverse of this (i.e. a handler for the minimize window button, which will set the user's setting for FullScreen back to:  false)
+//
+//	Make sure the  setMaximized is NOT already set to true also! (this would cause it to NOT be fullScreen)
+//		Only maximize the stage if:  settingsObject.getFullScreenValue()  returns:  true!!
+//
+//	Do this for all of the  [IMPLEMENT SETTINGS CHECK ...]  with:   primeStage.setMaximized(true)  below it
+
+
+//[IMPLEMENT A USER SETTINGS CHECK HERE]
+
+            //Check if the user's has the fullscreen flag activated, if so set the maximized window
+              //primeStage.setMaximized(true);
 
           } 
 
@@ -2705,6 +2713,10 @@ public class LinkFolder{
     //Temporarily display an Alert
       private void TemporaryChangeAlert(String changeAlert, int changeDuration){
 
+        //[Return Check]
+          if(changesAlertLabel == null){ return; }
+
+
         //Determine if there are changes staged or not
           boolean changesFlag = changesAlertLabel.getText().equals("*Changes to be Saved") ? true : false;
 
@@ -2719,7 +2731,7 @@ public class LinkFolder{
               changesAlertLabel.setText(changeAlert);
 
             //Will execute when timer is up (clear notification)
-              shortTextDisplay.setOnFinished(event -> { changesAlertLabel.setText("*Changes to be Saved"); });
+              shortTextDisplay.setOnFinished(event -> { if(changesAlertLabel != null){ changesAlertLabel.setText("*Changes to be Saved"); } });
 
             //Activate
               shortTextDisplay.play();
@@ -2736,7 +2748,7 @@ public class LinkFolder{
               changesAlertLabel.setText(changeAlert);
 
             //Will execute when timer is up (clear notification)
-              shortTextDisplay.setOnFinished(event -> { changesAlertLabel.setText(""); });
+              shortTextDisplay.setOnFinished(event -> { if(changesAlertLabel != null){ changesAlertLabel.setText(""); } });
 
             //Activate
               shortTextDisplay.play();
@@ -2868,7 +2880,7 @@ public class LinkFolder{
       private void PauseTheSelectedRow(){
 
         //[Return Check]
-          if(rowSelectedToOpen == -1 || linksEditableFlag){ return; }
+          if(rowSelectedToOpen == -1 || linksEditableFlag){ TemporaryChangeAlert("No Link Selected to Pause", 2); return; }
 
 
         //Track the rows parsed
