@@ -42,6 +42,9 @@
  - If a user tries to enter an invalid link, prevent them  (do this via WindowLess run? that would be the easiest way)
     do this under the Action-event handler for:  saveButton.setOnAction
 
+ - Paused Links Should highlight rows a certain color (maybe a  mid-shade yellow?)
+    or maybe gray?, switch the highlight/rowSelectedToOpen color to a light blue?
+
 */
 
 

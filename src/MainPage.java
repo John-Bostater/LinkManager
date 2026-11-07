@@ -28,6 +28,8 @@
  - Create a Runtime function that will check all existing linkfolders and ensure that their .txt file name matches the name written  @ line 0  of the .txt file
 	If there are discrepencies a copy will be made of the file with the correct naming found @ line 0  & the file with the incorrect naming will be deleted
 
+ - Add dynamic window scaling support to the program (do an  if-else branch when creating scenes? (helps us define 1024,768) we will NOT define this if the user either has the fullscreen setting active or the )
+
 
 [NOTES]:
 
@@ -166,7 +168,7 @@ public class MainPage{
 			//[Set/Use the Stage for this Object]
 				if(primeStage == null){ primeStage = primaryStage; }
 
-			//Create the Tutorials and Settings Objects (if they are null)
+			//Create the  Settings Objects (if it is null)
 				if(settingsObject == null){ settingsObject = new Settings(); }
 
 
@@ -242,7 +244,9 @@ public class MainPage{
 					primeStage.setOnHidden(event -> {
 
 						//Call Close the windows for (Settings) & (Tutorials)
-							if(settingsObject != null & tutorialsObject != null){ tutorialsObject.CloseTutorialsWindow(); settingsObject.CloseSettingsWindow(); }
+							if(tutorialsObject != null){ tutorialsObject.CloseTutorialsWindow(); System.out.println("Closing Windows"); }
+								if(settingsObject != null){settingsObject.CloseSettingsWindow(); System.out.println("Closing Windows"); }
+
 
 						//Collect the path to the  PausedLinks  String
 							String pausedLinksDirString = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\PausedLinks.txt", System.getProperty("user.name"));
