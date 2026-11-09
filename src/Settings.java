@@ -71,7 +71,7 @@ public class Settings{
   //---------------------------------------------------------------------
 
     //[Stage]
-      private Stage settingsStage;
+      private Stage settingsStage, primaryStage;
 
     //[Scene]
       private Scene settingsScene;
@@ -80,7 +80,7 @@ public class Settings{
       private Label changesAlertLabel;
 
     //[Strings]
-      private String userSettingsFilePath;
+      private String settingsFilePath;
 
     //[String Array]
       private String[] linesOfSettingsFile;
@@ -92,6 +92,9 @@ public class Settings{
     //[ArrayList of ArrayLists]
       private ArrayList<ArrayList<String>> undoLinesSettingsFile;
 
+    //[MainPage]
+      private MainPage mainPageObject;
+
   //---------------------------------------------------------------------
 
 
@@ -99,11 +102,15 @@ public class Settings{
   //---------------------------------------------------------------------------------
 
     //Create the Scene & Action-Event Handlers for buttons, textfield inputs, etc.
-      public Settings(){
+      public Settings(Stage primaryStage, MainPage mainPageObject){
 
         //[Stage]
           settingsStage = new Stage();
             settingsStage.setTitle("Settings");
+          this.primaryStage = primaryStage;
+
+        //[MainPage]
+          this.mainPageObject = mainPageObject;
 
 
 //[LEFT OFF HERE!!]
@@ -112,11 +119,11 @@ public class Settings{
 //  Finish the code below
 
         //[Path to UserSettings TXT File]
-          userSettingsFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\UserSettings.txt", System.getProperty("user.name"));
+          settingsFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\UserSettings.txt", System.getProperty("user.name"));
 
 
         //Create the UserSettings.txt  file if it DNE yet
-          if(!(Files.exists( Path.of(userSettingsFilePath) ))){
+          if(!(Files.exists( Path.of(settingsFilePath) ))){
 
             //[IDEA]:
             //  Place the default userSettingsData into the file? (i.e.  Setting 0: Fullscreen On/Off would be stored in  Line 0 of the .txt files)
@@ -126,8 +133,15 @@ public class Settings{
             //  (i.e. default settings, line[0] == fullscreen setting, stuff like that)
               linesOfSettingsFile = new String[]{
 
-                "false",  //[Fullscreen]
-                "false"   //[Fullscreen]
+                //[Fullscreen]
+                  "false",
+
+                //[Window Size]  Default: {1024 x 768}
+                  "1024x768",
+
+                //[Links Editable By Default]
+                  "false" 
+
               };
 
           }
@@ -139,7 +153,7 @@ public class Settings{
               try{
 
                 //Read all of the lines of the Settings File
-                  linesOfSettingsFile = Files.readAllLines(Path.of(userSettingsFilePath)).toArray(new String[0]); 
+                  linesOfSettingsFile = Files.readAllLines(Path.of(settingsFilePath)).toArray(new String[0]); 
 
               }
 
@@ -147,6 +161,13 @@ public class Settings{
               catch(Exception settingsFileReadError){ System.out.println("Error Reading Settings File: " + settingsFileReadError); }
 
           }
+
+
+//[TO DO!!]
+//  Make the line of code below only execute whenever a change is made to a Dropdown or Input Txt & the updatedLnesSettingsFile is empty (may not matter, test it out)
+
+        //Set the UpdatedLines to the linesOfSettingsFile (allows us to update the ArrayList)
+          updatedLinesSettingsFile = new ArrayList<>(Arrays.asList(linesOfSettingsFile));
 
 
         //Construct the Settings Scene here & Assign it
@@ -203,21 +224,59 @@ public class Settings{
           //[Action-Event Handling]
           //-----------------------------------------------------------------------------------------------------
 
-
             //[Save Button]
               saveButton.setOnAction(e -> {
 
-                //Save/Write the data from:  updatedLinesSettingsFile  to  data\UserSettings.txt
-                  //Code here...
+                //[Return Check]: No Settings Staged to be Saved
+                  if(changesAlertLabel.getText().isEmpty()){ return; }
 
-                //Set 'linesOfSettingsFile' to updatedLinesSettingsFile  since new updates have been saved
-                //  (also allows us to undo changes back to the original file's state)
-                  //Code here...
 
-                //Clear the undoLinesSettingsFile  ArrayList 
-                  //Code here...
+                //[Try]
+                  try{
+
+                    //Save/Write the data from:  updatedLinesSettingsFile  to  data\UserSettings.txt
+                      Files.writeString(Path.of(settingsFilePath), String.join("\n", updatedLinesSettingsFile.toArray(new String[0])));
+
+                    //Set 'linesOfSettingsFile' to updatedLinesSettingsFile  since new updates have been saved
+                    //  (also allows us to undo changes back to the original file's state)
+                      linesOfSettingsFile = updatedLinesSettingsFile.toArray(new String[0]);
+
+                    //Clear the undoLinesSettingsFile  ArrayList 
+                      undoLinesSettingsFile.clear();
+
+                  }
+
+                //[Catch Errors]
+                  catch(Exception settingsError){ System.out.println("Settings File Write Error: " + settingsError); }
 
               });
+
+
+            //[Undo Button]
+              undoButton.setOnAction(e -> {
+
+                //Return case for no data to undo
+                  if(undoLinesSettingsFile.isEmpty()){ return; }
+
+
+                //Incrementally Undo the user's changes to what it originally was before
+                  linesOfSettingsFile = undoLinesSettingsFile.get(undoLinesSettingsFile.size()-1).toArray(new String[0]); 
+
+
+                //Remove the last undo from the ArrayList<ArrayList<String>> for undoing changes staged for saving (similar to popping it)
+                  undoLinesSettingsFile.remove(undoLinesSettingsFile.size()-1); 
+
+                //Clear the  updatedLinesSettingsFile 
+                  updatedLinesSettingsFile.clear();
+
+                //Clear the Text if there are no more versions to be undone
+                  if(undoLinesSettingsFile.isEmpty()){ changesAlertLabel.setText(""); }
+
+              });
+
+
+            //[Close Button]
+              closeButton.setOnAction(e -> { settingsStage.close(); });
 
 
             //[Stage Handling]

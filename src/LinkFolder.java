@@ -1676,7 +1676,7 @@ public class LinkFolder{
                     Files.writeString(Path.of(linkFolderFilePath), String.join("\n", updatedLinesLinkFolderFile.toArray(new String[0])));
 
                   //Update read of the LinkFolder file's contents
-                    linesOfLinkFolderFile = updatedLinesLinkFolderFile.toArray(new String[0]); 
+                    linesOfLinkFolderFile = updatedLinesLinkFolderFile.toArray(new String[0]);
 
 
                   //Clear the contents of the undoLinesLinkFolderFileArray (if they exist)
@@ -1750,7 +1750,7 @@ public class LinkFolder{
 
                                 }
 
-                         
+
                               //Rewrite  PausedLinks.txt  with the updated data
                                 Files.writeString(Path.of(pausedLinksFilePath), String.join("\n", updatedPausedLinks.toArray(new String[0])));
 

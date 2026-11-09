@@ -61,7 +61,13 @@ Having a GUI for saving links to Folders & being able to execute them & the day(
 <br>
 
 
+## **Known Issues**
 
-## **Future Idea(s)**
+### Dynamic Window Adjustment of UI Elements is not yet functional
+	Windows are set to a predertimed size:  (1024x768)
+	This is something I have yet to implement, yet the default size of the program fits most screens well.
 
-- Link this program to a chrome extension that will collect saved links and add them to the user's application/link folders
+
+## **Coming Soon**
+
+- Progrm will connect with a chrome extension with a button to quicly save links and add them to the user's application/link folders Locally

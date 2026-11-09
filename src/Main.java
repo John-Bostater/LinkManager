@@ -91,14 +91,14 @@ public class Main extends Application{
           driver.loadWelcomePage();
 
 
-        //Run a Simultaneous thread to request garbage collection every 20 seconds
+        //Run a Simultaneous thread to request garbage collection every 15 seconds
           Thread garbageCollectionThread = new Thread(() -> {
 
             //Infinite Loop
               while(true){
 
                 //Sleep the thread & Request GC
-                  try{ Thread.sleep(20000); System.gc(); System.out.println("\nGarbage Collection Requested"); }
+                  try{ Thread.sleep(15000); System.gc(); System.out.println("\nGarbage Collection Requested"); }
 
                 //Catch the Exceptions
                   catch(InterruptedException e) { Thread.currentThread().interrupt(); break; }

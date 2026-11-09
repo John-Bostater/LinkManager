@@ -442,6 +442,10 @@ public class Tutorials{
               Button coolFeatureButton = new Button("Cool Feature of LinkManager");
                 coolFeatureButton.getStyleClass().add("regularButton");
 
+            //Go Back Button
+              Button goBackButton = new Button("Go Back");
+                goBackButton.getStyleClass().add("cancelButton");
+
           //---------------------------------------------------------------------------------------------------
 
 
@@ -524,17 +528,21 @@ public class Tutorials{
 
               });
 
+
+            //[Go Back Button]
+              goBackButton.setOnAction(e -> { tutorialsStage.close(); primaryStage.show(); mainPageObject.DeleteTutorials(); this.mainPageObject = null; });
+
           //-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
           //[Alignments]
-          //---------------------------------------------------------------------------------------------------------
+          //-------------------------------------------------------------------------------------------------------------------------
 
             //Main/Final Vertical Alignment
-              VBox finalAlignment = new VBox(10, mainText, howToUseButton, keyboardShortcutButton, coolFeatureButton);
+              VBox finalAlignment = new VBox(15, mainText, howToUseButton, keyboardShortcutButton, coolFeatureButton, goBackButton);
                 finalAlignment.getStyleClass().add("buttonAlign");
 
-          //---------------------------------------------------------------------------------------------------------
+          //-------------------------------------------------------------------------------------------------------------------------
 
 
           //Assign the Scene & set it's CSS

@@ -168,9 +168,9 @@ public class MainPage{
 			//[Set/Use the Stage for this Object]
 				if(primeStage == null){ primeStage = primaryStage; }
 
-			//Create the  Settings Objects (if it is null)
-				if(settingsObject == null){ settingsObject = new Settings(); }
-
+			//Create the Settings Object if it is null
+			//	We will need to keep this objec allocated at all times since we use it to pull data on the user's settings for certain functions
+				if(settingsObject == null){ settingsObject = new Settings(primeStage, this); }
 
 			//Create the LinkFolder Object if it does not already exist	
 				if(linkFolder == null){ System.out.println("Creating New LinkFolder!"); linkFolder = new LinkFolder(primeStage, this, settingsObject); }
@@ -335,7 +335,7 @@ public class MainPage{
 //		This way the user would be able to follow along with the tutorial 
 
 				//Load the Tutorials Window				
-					tutorialBtn.setOnAction(e -> { if(tutorialsObject == null){ tutorialsObject = new Tutorials(primaryStage, this); } primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); });
+					tutorialBtn.setOnAction(e -> { if(tutorialsObject != null){ return; } tutorialsObject = new Tutorials(primaryStage, this); primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); } );
 
 				//End the program (More of a debug thing but why not keep it)
 					exitBtn.setOnAction(e -> {
@@ -886,7 +886,7 @@ public class MainPage{
 //		This way the user would be able to follow along with the tutorial 
 
 					//[Tutorials]
-						tutorialBtn0.setOnAction(e -> { if(tutorialsObject == null){ tutorialsObject = new Tutorials(primeStage, this); } primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); });
+						tutorialBtn0.setOnAction(e -> { if(tutorialsObject != null){ return; }  tutorialsObject = new Tutorials(primeStage, this); primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); });
 
 
 					//[Settings]
