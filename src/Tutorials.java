@@ -108,7 +108,7 @@ public class Tutorials{
         //=================================================================================================================
 
           //[How to Use Scene]
-          //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            
+          //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
             //[Label(s)]
             //--------------------------------------------------------------------
@@ -400,12 +400,6 @@ public class Tutorials{
 
           //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            
 
-
-          //[Cool Feature Scene]
-          //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            
-
-          //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            
-
         //=================================================================================================================
 
 
@@ -436,11 +430,6 @@ public class Tutorials{
             //Keyboard Shortcuts
               Button keyboardShortcutButton = new Button("Keyboard Shortcuts");
                 keyboardShortcutButton.getStyleClass().add("regularButton");
-
-            //Cool Feature of LinkManager
-            //  How one LinkFolder can make another's desktop shortcut execute/LinkFolders being interlinked
-              Button coolFeatureButton = new Button("Cool Feature of LinkManager");
-                coolFeatureButton.getStyleClass().add("regularButton");
 
             //Go Back Button
               Button goBackButton = new Button("Go Back");
@@ -539,7 +528,7 @@ public class Tutorials{
           //-------------------------------------------------------------------------------------------------------------------------
 
             //Main/Final Vertical Alignment
-              VBox finalAlignment = new VBox(15, mainText, howToUseButton, keyboardShortcutButton, coolFeatureButton, goBackButton);
+              VBox finalAlignment = new VBox(15, mainText, howToUseButton, keyboardShortcutButton, goBackButton);
                 finalAlignment.getStyleClass().add("buttonAlign");
 
           //-------------------------------------------------------------------------------------------------------------------------

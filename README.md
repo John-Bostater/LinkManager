@@ -64,8 +64,8 @@ Having a GUI for saving links to Folders & being able to execute them & the day(
 ## **Known Issues**
 
 ### Dynamic Window Adjustment of UI Elements is not yet functional
-	Windows are set to a predertimed size:  (1024x768)
-	This is something I have yet to implement, yet the default size of the program fits most screens well.
+Windows are set to a predetermined size:  (1024x768)
+This is something I have yet to implement, yet the default size of the program fits most screens well.
 
 
 ## **Coming Soon**

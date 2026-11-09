@@ -56,6 +56,7 @@ import javafx.scene.*;
 import javafx.scene.layout.*;
 import javafx.scene.Scene;
 import javafx.scene.Node;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.animation.PauseTransition;
@@ -740,10 +741,12 @@ public class LinkFolder{
 
                   //------------------------------------------------------------------------------------------------------------------------------------
 
+                  //Count rows parsed
+                    short rowCount = 0;
+
 
                   //Parse all of the Rows to update all unselected rows back to default coloring
                     for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
-
 
                       //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
                         if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){ 
@@ -774,6 +777,20 @@ public class LinkFolder{
 
                             }
 
+//[NEW!!]
+//  Highlight the paused rows yellow
+
+                          //Else if, set back to Transparent
+                            else if( ((String)rowData[2]).equals("false") && (rowCount != rowSelectedToOpen) && (((String)rowData[1]).equals("PAUSE"))){
+
+                              //Set the Styling of the row
+                                parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: yellow;");
+                                  parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: yellow;");
+
+                              //Change the TextArea's text color
+                                daysTextArea.setStyle("-fx-control-inner-background: yellow;");
+                            }
+
                           //Else, set back to Transparent
                             else if( ((String)rowData[2]).equals("false") ){
 
@@ -788,6 +805,10 @@ public class LinkFolder{
                                 if(parsedTableRow.getIndex() == tableRow.getIndex()){ daysTextArea.setStyle("-fx-control-inner-background: lightgray;"); }
 
                             }
+
+
+                          //Increment the RowCount
+                            rowCount++;
 
                         }
 
@@ -1126,16 +1147,10 @@ public class LinkFolder{
                       //Delete the old Shortcut & Create a new via:  CreateShortcut.exe
                         Files.delete(Path.of(userDesktopPathString + oldLinkFolderFileName + ".lnk"));
 
-//[ERRORS HERE!!]
-//  File Path errors could occur when searching for: CreateShortcut.exe if you do NOT implement code from [FINAL RELEASE]  & get rid of code from  [PRE-RELEASE RUN]
-
                       //Create a new Shortcut
 
                       //[PRE-RELEASE RUN]
                         String consoleLessCommand = new String( new ProcessBuilder("..\\executables\\CreateShortcut.exe", String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderFileName)).start().getInputStream().readAllBytes() );
-
-                      //[UNCOMMENT FOR FINAL RELEASE]
-                        //String consoleLessCommand = new String( new ProcessBuilder("executables\\CreateShortcut.exe", String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), linkFolderFileName)).start().getInputStream().readAllBytes() );
 
 
                       //Inform the user olorf the updated name (any staged changes will be lost)
@@ -1436,23 +1451,15 @@ public class LinkFolder{
               //Start a process with the executable to Create the Shortcut (IF the shortcut file DNE already)
                 try{
 
-
-//[ERRORS HERE!!]
-//  File Path errors could occur when searching for: CreateShortcut.exe if you do NOT implement code from [FINAL RELEASE]  & get rid of code from  [PRE-RELEASE RUN]
-
                   //Create the Command & capture output
 
                   //[PRE-RELEASE RUN]
                     String consoleLessCommand = new String( new ProcessBuilder("..\\executables\\CreateShortcut.exe", String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), mainTitle.getText())).start().getInputStream().readAllBytes() );
 
-                  //[UNCOMMENT FOR FINAL RELEASE]
-                    //String consoleLessCommand = new String( new ProcessBuilder("executables\\CreateShortcut.exe", String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), mainTitle.getText())).start().getInputStream().readAllBytes() );
-
 
                   //If there are changes to be saved update the changesAlertLabel
                   //  Handle a changes alert label too (using a ternary operator for that)
                     TemporaryChangeAlert("Desktop Shortcut Successfully Created", 2);
-
 
                   //Check the output of the command
                     System.out.println(consoleLessCommand);
@@ -1685,6 +1692,20 @@ public class LinkFolder{
                   //Clear & RePopulate the linkFolderSpreadSheet
                     linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet();
 
+                  //Allow JavaFX to process the updated TableView
+                  //  Helped by: OpenAI ChatGPT (GPT-6), accessed November 9, 2026.
+                    Platform.runLater(() -> {
+
+                      //Apply the CSS & layout (since we refreshed the page)
+                        linkFolderSpreadSheet.applyCss();
+                          linkFolderSpreadSheet.layout();
+
+                      //Highlight rows AFTER layout & CSS implementation
+                        HighlightSpreadSheetRow();
+
+                    });
+
+
                   //Clear the TextBox for adding a new link
                     addLinkToLinkFolderTxt.clear();
 
@@ -1875,6 +1896,9 @@ public class LinkFolder{
             });
 
 
+//[ERRORS HERE!!]
+//  Undoing changes will make all rows unhighlight somehow!!, super annoying and need to fix
+
           //Undo any action taken
             undoButton.setOnAction(e -> {
 
@@ -1903,6 +1927,9 @@ public class LinkFolder{
                 updatedLinesLinkFolderFile.clear();
 
 
+              //Refresh the SpreadSheet (prevents phantom selections, but also creates highlighting issues [for paused rows at least])
+                linkFolderSpreadSheet.refresh();
+
               //Clear the LinkFolderSpreadSheet & repopulate the rows with previous data
               //  (Refer to: OpenLinkFolder on how we do this)
                 linkFolderSpreadSheet.getItems().clear();
@@ -1911,9 +1938,18 @@ public class LinkFolder{
               //Repopulate the Rows & UpdatedLines
                 PopulateLinkFolderSpreadSheet(); PopulateUpdatedLines();
 
+              //Allow JavaFX to process the updated TableView
+              //  Helped by: OpenAI ChatGPT (GPT-6), accessed November 9, 2026.
+                Platform.runLater(() -> {
 
-              //Refresh the SpreadSheet (sometimes creates a phantom selection)
-                linkFolderSpreadSheet.refresh();
+                  //Apply the CSS & layout (since we refreshed the page)
+                    linkFolderSpreadSheet.applyCss();
+                      linkFolderSpreadSheet.layout();
+
+                  //Highlight rows AFTER layout & CSS implementation
+                    HighlightSpreadSheetRow();
+
+                });
 
               //Update Link Editability status
                 editableStatusLabel.setText("Off");
@@ -2182,7 +2218,7 @@ public class LinkFolder{
 
                     }
 
-                  //Refresh the visual of the SpreadSheet back to default (removes all higlighting)
+                  //Refresh the visual of the SpreadSheet back to default (removes all highlighting)
                     linkFolderSpreadSheet.refresh();
 
                   //Set the row Selected to open back to -1 (none selected)
@@ -2218,7 +2254,7 @@ public class LinkFolder{
                       //Set the row select back to -1
                         rowSelectedToOpen = -1;
 
-                      //Re-Higlight the SpreadSheet
+                      //Re-Highlight the SpreadSheet
                         HighlightSpreadSheetRow();
 
                       //Return
@@ -2279,7 +2315,7 @@ public class LinkFolder{
                     if(ButtonInFocus()){ linkFolderScene.getRoot().requestFocus(); }
 
 
-                  //Call the method for higlighting the row accordingly
+                  //Call the method for highlighting the row accordingly
                     HighlightSpreadSheetRow();
 
                 }
@@ -2302,7 +2338,7 @@ public class LinkFolder{
                     else{ rowSelectedToOpen = 0; }
 
 
-                  //Call the method for higlighting the row accordingly
+                  //Call the method for highlighting the row accordingly
                     HighlightSpreadSheetRow();
                 }
 
@@ -2625,6 +2661,9 @@ public class LinkFolder{
             //Check if the user's has the fullscreen flag activated, if so set the maximized window
               //primeStage.setMaximized(true);
 
+            //Highlight Rows
+              HighlightSpreadSheetRow();
+
           } 
 
         //Catch File IO errors
@@ -2639,18 +2678,11 @@ public class LinkFolder{
         //Open the Link the user has double Clicked
           try{
 
-
-//[ERRORS HERE!!]
-//  File Path errors could occur when searching for: CreateShortcut.exe  based on where the final compilation:  LinkManager.exe  is placed
-
             //Start a Console-less Process to run WindowlessRun.exe with the args:  <Link Here>  N  
             //  N meaning Execute Link as is
 
             //[PRE-RELEASE RUN]
               String consoleLessCommand = new String( new ProcessBuilder("..\\executables\\WindowlessRun.exe", givenLink, givenFlag).start().getInputStream().readAllBytes() );
-
-            //[UNCOMMENT FOR FINAL RELEASE]
-              //String consoleLessCommand = new String( new ProcessBuilder("executables\\WindowlessRun.exe", givenLink, givenFlag).start().getInputStream().readAllBytes() );
 
 
             //Notify the user of an invalid Link
@@ -2767,7 +2799,7 @@ public class LinkFolder{
         //Call the LinkName Label Update method
           LinkNameUpdate();
 
-        //Count the row iterations to higlight the correct one
+        //Count the row iterations to highlight the correct one
           short rowCount = 0;
 
 
@@ -2780,19 +2812,16 @@ public class LinkFolder{
                 //Row Data as an Object
                   Object[] rowData = (Object[])parsedTableRow.getItem();
 
+                //Instead of return 'continue' onto the next instance
+                  if(rowData == null || rowData[2] == null){ continue; }
+
+
                 //Access the TableCell in the desired row and column
                   TableCell<?, ?> daysTableCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
 
                 //Access the TextArea inside the TableCell
                   TextArea daysTextArea = (TextArea)daysTableCell.getGraphic();
 
-
-                //Instead of return 'continue' onto the next instance
-                  if(rowData == null || rowData[2] == null){ continue; }
-
-
-                //Update the LinkName according to the user's selection
-                  LinkNameUpdate();
 
                 //Highlight this row if "true", set back to default coloring/transparent if set to "false"
                   if( ((String)rowData[2]).equals("true") && rowCount != rowSelectedToOpen ){
@@ -2805,7 +2834,22 @@ public class LinkFolder{
                       daysTextArea.setStyle("-fx-control-inner-background: #ffcccc;");
                   }
 
+//[NEW!!]
+//  Highlight the paused rows yellow
+
                 //Else if, set back to Transparent
+                  else if( ((String)rowData[2]).equals("false") && (rowCount != rowSelectedToOpen) && (((String)rowData[1]).equals("PAUSE"))){
+
+                    //Set the Styling of the row
+                      parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: yellow;");
+                        parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: yellow;");
+
+                    //Change the TextArea's text color
+                      daysTextArea.setStyle("-fx-control-inner-background: yellow;");
+
+                  }
+
+                //Else if, set back to Transparent (Link Neither PAUSED nor Marked for Deletion)
                   else if( ((String)rowData[2]).equals("false") && rowCount != rowSelectedToOpen){
 
                     //Set the Styling of the row

@@ -27,11 +27,6 @@
 
  - Keybinds  (Ctrl + S : Fire Save Button)  (Ctrl + Z : Undo Staged Changes)  (etc..)
 
- - Maybe delete the settingsObject whenever we close the window/Stage? 
-    (would need to pass the mainPageObject so we can call a method to delete the object from a method outside of it)
-      [i.e.  mainPageObject.DeleteSettingsObject();  DeleteSettingsObject(){ settingsObject = null; } ]
-
-
 */
 
 
