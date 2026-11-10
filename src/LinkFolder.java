@@ -13,6 +13,7 @@
 [Other TO DO(s)]
 
  - Find a way to redo staged changes by detecting the user input of:  Ctrl + Y
+    (add the 'undo change' to a Redo ArrayList before we remove it from the undoChangesArrayList)
 
  - Create a button that will open all links in the LinkFolder (regardless of date)
 
@@ -41,9 +42,6 @@
 
  - If a user tries to enter an invalid link, prevent them  (do this via WindowLess run? that would be the easiest way)
     do this under the Action-event handler for:  saveButton.setOnAction
-
- - Paused Links Should highlight rows a certain color (maybe a  mid-shade yellow?)
-    or maybe gray?, switch the highlight/rowSelectedToOpen color to a light blue?
 
 */
 
@@ -777,18 +775,15 @@ public class LinkFolder{
 
                             }
 
-//[NEW!!]
-//  Highlight the paused rows yellow
-
                           //Else if, set back to Transparent
                             else if( ((String)rowData[2]).equals("false") && (rowCount != rowSelectedToOpen) && (((String)rowData[1]).equals("PAUSE"))){
 
                               //Set the Styling of the row
-                                parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: yellow;");
-                                  parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: yellow;");
+                                parsedTableRow.getChildrenUnmodifiable().get(0).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetPausedRowHighlightColor()));
+                                  parsedTableRow.getChildrenUnmodifiable().get(1).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetPausedRowHighlightColor()));
 
                               //Change the TextArea's text color
-                                daysTextArea.setStyle("-fx-control-inner-background: yellow;");
+                                daysTextArea.setStyle(String.format("-fx-control-inner-background: %s;", settingsObject.GetPausedRowHighlightColor()));
                             }
 
                           //Else, set back to Transparent
@@ -802,7 +797,7 @@ public class LinkFolder{
                                 daysTextArea.setStyle("");
 
                               //One more check
-                                if(parsedTableRow.getIndex() == tableRow.getIndex()){ daysTextArea.setStyle("-fx-control-inner-background: lightgray;"); }
+                                if(parsedTableRow.getIndex() == tableRow.getIndex()){ daysTextArea.setStyle(String.format("-fx-control-inner-background: %s;", settingsObject.GetSelectedRowHighlightColor())); }
 
                             }
 
@@ -816,8 +811,8 @@ public class LinkFolder{
 
 
                   //Set the Highlight/Background color only when this Row is selected 
-                    tableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: lightgray;");
-                      tableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: lightgray;");
+                    tableRow.getChildrenUnmodifiable().get(0).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetSelectedRowHighlightColor()));
+                      tableRow.getChildrenUnmodifiable().get(1).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetSelectedRowHighlightColor()));
 
 
                   //If a double-click is detected, Open the Selected Link
@@ -1485,6 +1480,10 @@ public class LinkFolder{
               //Remove any existing items from the HBox: inputFieldBox
                 if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
 
+//[NEW!!]
+              //Save the rowSelectedToOpen (we will adjust this later)
+                short oldRowSelectedToOpenValue = rowSelectedToOpen;
+                  rowSelectedToOpen = -1;
 
               //Count of LinkFolder's/Rows marked
                 short markedRowCount = 0;
@@ -1572,6 +1571,27 @@ public class LinkFolder{
 
               //Clear the rows we are to remove (in case the user uses the [Undo] button at all )
                 linkRowsToRemove.clear();
+
+
+              //Adjust the rowSelectedToOpen (if it exceeds the new length)
+                if(oldRowSelectedToOpenValue > linkFolderSpreadSheet.getItems().size()-1){ rowSelectedToOpen = (short)((linkFolderSpreadSheet.getItems().size())-1); }
+
+              //Else, set the rowSelectedBackToOpen back to what it was
+                else{ rowSelectedToOpen = oldRowSelectedToOpenValue; System.out.println("Else, Setting the RowSelected Back to What it was"); }
+
+//[LEFT OFF HERE!!]
+              //Allow JavaFX to process the updated TableView
+              //  Helped by: OpenAI ChatGPT (GPT-6), accessed November 9, 2026.
+                Platform.runLater(() -> {
+
+                  //Apply the CSS & layout (since we refreshed the page)
+                    linkFolderSpreadSheet.applyCss();
+                      linkFolderSpreadSheet.layout();
+
+                  //Highlight rows AFTER layout & CSS implementation
+                    HighlightSpreadSheetRow();
+
+                });
 
 
               //Make Label state there are changes to be saved
@@ -2834,19 +2854,15 @@ public class LinkFolder{
                       daysTextArea.setStyle("-fx-control-inner-background: #ffcccc;");
                   }
 
-//[NEW!!]
-//  Highlight the paused rows yellow
-
-                //Else if, set back to Transparent
+                //Else if, set PAUSED Row to it's specified highlight color
                   else if( ((String)rowData[2]).equals("false") && (rowCount != rowSelectedToOpen) && (((String)rowData[1]).equals("PAUSE"))){
 
                     //Set the Styling of the row
-                      parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: yellow;");
-                        parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: yellow;");
+                      parsedTableRow.getChildrenUnmodifiable().get(0).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetPausedRowHighlightColor()));
+                        parsedTableRow.getChildrenUnmodifiable().get(1).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetPausedRowHighlightColor()));
 
                     //Change the TextArea's text color
-                      daysTextArea.setStyle("-fx-control-inner-background: yellow;");
-
+                      daysTextArea.setStyle(String.format("-fx-control-inner-background: %s;", settingsObject.GetPausedRowHighlightColor()));
                   }
 
                 //Else if, set back to Transparent (Link Neither PAUSED nor Marked for Deletion)
@@ -2864,12 +2880,11 @@ public class LinkFolder{
                   else if(rowCount == rowSelectedToOpen){
 
                     //Set the Styling of the row
-                      parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: lightgray;");
-                        parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: lightgray;");
+                      parsedTableRow.getChildrenUnmodifiable().get(0).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetSelectedRowHighlightColor()));
+                        parsedTableRow.getChildrenUnmodifiable().get(1).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetSelectedRowHighlightColor()));
 
                     //Change the TextArea's text color
-                      daysTextArea.setStyle("-fx-control-inner-background: lightgray;");
-
+                      daysTextArea.setStyle(String.format("-fx-control-inner-background: %s;", settingsObject.GetSelectedRowHighlightColor()));
                   } 
 
               }

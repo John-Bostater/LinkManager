@@ -118,28 +118,7 @@ public class Settings{
 
 
         //Create the UserSettings.txt  file if it DNE yet
-          if(!(Files.exists( Path.of(settingsFilePath) ))){
-
-            //[IDEA]:
-            //  Place the default userSettingsData into the file? (i.e.  Setting 0: Fullscreen On/Off would be stored in  Line 0 of the .txt files)
-            //    This way we can quickly modify & save data via the indexes (indicies)
-
-            //Set the linesOfSettingsFile to what our default write/text will be within the .txt file
-            //  (i.e. default settings, line[0] == fullscreen setting, stuff like that)
-              linesOfSettingsFile = new String[]{
-
-                //[Fullscreen]
-                  "false",
-
-                //[Window Size]  Default: {1024 x 768}
-                  "1024x768",
-
-                //[Links Editable By Default]
-                  "false" 
-
-              };
-
-          }
+          if(!(Files.exists( Path.of(settingsFilePath) ))){ DefaultSettingsFileLines(); }
 
         //Else, the file exists, read all data & save it to String Array
           else{
@@ -150,6 +129,12 @@ public class Settings{
                 //Read all of the lines of the Settings File
                   linesOfSettingsFile = Files.readAllLines(Path.of(settingsFilePath)).toArray(new String[0]); 
 
+//[TO DO!!]
+//  Adjust this number below as we add more settings
+
+                //[Return check, corrupted file, set:  linesOfSettingsFile  to default]
+                  if(linesOfSettingsFile.length != 5){ System.out.println("Settings File Corrupt: File Size does not meet expectation, using Default"); DefaultSettingsFileLines(); }
+
               }
 
             //[Catch File IO Errors]
@@ -159,7 +144,8 @@ public class Settings{
 
 
 //[TO DO!!]
-//  Make the line of code below only execute whenever a change is made to a Dropdown or Input Txt & the updatedLnesSettingsFile is empty (may not matter, test it out)
+//  Make the line of code below only execute whenever a change is made to a Dropdown or Input Txt & the updatedLnesSettingsFile is empty
+//    (may not matter, test it out, only metioning because this is how  LinkFolder.java  does it)
 
         //Set the UpdatedLines to the linesOfSettingsFile (allows us to update the ArrayList)
           updatedLinesSettingsFile = new ArrayList<>(Arrays.asList(linesOfSettingsFile));
@@ -179,8 +165,19 @@ public class Settings{
               changesAlertLabel = new Label("");
                 changesAlertLabel.getStyleClass().add("changesAlertLabel");
 
-            //Labels regarding what Setting we will change
-              //Code here...
+            //Display Settings
+              Label displaySettingHeaderLabel = new Label("Display");
+                //Set styling here...
+
+            //Highlight Settings
+              Label highlightSettingHeaderLabel = new Label("Highlighting");
+                //Set styling here...
+
+            //Other Settings
+              Label otherSettingHeaderLabel = new Label("Other");
+                //Set styling here...
+
+            //MAKE THESE HEADERS/LABELS UNDERLINED!! (gives a cleaner look)
 
           //-----------------------------------------------------------------------
 
@@ -194,6 +191,18 @@ public class Settings{
 
             //FullScreen
               ComboBox<String> fullScreenDropdown = new ComboBox<>();
+
+            //Window Size
+              ComboBox<String> windowSizeDropdown = new ComboBox<>();
+
+            //PAUSED Row Highlight Color
+              ComboBox<String> pausedRowHighlightColorDropdown = new ComboBox<>();
+
+            //SELECTED Row Highlight Color
+              ComboBox<String> selectedRowHighlightColorDropdown = new ComboBox<>();
+
+            //Links Editable By Default Row Highlight Color
+              ComboBox<String> linksEditableByDefaultDropdown = new ComboBox<>();
 
           //-----------------------------------------------------------------------
 
@@ -330,6 +339,44 @@ public class Settings{
     //Method to close the Window for the Settings Page (does nothing if nothing is being shown)
       public void CloseSettingsWindow(){ if(settingsStage.isShowing()){ settingsStage.close(); } }
 
+//[NEW!!]
+
+    //[Getters]
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+      //[Color of Highlighted SELECTED row]
+        public String GetSelectedRowHighlightColor(){ return linesOfSettingsFile[2]; }
+
+      //[Color of Highlighted PAUSED row]
+        public String GetPausedRowHighlightColor(){ return linesOfSettingsFile[3]; }
+
+    //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    //Set default LinesOfSettings File
+      private void DefaultSettingsFileLines(){
+
+        //Set the linesOfSettingsFile to what our default write/text will be within the .txt file
+        //  (i.e. default settings, line[0] == fullscreen setting, stuff like that)
+          linesOfSettingsFile = new String[]{
+
+            //[Fullscreen]
+              "false",
+
+            //[Window Size]  Default: {1024 x 768}
+              "1024x768",
+
+            //[Selected Row Color]  Default: lightblue
+              "lightblue",   //Color the checkbox dropdown to whatever color is selected? or make a box as an example of what it would look like
+
+            //[Paused Row Color]  Default: yellow
+              "yellow",   //Color the checkbox dropdown to whatever color is selected? or make a box as an example of what it would look like
+
+            //[Links Editable By Default]
+              "false" 
+
+          };
+
+      }
 
     //Temporarily display an Alert
       private void TemporaryChangeAlert(String changeAlert, int changeDuration){
