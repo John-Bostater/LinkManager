@@ -167,17 +167,18 @@ public class Settings{
 
             //Display Settings
               Label displaySettingHeaderLabel = new Label("Display");
-                //Set styling here...
+                displaySettingHeaderLabel.getStyleClass().add("changesAlertLabel");
 
             //Highlight Settings
               Label highlightSettingHeaderLabel = new Label("Highlighting");
-                //Set styling here...
+                highlightSettingHeaderLabel.getStyleClass().add("changesAlertLabel");
 
             //Other Settings
               Label otherSettingHeaderLabel = new Label("Other");
-                //Set styling here...
+                otherSettingHeaderLabel.getStyleClass().add("changesAlertLabel");
 
-            //MAKE THESE HEADERS/LABELS UNDERLINED!! (gives a cleaner look)
+//[TO DO!!]
+//  MAKE THESE HEADERS/LABELS UNDERLINED!! (gives a cleaner look)
 
           //-----------------------------------------------------------------------
 
@@ -220,6 +221,8 @@ public class Settings{
               Button closeButton = new Button("Close");
 
             //Set CSS styling
+              saveButton.getStyleClass().add("continueButton0");
+              undoButton.getStyleClass().add("regularButton0");
               closeButton.getStyleClass().add("exitButton0");
 
           //-----------------------------------------------------------------------

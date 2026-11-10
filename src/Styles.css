@@ -500,7 +500,6 @@
 
 }
 
-
 .continueButton{
 
 	-fx-font-size: 24px;
@@ -518,6 +517,28 @@
 }
 
 .continueButton:focused{
+
+	-fx-background-color: #00b300;
+
+}
+
+.continueButton0{
+
+	-fx-font-size: 18px;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: #008000;
+
+}
+
+.continueButton0:hover{
+
+	-fx-background-color: #00b300;
+
+}
+
+.continueButton0:focused{
 
 	-fx-background-color: #00b300;
 

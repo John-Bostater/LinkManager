@@ -3220,7 +3220,7 @@ public class LinkFolder{
 
 
 //[TO DO!!]
-//  Finish up this method when you get the chance
+//  Finish up this method when you get the chance this is a BIG part of executing the days of week
 
     //Check the Syntax & return false if failure
       private boolean DaysOfWeekSyntaxCheck(String daysOfWeekText){

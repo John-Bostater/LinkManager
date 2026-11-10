@@ -22,6 +22,24 @@ if exist "C:\Users\%USERNAME%\AppData\Local\LinkManager" (
 
 	)
 
-	REM Delete/Self-Destruct this batch script (Complete uninstall)
-	del "%~f0"
+
+	REM Create a new Batch Script that we will call, it will be placed outside of the directory this script is within (Release)
+	REM 	Delete the directory & it's contents ONLY if it is named Release
+	REM 		Then Delete/Self-Destruct the Batch script
+	(
+		echo @echo off
+		echo rmdir /s /q "%%~dp0Release"
+		echo del "%%~f0"
+
+	) > ..\FinalRemoval.bat
+
+
+	REM Leave the current Directory (allows us to delete Release Dir without permission issues)
+	cd ..
+
+	REM Call the final removal Batch Script we created
+	call FinalRemoval.bat
+
+	REM Exit the script
+	exit
 )

@@ -26,3 +26,5 @@ compileAllExecutables.bat
 javac.*
 runtime
 Test*.mp4
+!compile/OldUninstall.bat
+!compile/Clear.bat
