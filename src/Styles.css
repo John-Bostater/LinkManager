@@ -17,6 +17,25 @@
 }
 
 
+/* EDIT AS NECESSARY */
+
+.horizontalLine{
+
+	-fx-min-width: 600px;
+	-fx-pref-width: 600px;
+	-fx-max-width: 600px;
+
+}
+
+.horizontalLine .line{
+
+	-fx-border-color: gray;
+	-fx-border-width: 1px;
+
+}
+
+
+
 /*[Labels]
 *****************************************************************/
 
@@ -139,6 +158,26 @@
 	-fx-alignment: center;
 
 }
+
+.editableSettingsAlign{
+
+	-fx-alignment: center;
+	-fx-border-color: #3A3A3A;
+	-fx-border-width: 1px;
+
+	-fx-pref-width: 650px;
+	-fx-min-width: 650px;
+	-fx-max-width: 650px;
+
+
+/* EDIT AS NECESSARY */
+
+	-fx-pref-height: 325px;
+	-fx-min-height: 325px;
+	-fx-max-height: 325px;
+
+}
+
 
 
 /*[LinkFolderSpreadSheet]
@@ -354,6 +393,16 @@
 	-fx-font-family: 'Times New Roman';
 	-fx-alignment: center;
 	-fx-translate-y: -8px;
+
+}
+
+.welcomeHeader3{
+
+	-fx-font-size: 35px;
+	-fx-text-fill: white;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+	-fx-alignment: center;
 
 }
 

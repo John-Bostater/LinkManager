@@ -35,8 +35,7 @@
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.input.*;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
+import javafx.geometry.*;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -107,12 +106,6 @@ public class Settings{
         //[MainPage]
           this.mainPageObject = mainPageObject;
 
-
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//  Finish the code below
-
         //[Path to UserSettings TXT File]
           settingsFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\UserSettings.txt", System.getProperty("user.name"));
 
@@ -143,10 +136,6 @@ public class Settings{
           }
 
 
-//[TO DO!!]
-//  Make the line of code below only execute whenever a change is made to a Dropdown or Input Txt & the updatedLnesSettingsFile is empty
-//    (may not matter, test it out, only metioning because this is how  LinkFolder.java  does it)
-
         //Set the UpdatedLines to the linesOfSettingsFile (allows us to update the ArrayList)
           updatedLinesSettingsFile = new ArrayList<>(Arrays.asList(linesOfSettingsFile));
 
@@ -159,26 +148,37 @@ public class Settings{
 
             //[Main Header]
               Label mainText = new Label("Settings");
-                mainText.getStyleClass().add("welcomeHeader");
+                mainText.getStyleClass().add("welcomeHeader1");
 
             //Changes Alert Label
               changesAlertLabel = new Label("");
                 changesAlertLabel.getStyleClass().add("changesAlertLabel");
 
-            //Display Settings
-              Label displaySettingHeaderLabel = new Label("Display");
-                displaySettingHeaderLabel.getStyleClass().add("changesAlertLabel");
 
-            //Highlight Settings
-              Label highlightSettingHeaderLabel = new Label("Highlighting");
-                highlightSettingHeaderLabel.getStyleClass().add("changesAlertLabel");
+            //[Display Settings Header]
+              Label displaySettingsLabel = new Label("Display");
+                displaySettingsLabel.getStyleClass().add("welcomeHeader3");
 
-            //Other Settings
-              Label otherSettingHeaderLabel = new Label("Other");
-                otherSettingHeaderLabel.getStyleClass().add("changesAlertLabel");
+            //[Visual Settings Header]
+              Label visualSettingsLabel = new Label("Visual");
+                visualSettingsLabel.getStyleClass().add("welcomeHeader3");
 
-//[TO DO!!]
-//  MAKE THESE HEADERS/LABELS UNDERLINED!! (gives a cleaner look)
+            //[Other Settings Header]
+              Label otherSettingsLabel = new Label("Other");
+                otherSettingsLabel.getStyleClass().add("welcomeHeader3");
+
+
+            //[Fullscreen]
+              Label fullScreenHeaderLabel = new Label("Fullscreen");
+                fullScreenHeaderLabel.getStyleClass().add("subHeader");
+
+            //[Selected Row Highlight Color]
+              Label selectedRowHighlightHeaderLabel = new Label("Paused Row Highlight Color");
+                selectedRowHighlightHeaderLabel.getStyleClass().add("subHeader");
+
+            //[Paused Row Highlight Color]
+              Label pausedRowHighlightHeaderLabel = new Label("Paused Row Highlight Color");
+                pausedRowHighlightHeaderLabel.getStyleClass().add("subHeader");
 
           //-----------------------------------------------------------------------
 
@@ -196,11 +196,11 @@ public class Settings{
             //Window Size
               ComboBox<String> windowSizeDropdown = new ComboBox<>();
 
-            //PAUSED Row Highlight Color
-              ComboBox<String> pausedRowHighlightColorDropdown = new ComboBox<>();
-
             //SELECTED Row Highlight Color
               ComboBox<String> selectedRowHighlightColorDropdown = new ComboBox<>();
+
+            //PAUSED Row Highlight Color
+              ComboBox<String> pausedRowHighlightColorDropdown = new ComboBox<>();
 
             //Links Editable By Default Row Highlight Color
               ComboBox<String> linksEditableByDefaultDropdown = new ComboBox<>();
@@ -213,17 +213,15 @@ public class Settings{
 
             //Save Button
               Button saveButton = new Button("Save");
+                saveButton.getStyleClass().add("continueButton0");
 
             //Undo Button
               Button undoButton = new Button("Undo");
+                undoButton.getStyleClass().add("regularButton0");
 
             //Go Back Button
               Button closeButton = new Button("Close");
-
-            //Set CSS styling
-              saveButton.getStyleClass().add("continueButton0");
-              undoButton.getStyleClass().add("regularButton0");
-              closeButton.getStyleClass().add("exitButton0");
+                closeButton.getStyleClass().add("exitButton0");
 
           //-----------------------------------------------------------------------
 
@@ -303,18 +301,85 @@ public class Settings{
           //[Alignments]
           //------------------------------------------------------------------------------
 
-            //[Fullscreen]
-              HBox fullScreenAlignment = new HBox(5, fullScreenDropdown);
-                fullScreenAlignment.getStyleClass().add("buttonAlign");
-
             //[Save & Undo Button Horizontal Alignment]
               HBox functionalityButtonBox = new HBox(5, saveButton, undoButton);
                 functionalityButtonBox.getStyleClass().add("buttonAlign");
+                  functionalityButtonBox.setStyle("-fx-padding: 15px;");
 
 
-            //Main/Final Vertical Alignment
-              VBox finalAlignment = new VBox(10, mainText, changesAlertLabel, fullScreenAlignment, functionalityButtonBox, closeButton);
-                finalAlignment.getStyleClass().add("buttonAlign");
+            //[Separators (horizontal lines)]
+              Separator horizontalLine = new Separator();
+                horizontalLine.setOrientation(Orientation.HORIZONTAL);
+                  horizontalLine.getStyleClass().add("horizontalLine");
+              Separator horizontalLine0 = new Separator();
+                horizontalLine0.setOrientation(Orientation.HORIZONTAL);
+                  horizontalLine0.getStyleClass().add("horizontalLine");
+              Separator horizontalLine1 = new Separator();
+                horizontalLine1.setOrientation(Orientation.HORIZONTAL);
+                  horizontalLine1.getStyleClass().add("horizontalLine");
+
+
+            //[Display Settings]
+            //==========================================================================================================================================
+
+              //FullScreen Vertical Alignment
+                VBox fullScreenVertAlign = new VBox(5, fullScreenHeaderLabel, fullScreenDropdown);
+
+              //Horizontally align all of the Dropdown settings for [Display]
+                HBox displayDropdownAlign = new HBox(15, fullScreenVertAlign);
+                  displayDropdownAlign.getStyleClass().add("buttonAlign");
+
+              //Vertically Align the Display Settings
+              //   Alleviates space within editable settings align
+                VBox displaySettingsVertAlign = new VBox(10, displaySettingsLabel, horizontalLine, displayDropdownAlign);
+                  displaySettingsVertAlign.getStyleClass().add("buttonAlign");
+
+            //==========================================================================================================================================
+
+
+            //[Visual Settings]
+            //==========================================================================================================================================
+
+              //Selected Row Highlight Vertical Align
+                VBox selectedRowHighlightColorVertAlign = new VBox(5, selectedRowHighlightHeaderLabel, selectedRowHighlightColorDropdown);
+                  selectedRowHighlightColorVertAlign.getStyleClass().add("buttonAlign");
+
+              //Paused Row Highlight Vertical Align
+                VBox pausedRowHighlightColorVertAlign = new VBox(5, pausedRowHighlightHeaderLabel, pausedRowHighlightColorDropdown);
+                  pausedRowHighlightColorVertAlign.getStyleClass().add("buttonAlign");
+
+              //Horizontally align all of the Dropdown settings for [Visual]
+                HBox visualDropdownAlign = new HBox(15, selectedRowHighlightColorVertAlign, pausedRowHighlightColorVertAlign);
+                  visualDropdownAlign.getStyleClass().add("buttonAlign");
+
+              //Vertically Align the Display Settings
+              //   Alleviates space within editable settings align
+                VBox visualSettingsVertAlign = new VBox(10, visualSettingsLabel, horizontalLine0, visualDropdownAlign);
+                  visualSettingsVertAlign.getStyleClass().add("buttonAlign");
+
+            //==========================================================================================================================================
+
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  Finish the 'Other Settings' Segment
+
+            //[Other Settings]
+            //==========================================================================================================================================
+
+
+            //==========================================================================================================================================
+
+
+            //Alignment of all the editable settings
+            //  Just alleviates some space within the finalAlignment
+              VBox editableSettingsAlign = new VBox(30, displaySettingsVertAlign, visualSettingsVertAlign);
+                editableSettingsAlign.getStyleClass().add("editableSettingsAlign");
+
+            //Main/Final Vertical Align
+              VBox finalAlign = new VBox(15, mainText, changesAlertLabel, editableSettingsAlign, functionalityButtonBox, closeButton);
+                finalAlign.getStyleClass().add("buttonAlign");
 
           //------------------------------------------------------------------------------
 
@@ -322,7 +387,7 @@ public class Settings{
 
 
         //Assign the Scene & set it's CSS
-          settingsScene = new Scene(finalAlignment, 800, 800);
+          settingsScene = new Scene(finalAlign, 800, 800);
             settingsScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
 
         //Set the Scene in the Stage
@@ -342,10 +407,33 @@ public class Settings{
     //Method to close the Window for the Settings Page (does nothing if nothing is being shown)
       public void CloseSettingsWindow(){ if(settingsStage.isShowing()){ settingsStage.close(); } }
 
-//[NEW!!]
-
     //[Getters]
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+      //[Color of Highlighted SELECTED row]
+        public boolean GetFullScreenBool(){ return Boolean.parseBoolean(linesOfSettingsFile[0]); }
+
+      //Array containing window values:   0 = Width    1 = Height
+        public short[] GetWindowSizeValue(){
+
+          //Split the window into a split array
+            if(linesOfSettingsFile[1].contains("x")){
+
+              //Capture the Width
+                short windowWidth = Short.parseShort(linesOfSettingsFile[1].split("x")[0]);
+
+              //Capture the Height
+                short windowHeight = Short.parseShort(linesOfSettingsFile[1].split("x")[1]);
+
+              //Array Containing the Values
+                return new short[]{windowWidth, windowHeight};
+
+            }
+
+          //Else, return null
+            else{ return null; }
+
+        }
 
       //[Color of Highlighted SELECTED row]
         public String GetSelectedRowHighlightColor(){ return linesOfSettingsFile[2]; }
