@@ -232,27 +232,35 @@ public class LinkFolder{
 
           //Activate The Rename LinkFolder Input Box
             Button renameLinkFolderButton = new Button("Rename LinkFolder");
+              renameLinkFolderButton.getStyleClass().add("regularButton1");
 
           //Activate The Insert Link Input Box
             Button addLinkToFolderButton = new Button("Add Link to Folder");
+              addLinkToFolderButton.getStyleClass().add("regularButton1");
 
           //Create a Shortcut for the LinkFolder on the User's desktop
             Button createShortcutButton = new Button("Desktop Shortcut to Open all Available Links");
+              createShortcutButton.getStyleClass().add("regularButton1");
 
           //Name or Rename a Link
             Button nameLinkButton = new Button("Name a Selected Link");
+              nameLinkButton.getStyleClass().add("regularButton1");
 
           //Open the Link that has been selected
             Button openLinkButton = new Button("Open the Selected Link");
+              openLinkButton.getStyleClass().add("regularButton1");
 
           //Set all Link's in the LinkFolder as editable
             Button setLinksAsEditableButton = new Button("Set Links As Editable");
+              setLinksAsEditableButton.getStyleClass().add("regularButton1");
 
           //Pause the Selected Row
             Button pauseLinkButton = new Button("Pause Selected Row");
+              pauseLinkButton.getStyleClass().add("regularButton1");
 
           //Remove all of the links that have been marked (radio buttons pressed)
             Button removeLinksButton = new Button("Remove All Marked Links");
+              removeLinksButton.getStyleClass().add("regularButton1");
 
 
 //[Note]: This could get confusing below..
@@ -264,34 +272,23 @@ public class LinkFolder{
 
           //Undo Changes
             Button undoButton = new Button("Undo");
+              undoButton.getStyleClass().add("regularButton0");
 
           //Save Changes
             Button saveButton = new Button("Save");
+              saveButton.getStyleClass().add("continueButton0");
 
           //Submit new LinkFolder Name
             Button submitLinkFolderNameButton = new Button("Submit");
+              submitLinkFolderNameButton.getStyleClass().add("secondarySaveButton");
 
           //Submit a Link
             Button submitLinkButton = new Button("Submit");
+              submitLinkButton.getStyleClass().add("secondarySaveButton");
 
           //Submit a Link's Name
             Button submitLinkNameButton = new Button("Submit");
-
-
-          //[Set the Styling]
-            renameLinkFolderButton.getStyleClass().add("regularButton1");
-            addLinkToFolderButton.getStyleClass().add("regularButton1");
-            createShortcutButton.getStyleClass().add("regularButton1");
-            openLinkButton.getStyleClass().add("regularButton1");
-            nameLinkButton.getStyleClass().add("regularButton1");
-            setLinksAsEditableButton.getStyleClass().add("regularButton1");
-            pauseLinkButton.getStyleClass().add("regularButton1");
-            removeLinksButton.getStyleClass().add("regularButton1");
-            submitLinkButton.getStyleClass().add("secondarySaveButton");
-            submitLinkFolderNameButton.getStyleClass().add("secondarySaveButton");
-            submitLinkNameButton.getStyleClass().add("secondarySaveButton");
-            saveButton.getStyleClass().add("undoButton");
-            undoButton.getStyleClass().add("undoButton");
+              submitLinkNameButton.getStyleClass().add("secondarySaveButton");
 
         //========================================================================
 
@@ -1480,7 +1477,7 @@ public class LinkFolder{
               //Remove any existing items from the HBox: inputFieldBox
                 if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
 
-//[NEW!!]
+
               //Save the rowSelectedToOpen (we will adjust this later)
                 short oldRowSelectedToOpenValue = rowSelectedToOpen;
                   rowSelectedToOpen = -1;
@@ -2071,14 +2068,12 @@ public class LinkFolder{
 
 
           //HBOX for Aligning the Bottom buttons
-            bottomButtonAlign = new HBox(20, saveButton, undoButton);
-              //Set the CSS
-                bottomButtonAlign.getStyleClass().add("buttonAlign");
+            bottomButtonAlign = new HBox(10, saveButton, undoButton);
+              bottomButtonAlign.getStyleClass().add("buttonAlign");
 
           //HBOX for adding input fields (i.e. Renaming a LinkFolder, Adding a Link, etc.)
             inputFieldBox = new HBox(10);
-              //Set the CSS
-                inputFieldBox.getStyleClass().add("buttonAlign");
+              inputFieldBox.getStyleClass().add("buttonAlign");
                 inputFieldBox.getStyleClass().add("inputFieldBox");
 
         //=========================================================================================================================================================================

@@ -172,6 +172,7 @@ public class Settings{
               Label fullScreenHeaderLabel = new Label("Fullscreen");
                 fullScreenHeaderLabel.getStyleClass().add("subHeader");
 
+
             //[Selected Row Highlight Color]
               Label selectedRowHighlightHeaderLabel = new Label("Paused Row Highlight Color");
                 selectedRowHighlightHeaderLabel.getStyleClass().add("subHeader");
@@ -180,11 +181,38 @@ public class Settings{
               Label pausedRowHighlightHeaderLabel = new Label("Paused Row Highlight Color");
                 pausedRowHighlightHeaderLabel.getStyleClass().add("subHeader");
 
+
+            //[Links Editable by Default]
+              Label linksEditableByDefaultHeaderLabel = new Label("Links Editable by Default");
+                linksEditableByDefaultHeaderLabel.getStyleClass().add("subHeader");
+
           //-----------------------------------------------------------------------
 
 
           //[NOTE]:
           //   Use a series of DropDown(s) for letting a user select between pre-defined settings
+
+
+//[LEFT OFF HERE!!!]
+
+
+//[TO DO!!]
+//  Set the Dropdowns values to the whatever can be found within:  linesOfSettingsFile[0 - n]
+
+/*[Example Usage]
+
+
+  //[ComboBox Dropdown Action Handling]
+    fullScreenDropdown.setOnAction(event -> { 
+
+    });
+
+  //[ComboBox Add Items]
+    fullScreenDropdown.getItems().add("Hello!");
+    fullScreenDropdown.getItems().add("Goodbye!");
+
+
+//*/
 
 
           //[Dropdowns]
@@ -302,7 +330,7 @@ public class Settings{
           //------------------------------------------------------------------------------
 
             //[Save & Undo Button Horizontal Alignment]
-              HBox functionalityButtonBox = new HBox(5, saveButton, undoButton);
+              HBox functionalityButtonBox = new HBox(10, saveButton, undoButton);
                 functionalityButtonBox.getStyleClass().add("buttonAlign");
                   functionalityButtonBox.setStyle("-fx-padding: 15px;");
 
@@ -317,6 +345,10 @@ public class Settings{
               Separator horizontalLine1 = new Separator();
                 horizontalLine1.setOrientation(Orientation.HORIZONTAL);
                   horizontalLine1.getStyleClass().add("horizontalLine");
+
+
+//[TO DO!!]
+//  Add more Settings & their:  VertAlign(s)  as we create them
 
 
             //[Display Settings]
@@ -360,21 +392,28 @@ public class Settings{
             //==========================================================================================================================================
 
 
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//  Finish the 'Other Settings' Segment
-
             //[Other Settings]
             //==========================================================================================================================================
 
+              //Other Highlight Vertical Align
+                VBox linksEditableByDefaultVertAlign = new VBox(5, linksEditableByDefaultHeaderLabel, linksEditableByDefaultDropdown);
+                  linksEditableByDefaultVertAlign.getStyleClass().add("buttonAlign");
+
+              //Horizontally align all of the Dropdown settings for [Other]
+                HBox otherDropdownAlign = new HBox(5, linksEditableByDefaultVertAlign);
+                  otherDropdownAlign.getStyleClass().add("buttonAlign");
+
+              //Vertically Align the Display Settings
+              //   Alleviates space within editable settings align
+                VBox otherSettingsVertAlign = new VBox(10, otherSettingsLabel, horizontalLine1, otherDropdownAlign);
+                  otherSettingsVertAlign.getStyleClass().add("buttonAlign");
 
             //==========================================================================================================================================
 
 
             //Alignment of all the editable settings
             //  Just alleviates some space within the finalAlignment
-              VBox editableSettingsAlign = new VBox(30, displaySettingsVertAlign, visualSettingsVertAlign);
+              VBox editableSettingsAlign = new VBox(60, displaySettingsVertAlign, visualSettingsVertAlign, otherSettingsVertAlign);
                 editableSettingsAlign.getStyleClass().add("editableSettingsAlign");
 
             //Main/Final Vertical Align

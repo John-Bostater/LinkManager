@@ -29,8 +29,7 @@
 
 .horizontalLine .line{
 
-	-fx-border-color: gray;
-	-fx-border-width: 1px;
+	-fx-border-color: #5A5A5A;
 
 }
 
@@ -172,9 +171,9 @@
 
 /* EDIT AS NECESSARY */
 
-	-fx-pref-height: 325px;
-	-fx-min-height: 325px;
-	-fx-max-height: 325px;
+	-fx-pref-height: 500px;
+	-fx-min-height: 500px;
+	-fx-max-height: 500px;
 
 }
 
@@ -399,7 +398,7 @@
 .welcomeHeader3{
 
 	-fx-font-size: 35px;
-	-fx-text-fill: white;
+	-fx-text-fill: gray;
 	-fx-font-weight: bold;
 	-fx-font-family: 'Times New Roman';
 	-fx-alignment: center;
