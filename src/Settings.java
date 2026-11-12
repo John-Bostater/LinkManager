@@ -106,6 +106,9 @@ public class Settings{
         //[MainPage]
           this.mainPageObject = mainPageObject;
 
+        //[ArrayList<ArrayList<String>>]
+          undoLinesSettingsFile = new ArrayList<ArrayList<String>>();
+
         //[Path to UserSettings TXT File]
           settingsFilePath = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\data\\UserSettings.txt", System.getProperty("user.name"));
 
@@ -174,7 +177,7 @@ public class Settings{
 
 
             //[Selected Row Highlight Color]
-              Label selectedRowHighlightHeaderLabel = new Label("Paused Row Highlight Color");
+              Label selectedRowHighlightHeaderLabel = new Label("Selected Row Highlight Color");
                 selectedRowHighlightHeaderLabel.getStyleClass().add("subHeader");
 
             //[Paused Row Highlight Color]
@@ -191,28 +194,6 @@ public class Settings{
 
           //[NOTE]:
           //   Use a series of DropDown(s) for letting a user select between pre-defined settings
-
-
-//[LEFT OFF HERE!!!]
-
-
-//[TO DO!!]
-//  Set the Dropdowns values to the whatever can be found within:  linesOfSettingsFile[0 - n]
-
-/*[Example Usage]
-
-
-  //[ComboBox Dropdown Action Handling]
-    fullScreenDropdown.setOnAction(event -> { 
-
-    });
-
-  //[ComboBox Add Items]
-    fullScreenDropdown.getItems().add("Hello!");
-    fullScreenDropdown.getItems().add("Goodbye!");
-
-
-//*/
 
 
           //[Dropdowns]
@@ -236,6 +217,36 @@ public class Settings{
           //-----------------------------------------------------------------------
 
 
+          //[Dropdowns - Populate with Data]
+          //--------------------------------------------------------------------------------------------
+
+            //[Populate SELECTED Row Highlight Color]
+              selectedRowHighlightColorDropdown.getItems().addAll( new String[]{
+
+                //Colors
+                  "lightblue", "lightyellow", "orange", "violet"
+
+              });
+
+            //Set the Data point to whatever the user has saved
+              selectedRowHighlightColorDropdown.setValue(linesOfSettingsFile[2]);
+
+
+            //[Populate PAUSED Row Highlight Color]
+              pausedRowHighlightColorDropdown.getItems().addAll( new String[]{
+
+                //Colors
+                  "yellow", "orange", "purple", "green", "lightgray"
+
+              });
+
+            //Set the Data point to whatever the user has saved
+              pausedRowHighlightColorDropdown.setValue(linesOfSettingsFile[3]);
+
+
+          //--------------------------------------------------------------------------------------------
+
+
           //[Buttons]
           //-----------------------------------------------------------------------
 
@@ -254,8 +265,28 @@ public class Settings{
           //-----------------------------------------------------------------------
 
 
+//[LEFT OFF HERE!!!]
+
           //[Action-Event Handling]
           //-----------------------------------------------------------------------------------------------------
+
+            //[Selected Row Highlight Color]
+              selectedRowHighlightColorDropdown.setOnAction(e -> {
+
+                //Stage the changes a user has made to the Dropdown
+                  StageUsersChanges((short)2, selectedRowHighlightColorDropdown.getValue());
+
+              });
+
+
+            //[Paused Row Highlight Color]
+              pausedRowHighlightColorDropdown.setOnAction(e -> {
+
+                //Stage the changes a user has made to the Dropdown
+                  StageUsersChanges((short)3, pausedRowHighlightColorDropdown.getValue());
+
+              });
+
 
             //[Save Button]
               saveButton.setOnAction(e -> {
@@ -276,6 +307,9 @@ public class Settings{
 
                     //Clear the undoLinesSettingsFile  ArrayList 
                       undoLinesSettingsFile.clear();
+
+                    //Clear the notification label
+                      changesAlertLabel.setText("");
 
                   }
 
@@ -445,6 +479,41 @@ public class Settings{
 
     //Method to close the Window for the Settings Page (does nothing if nothing is being shown)
       public void CloseSettingsWindow(){ if(settingsStage.isShowing()){ settingsStage.close(); } }
+
+    //[Stage a user's changes]
+      private void StageUsersChanges(short indexToReplace, String dropDownValue){
+
+        //[Add the latest version of 'updatedLinesOfSettingsFile' to undoLinesSettingsFile]
+          if(undoLinesSettingsFile.size() == 0){ undoLinesSettingsFile.add(new ArrayList<>(Arrays.asList(linesOfSettingsFile))); }
+
+        //Else, add the latest version of the updated LinesSettingsFile
+        //  (we create a  new ArrayList<>  to prevent two pointers to the same version of updatedLinesSettingsFile  we would like to undo)
+          else{ undoLinesSettingsFile.add( new ArrayList<>(updatedLinesSettingsFile) ); }
+
+
+        //Stage Changes to:  updatedLinesSettingsFile
+          updatedLinesSettingsFile.set(indexToReplace, dropDownValue);
+
+
+        //Update the ChangesAlertLabel
+        //  Since Stages have been staged, just do it here quickly
+          changesAlertLabel.setText("*Changes to be Saved");
+
+
+//[DEBUG!!]
+/*
+System.out.println("\nUndo Changes");
+for(ArrayList<String> parsedList : undoLinesSettingsFile){
+
+  System.out.println("");
+
+  for(String parsedLine : parsedList){System.out.println(parsedLine);}
+
+}
+//*/
+  
+      }
+
 
     //[Getters]
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

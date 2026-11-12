@@ -483,11 +483,8 @@ public class MainPage{
 						//Return Check if the user enters/tries to submit empty text
 							if(linkFolderNameTxtBox.getText().isEmpty()){ changesAlertLabel0.setText("*Error, Empty Text Box"); return; }
 
-
-
-//[10 LinkFolder Max Limit Check]
-
-						//User has exceeded Maximum # of LinkFolders (10 Max)
+						//[10 LinkFolder Max Limit Check]
+						//	User has exceeded Maximum # of LinkFolders (10 Max)
 							else if(linkFolderFile.listFiles().length >= 10){ changesAlertLabel0.setText("*Maximum Amount of LinkFolders met (10)"); return; }
 
 
@@ -1593,11 +1590,8 @@ public class MainPage{
 	  //Method to Higlight the given row's LinkFolderSpreadSheet
 			private void HighlightSpreadSheetRow(){
 
-
-//[MORE THAN 10 LINKFOLDER MAX]
-
 				//Functionality to 'Advance the page'
-					if(rowSelectedToOpen != 0 && rowSelectedToOpen != -1 && rowSelectedToOpen % 10 == 0){ System.out.println("Page Advancing"); linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet(); }
+					//if(rowSelectedToOpen != 0 && rowSelectedToOpen != -1 && rowSelectedToOpen % 10 == 0){ System.out.println("Page Advancing"); linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet(); }
 
 
 				//Count the row iterations to higlight the correct one

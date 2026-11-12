@@ -576,10 +576,6 @@ public class Tutorials{
         //[Keyboard Shortcut]
           if(shortCutMediaPlayer.getStatus() == MediaPlayer.Status.PLAYING){ shortCutMediaPlayer.pause(); shortCutPlayButton.setText("➤"); }
 
-
-//[TO DO!!!]
-//  Add the final or other Pause Handling here
-
       }
 
 
