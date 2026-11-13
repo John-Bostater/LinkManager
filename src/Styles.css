@@ -433,6 +433,22 @@
 
 }
 
+.subHeader2{
+
+	-fx-font-size: 12px;
+	-fx-text-fill: gray;
+	-fx-font-family: 'Times New Roman';
+
+}
+
+.temporarilyUnavailable{
+
+	-fx-font-size: 16px;
+	-fx-text-fill: yellow;
+	-fx-font-family: 'Times New Roman';
+
+}
+
 
 /*[Slider(s)]
 *********************************************************************************************************************/

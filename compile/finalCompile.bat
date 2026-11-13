@@ -100,3 +100,6 @@ echo Program successfully compiled!
 
 REM Call the script to Unrelease & run our  'final' compilation  (look for JVM  &  other  .exe  errors)
 call runRelease
+
+REM Print the time of Release
+echo Time of release %TIME%

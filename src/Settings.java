@@ -25,7 +25,7 @@
 
  - Have a Checkbox whether the user would like settings to auto-save everytime a change is made (off by default)
 
- - Keybinds  (Ctrl + S : Fire Save Button)  (Ctrl + Z : Undo Staged Changes)  (etc..)
+ - IMPLEMENT KEYBINDS!!  (Ctrl + S : Fire Save Button)  (Ctrl + Z : Undo Staged Changes)  (etc..)
 
 */
 
@@ -88,6 +88,9 @@ public class Settings{
 
     //[MainPage]
       private MainPage mainPageObject;
+
+    //[Flags]
+      private boolean undoFlag = false;
 
   //---------------------------------------------------------------------
 
@@ -153,7 +156,11 @@ public class Settings{
               Label mainText = new Label("Settings");
                 mainText.getStyleClass().add("welcomeHeader1");
 
-            //Changes Alert Label
+            //[Sub Header]    (TEMPORARY)
+              Label subText = new Label("Some settings are temporarily unavailable, their headers are marked yellow, sorry for any inconveniences.");
+                subText.getStyleClass().add("subHeader2");
+
+            //[Changes Alert Label]
               changesAlertLabel = new Label("");
                 changesAlertLabel.getStyleClass().add("changesAlertLabel");
 
@@ -173,7 +180,7 @@ public class Settings{
 
             //[Fullscreen]
               Label fullScreenHeaderLabel = new Label("Fullscreen");
-                fullScreenHeaderLabel.getStyleClass().add("subHeader");
+                fullScreenHeaderLabel.getStyleClass().add("temporarilyUnavailable");
 
 
             //[Selected Row Highlight Color]
@@ -190,10 +197,6 @@ public class Settings{
                 linksEditableByDefaultHeaderLabel.getStyleClass().add("subHeader");
 
           //-----------------------------------------------------------------------
-
-
-          //[NOTE]:
-          //   Use a series of DropDown(s) for letting a user select between pre-defined settings
 
 
           //[Dropdowns]
@@ -218,7 +221,22 @@ public class Settings{
 
 
           //[Dropdowns - Populate with Data]
-          //--------------------------------------------------------------------------------------------
+          //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+            //[FullScreen]
+              fullScreenDropdown.getItems().addAll( new String[]{ "false" });
+                //Set the Data point to whatever the user has saved
+                  fullScreenDropdown.setValue(linesOfSettingsFile[0]);
+//[TO DO!!]
+//  Delete this line of code once the functionality is working
+                fullScreenDropdown.setVisible(false);
+
+
+            //[WindowSize]
+              windowSizeDropdown.getItems().addAll( new String[]{ "1024x768" });
+                //Set the Data point to whatever the user has saved
+                  windowSizeDropdown.setValue(linesOfSettingsFile[1]);
+
 
             //[Populate SELECTED Row Highlight Color]
               selectedRowHighlightColorDropdown.getItems().addAll( new String[]{
@@ -227,9 +245,8 @@ public class Settings{
                   "lightblue", "lightyellow", "orange", "violet"
 
               });
-
-            //Set the Data point to whatever the user has saved
-              selectedRowHighlightColorDropdown.setValue(linesOfSettingsFile[2]);
+                //Set the Data point to whatever the user has saved
+                  selectedRowHighlightColorDropdown.setValue(linesOfSettingsFile[2]);
 
 
             //[Populate PAUSED Row Highlight Color]
@@ -239,12 +256,16 @@ public class Settings{
                   "yellow", "orange", "purple", "green", "lightgray"
 
               });
+                //Set the Data point to whatever the user has saved
+                  pausedRowHighlightColorDropdown.setValue(linesOfSettingsFile[3]);
 
-            //Set the Data point to whatever the user has saved
-              pausedRowHighlightColorDropdown.setValue(linesOfSettingsFile[3]);
 
+            //[Populate PAUSED Row Highlight Color]
+              linksEditableByDefaultDropdown.getItems().addAll( new String[]{ "false", "true" });
+                //Set the Data point to whatever the user has saved
+                  linksEditableByDefaultDropdown.setValue(linesOfSettingsFile[4]);
 
-          //--------------------------------------------------------------------------------------------
+          //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
           //[Buttons]
@@ -323,21 +344,43 @@ public class Settings{
               undoButton.setOnAction(e -> {
 
                 //Return case for no data to undo
-                  if(undoLinesSettingsFile.isEmpty()){ return; }
+                  if(undoLinesSettingsFile.isEmpty()){ TemporaryChangeAlert("There are no Changes Staged to Undo", 2); return; }
 
 
                 //Incrementally Undo the user's changes to what it originally was before
                   linesOfSettingsFile = undoLinesSettingsFile.get(undoLinesSettingsFile.size()-1).toArray(new String[0]); 
 
+                //Update the updatedLinesSettingsFile
+                  updatedLinesSettingsFile = new ArrayList<>(Arrays.asList(linesOfSettingsFile));
+
+
+//[TO DO!!]
+//  Add more Combobox Undo(s) as we create more comboboxs (i.e. within  Repopulate //~~~~~~~~~ )
+
+                //Set the flag (ensures we don't rewrite undone data)
+                  undoFlag = true;
+
+                //Repopulate the ComboBox(s) with the 'undone' data
+                //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+                  fullScreenDropdown.setValue(linesOfSettingsFile[0]);
+                  windowSizeDropdown.setValue(linesOfSettingsFile[1]);
+                  selectedRowHighlightColorDropdown.setValue(linesOfSettingsFile[2]);
+                  pausedRowHighlightColorDropdown.setValue(linesOfSettingsFile[3]);
+                  linksEditableByDefaultDropdown.setValue(linesOfSettingsFile[4]);
+
+                //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+                //Set the flag back to false (relax limit)
+                  undoFlag = false;
+
 
                 //Remove the last undo from the ArrayList<ArrayList<String>> for undoing changes staged for saving (similar to popping it)
                   undoLinesSettingsFile.remove(undoLinesSettingsFile.size()-1); 
 
-                //Clear the  updatedLinesSettingsFile 
-                  updatedLinesSettingsFile.clear();
 
                 //Clear the Text if there are no more versions to be undone
-                  if(undoLinesSettingsFile.isEmpty()){ changesAlertLabel.setText(""); }
+                  if(changesAlertLabel.getText().equals("*Changes to be Saved") && (undoLinesSettingsFile.size() == 0)){ changesAlertLabel.setText(""); }
 
               });
 
@@ -447,11 +490,11 @@ public class Settings{
 
             //Alignment of all the editable settings
             //  Just alleviates some space within the finalAlignment
-              VBox editableSettingsAlign = new VBox(60, displaySettingsVertAlign, visualSettingsVertAlign, otherSettingsVertAlign);
+              VBox editableSettingsAlign = new VBox(60, visualSettingsVertAlign, displaySettingsVertAlign, otherSettingsVertAlign);
                 editableSettingsAlign.getStyleClass().add("editableSettingsAlign");
 
             //Main/Final Vertical Align
-              VBox finalAlign = new VBox(15, mainText, changesAlertLabel, editableSettingsAlign, functionalityButtonBox, closeButton);
+              VBox finalAlign = new VBox(15, mainText, subText, changesAlertLabel, editableSettingsAlign, functionalityButtonBox, closeButton);
                 finalAlign.getStyleClass().add("buttonAlign");
 
           //------------------------------------------------------------------------------
@@ -483,6 +526,11 @@ public class Settings{
     //[Stage a user's changes]
       private void StageUsersChanges(short indexToReplace, String dropDownValue){
 
+        //[Return check]
+        //  A user is undoing settings (don't want to remember settings we have just undone)
+          if(undoFlag){ return; }
+
+
         //[Add the latest version of 'updatedLinesOfSettingsFile' to undoLinesSettingsFile]
           if(undoLinesSettingsFile.size() == 0){ undoLinesSettingsFile.add(new ArrayList<>(Arrays.asList(linesOfSettingsFile))); }
 
@@ -492,25 +540,15 @@ public class Settings{
 
 
         //Stage Changes to:  updatedLinesSettingsFile
-          updatedLinesSettingsFile.set(indexToReplace, dropDownValue);
+          if(!updatedLinesSettingsFile.isEmpty()){ updatedLinesSettingsFile.set(indexToReplace, dropDownValue); }
+
+        //Else, empty object, fill with data from linesOfSettingsFile
+          else{ updatedLinesSettingsFile = new ArrayList<>(Arrays.asList(linesOfSettingsFile)); updatedLinesSettingsFile.set(indexToReplace, dropDownValue); }
 
 
         //Update the ChangesAlertLabel
         //  Since Stages have been staged, just do it here quickly
           changesAlertLabel.setText("*Changes to be Saved");
-
-
-//[DEBUG!!]
-/*
-System.out.println("\nUndo Changes");
-for(ArrayList<String> parsedList : undoLinesSettingsFile){
-
-  System.out.println("");
-
-  for(String parsedLine : parsedList){System.out.println(parsedLine);}
-
-}
-//*/
   
       }
 

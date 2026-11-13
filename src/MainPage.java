@@ -30,6 +30,7 @@
 
  - Add dynamic window scaling support to the program (do an  if-else branch when creating scenes? (helps us define 1024,768) we will NOT define this if the user either has the fullscreen setting active or the )
 
+ - Make a user's  SelectedRowHiglightColor  from (settings) the Selected row color when selecting a LinkFolder to open!!!
 
 [NOTES]:
 
