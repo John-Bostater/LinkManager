@@ -30,7 +30,8 @@
 
  - Add dynamic window scaling support to the program (do an  if-else branch when creating scenes? (helps us define 1024,768) we will NOT define this if the user either has the fullscreen setting active or the )
 
- - Make a user's  SelectedRowHiglightColor  from (settings) the Selected row color when selecting a LinkFolder to open!!!
+ - Include footers for links to support pages (personal website on github, github account, venmo? stuff like that!!)
+
 
 [NOTES]:
 
@@ -694,7 +695,7 @@ public class MainPage{
 
 
 							//Set the Highlight/Background color only when this Row is selected 
-								tableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: lightgray;");
+								tableRow.getChildrenUnmodifiable().get(0).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetSelectedRowHighlightColor()));
 
 							//ALWAYS KEEP THE SECOND COLUMN THE COLOR IT IS, set the radio buttons selection to false
 								tableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;");
@@ -1620,7 +1621,7 @@ public class MainPage{
 									else if( ((String)rowData[1]).equals("false") && rowCount != rowSelectedToOpen){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;"); }
 
 								//Else if the row selected matches the index, highlight accordingly
-									else if(rowCount == rowSelectedToOpen){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: lightgray;"); } 
+									else if(rowCount == rowSelectedToOpen){ parsedTableRow.getChildrenUnmodifiable().get(0).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetSelectedRowHighlightColor())); } 
 
 							}
 

@@ -16,6 +16,8 @@
  - Have a function that will check if there is a new version released on github & inform the user to update if so?
     (think of how that one Steam Mod was able to inform you of a new release version on github)
 
+ - Include footers for links to support pages (personal website on github, github account, venmo? stuff like that!!)
+
 */
 
 

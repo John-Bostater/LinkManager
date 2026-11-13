@@ -51,12 +51,16 @@ This will Automatically uninstall the LinkFolder program & have the batch script
 <br>
 
 
-
 ## **Why I created this Application**
 I created this program as I like being able to click upon a single item on my Desktop that performs multiple actions.
 Instead of having to manually open up my programs for the day (vs code, chrome, etc.) I instead was using batch scripts for doing such.
-I didn't like having to manage the batch scripts & their links via a text editor, so I instead had the idea of creating this Application for doing such. <br>
-Having a GUI for saving links to Folders & being able to execute them & the day(s) of week they execute is useful for my everyday uses of new workflows, picking up where I left off, etc.
+I didn't like having to manage the batch scripts & their links via a text editor, so I instead had the idea of creating this Application instead. <br>
+While similar solutions for my problem already exist (such as Microsoft Power Automate) I preferred a solution with a more minimalized UI & an easy copy-paste flow similar to batch scripting. <br>
+Instead of just scheduling workflows for certain times of the day, I like the idea of clicking upon a single Desktop Shortcut to load such workflows, as it makes starting them a more concious decision & one I would actually like at that time. <br>
+Imagine a workflow you set up & forgot about that will annoyingly run everyday unless you go in & shut it off, why not just give a simple Desktop Shortcut a double click for doing such? <br>
+Simplifying the UI for saving Links to LinkFolders & being able to execute them on certain day(s) of the week has been useful for expediting my daily tasks, helping me pick up where I left off, things of that nature. <br>
+I hope everyone who uses this Application is able to find it as useful as I have in my day to day life. <br>
+Any feedback, concerns, or issues to report on are always appreciated, feel free to email me  `jdbost8r@gmail.com`
 
 <br>
 
@@ -67,7 +71,9 @@ Having a GUI for saving links to Folders & being able to execute them & the day(
 Windows are set to a predetermined size:  (1024x768)
 This is something I have yet to implement, yet the default size of the program fits most screens well.
 
+<br>
+
 
 ## **Coming Soon**
 
-- Progrm will connect with a chrome extension with a button to quicly save links and add them to the user's application/link folders Locally
+- Program will connect to a chrome extension with a button to quickly save links and add them to the user's application/link folders Locally

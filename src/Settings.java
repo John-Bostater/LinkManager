@@ -27,6 +27,8 @@
 
  - IMPLEMENT KEYBINDS!!  (Ctrl + S : Fire Save Button)  (Ctrl + Z : Undo Staged Changes)  (etc..)
 
+ - Add a Secondary Screen when leaving the page when changes are staged to be saved (similar to how a  LinkFolder  does it)
+
 */
 
 
@@ -185,16 +187,16 @@ public class Settings{
 
             //[Selected Row Highlight Color]
               Label selectedRowHighlightHeaderLabel = new Label("Selected Row Highlight Color");
-                selectedRowHighlightHeaderLabel.getStyleClass().add("subHeader");
+                selectedRowHighlightHeaderLabel.getStyleClass().add("subHeader0");
 
             //[Paused Row Highlight Color]
               Label pausedRowHighlightHeaderLabel = new Label("Paused Row Highlight Color");
-                pausedRowHighlightHeaderLabel.getStyleClass().add("subHeader");
+                pausedRowHighlightHeaderLabel.getStyleClass().add("subHeader0");
 
 
             //[Links Editable by Default]
               Label linksEditableByDefaultHeaderLabel = new Label("Links Editable by Default");
-                linksEditableByDefaultHeaderLabel.getStyleClass().add("subHeader");
+                linksEditableByDefaultHeaderLabel.getStyleClass().add("subHeader0");
 
           //-----------------------------------------------------------------------
 
@@ -505,6 +507,32 @@ public class Settings{
         //Assign the Scene & set it's CSS
           settingsScene = new Scene(finalAlign, 800, 800);
             settingsScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+
+
+        //[Scene Handling]
+        //----------------------------------------------------------------------------------
+
+          //Keybinds
+            settingsScene.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+
+              //[Ctrl + S]: Save
+                if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.S){
+          
+                  //Activate the button to save changes
+                    saveButton.fire();
+
+                  //Ignore the input
+                    keyPressed.consume();
+
+                }
+
+              //[Ctrl + Z]: Undo Button
+                else if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z){ undoButton.fire(); }
+
+            });
+
+        //----------------------------------------------------------------------------------
+
 
         //Set the Scene in the Stage
           settingsStage.setScene(settingsScene);
