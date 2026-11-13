@@ -813,31 +813,29 @@ public class MainPage{
 
 					//[Button for Creating a new Link Folder]
 						Button createLinkFolderBtn = new Button("Create a new Link Folder");
+							createLinkFolderBtn.getStyleClass().add("regularButton");
 
 					//[Button For Directing to Link Folder Manager Page]
 						Button manageLinkFoldersBtn = new Button("Manage & edit Link Folder(s)");
+							manageLinkFoldersBtn.getStyleClass().add("regularButton");
 
 					//[Button For More Tutorials/More Information]
 						Button tutorialBtn0 = new Button("Tutorials");
+							tutorialBtn0.getStyleClass().add("regularButton");
 
 //[TO DO!!]
 //	Put a button here to display information & links to myself & my work! '
 //		(or maybe do a link/Label @ the bottom of the page that will display such	)
 
+
 					//[Button for Settings]
 						//	Always start program on a certain page, dark/light mode, stuff like that
 						Button settingsBtn = new Button("Settings");
+							settingsBtn.getStyleClass().add("regularButton");
 
 					//[Button to go Back to Main Page]
 						Button closeBtn = new Button("Close");
-
-
-					//Set the CSS for the Labels
-						createLinkFolderBtn.getStyleClass().add("regularButton");
-						manageLinkFoldersBtn.getStyleClass().add("regularButton");
-						tutorialBtn0.getStyleClass().add("regularButton");
-						settingsBtn.getStyleClass().add("regularButton");
-						closeBtn.getStyleClass().add("exitButton1");
+							closeBtn.getStyleClass().add("exitButton1");
 
 				//============================================================================================
 
@@ -1122,30 +1120,27 @@ public class MainPage{
 
 					//Button to Open a Selected LinkFolder
 						Button openLinkFolderButton = new Button("Open");
+							openLinkFolderButton.getStyleClass().add("continueButton0");
 
 					//Button to Delete all Selected LinkFolder(s)
 						Button deleteLinkFoldersButton = new Button("Delete Marked LinkFolder(s)");
+							deleteLinkFoldersButton.getStyleClass().add("regularButton1");
 
 					//Button to Duplicate LinkFolder(s) 
 						Button duplicateLinkFolderButton = new Button("Duplicate Selected LinkFolder");
+							duplicateLinkFolderButton.getStyleClass().add("regularButton1");
 
 					//Button to Unselect all Selected folders (either for removal (red color) or just selected (gray color))
 						Button unselectAllRowsButton = new Button("Unselect All Rows");
-
+							unselectAllRowsButton.getStyleClass().add("regularButton1");
+	
 					//Button to Undo any Deletions the user has made
 						Button undoDeletionButton = new Button("Undo");
-
+							undoDeletionButton.getStyleClass().add("regularButton1");
+	
 					//Buttons to Go Back (loads buttonBox)
 						Button goBackButton = new Button("Exit");
-
-
-					//Set the Styling
-						openLinkFolderButton.getStyleClass().add("undoButton");
-						undoDeletionButton.getStyleClass().add("undoButton");
-						deleteLinkFoldersButton.getStyleClass().add("regularButton1");
-						duplicateLinkFolderButton.getStyleClass().add("regularButton1");
-						unselectAllRowsButton.getStyleClass().add("regularButton1");
-						goBackButton.getStyleClass().add("exitButton0");
+							goBackButton.getStyleClass().add("exitButton0");
 
 				//=================================================================
 
@@ -1155,13 +1150,12 @@ public class MainPage{
 
 					//Welcome Label
 						Label welcomeLabel = new Label("Manage & Open LinkFolders");
+							welcomeLabel.getStyleClass().add("welcomeHeader");
 
 					//Alert-Label
 						changesAlertLabel = new Label("");
+							changesAlertLabel.getStyleClass().add("changesAlertLabel");
 
-					//Set the CSS for the Labels
-						welcomeLabel.getStyleClass().add("welcomeHeader");
-						changesAlertLabel.getStyleClass().add("changesAlertLabel");
 				//=================================================================
 
 

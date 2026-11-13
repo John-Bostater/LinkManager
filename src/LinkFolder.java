@@ -131,6 +131,9 @@ public class LinkFolder{
     //[VBox]
       private VBox functionalityButtonBox;
 
+    //[Button]
+      private Button setLinksAsEditableButton;
+
     //[HashMap(s)]
       private HashMap<String, String> updatedPausedLinksMap;
         private HashMap<String, String> linkNamesMap;
@@ -251,7 +254,7 @@ public class LinkFolder{
               openLinkButton.getStyleClass().add("regularButton1");
 
           //Set all Link's in the LinkFolder as editable
-            Button setLinksAsEditableButton = new Button("Set Links As Editable");
+            setLinksAsEditableButton = new Button("Set Links As Editable");
               setLinksAsEditableButton.getStyleClass().add("regularButton1");
 
           //Pause the Selected Row
@@ -1576,9 +1579,8 @@ public class LinkFolder{
               //Else, set the rowSelectedBackToOpen back to what it was
                 else{ rowSelectedToOpen = oldRowSelectedToOpenValue; System.out.println("Else, Setting the RowSelected Back to What it was"); }
 
-//[LEFT OFF HERE!!]
               //Allow JavaFX to process the updated TableView
-              //  Helped by: OpenAI ChatGPT (GPT-6), accessed November 9, 2026.
+              //  Significantly Helped by: OpenAI ChatGPT (GPT-6), accessed November 9, 2026.
                 Platform.runLater(() -> {
 
                   //Apply the CSS & layout (since we refreshed the page)
@@ -1913,9 +1915,6 @@ public class LinkFolder{
             });
 
 
-//[ERRORS HERE!!]
-//  Undoing changes will make all rows unhighlight somehow!!, super annoying and need to fix
-
           //Undo any action taken
             undoButton.setOnAction(e -> {
 
@@ -1994,6 +1993,7 @@ public class LinkFolder{
                 renameLinkFolderTxt = null;
                 addLinkToLinkFolderTxt = null;
                 daysOfWeekToExecuteLinkTxt = null;
+                setLinksAsEditableButton = null;
                 inputFieldBox = null;
                 renameLinkFolderInputBox = null;
                 addLinkToFolderInputBox = null;
@@ -2658,8 +2658,6 @@ public class LinkFolder{
               primeStage.setScene(linkFolderScene);
 
 
-//[LEFT OFF HERE!!]
-
 //[TO DO!!]
 //  When a user presses the Maximize window button set the user's settings for 'Fullscreen' to  true  (do this under and action-event handler elsewhere)
 //    Add the action event handler to primaryStage (or primeStage)'s  Maximize window button to write the new value to the user's setting
@@ -2678,6 +2676,10 @@ public class LinkFolder{
 
             //Highlight Rows
               HighlightSpreadSheetRow();
+
+//[NEW!!]
+            //Set the links as editable based on the user preferences
+              if(settingsObject.GetLinksEditableValue()){ setLinksAsEditableButton.fire(); }
 
           } 
 

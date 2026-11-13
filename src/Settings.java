@@ -25,8 +25,6 @@
 
  - Have a Checkbox whether the user would like settings to auto-save everytime a change is made (off by default)
 
- - IMPLEMENT KEYBINDS!!  (Ctrl + S : Fire Save Button)  (Ctrl + Z : Undo Staged Changes)  (etc..)
-
  - Add a Secondary Screen when leaving the page when changes are staged to be saved (similar to how a  LinkFolder  does it)
 
 */
@@ -244,7 +242,7 @@ public class Settings{
               selectedRowHighlightColorDropdown.getItems().addAll( new String[]{
 
                 //Colors
-                  "lightblue", "lightyellow", "orange", "violet"
+                  "lightblue", "yellow", "orange", "violet"
 
               });
                 //Set the Data point to whatever the user has saved
@@ -293,6 +291,11 @@ public class Settings{
           //[Action-Event Handling]
           //-----------------------------------------------------------------------------------------------------
 
+
+//[TO DO!!]
+//  Add more Combobox Event Handlers here as you go!
+//    such as:  fullScreenDropdown
+
             //[Selected Row Highlight Color]
               selectedRowHighlightColorDropdown.setOnAction(e -> {
 
@@ -307,6 +310,15 @@ public class Settings{
 
                 //Stage the changes a user has made to the Dropdown
                   StageUsersChanges((short)3, pausedRowHighlightColorDropdown.getValue());
+
+              });
+
+
+            //[Links Editable by Default]
+              linksEditableByDefaultDropdown.setOnAction(e -> {
+
+                //Stage the changes a user has made to the Dropdown
+                  StageUsersChanges((short)4, linksEditableByDefaultDropdown.getValue());
 
               });
 
@@ -614,6 +626,9 @@ public class Settings{
 
       //[Color of Highlighted PAUSED row]
         public String GetPausedRowHighlightColor(){ return linesOfSettingsFile[3]; }
+
+      //[Set Links as Editable by Default value]
+        public boolean GetLinksEditableValue(){ return Boolean.parseBoolean(linesOfSettingsFile[4]); }
 
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

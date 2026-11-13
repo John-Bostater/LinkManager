@@ -11,17 +11,9 @@
 
 [Statement]:
   A notable usage of AI occurred with creating boiler plate code for the MediaPlayer, MediaView, Throbber, & Slider Progress Bar (as well as their Event-handling)
-  This code was provided once as a reference then adapted & organized to my specifications for quick referencing & debugging.
+  This code was provided once as a reference then edited, adapted, & organized to my specifications for quick referencing & debugging.
     [OpenAI ChatGPT (GPT-6), October 2026.]
 
-
-[TO DO(s)]:
-
-  - Find a way to deallocate the tutorials object when it is not in use?
-    (Using up a lot of RAM when loading Tutorial videos n whatnot)
-        This would execute when the user closes the  Tutorials Window/Stage
-          Maybe pass MainPage into the constrcutor so we can call a  'self destruct' method for this object from the MainPage Object
-            (i.e. would deallocate the  Tutorials Object)
 */
 
 
