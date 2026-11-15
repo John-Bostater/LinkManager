@@ -444,7 +444,7 @@
 .temporarilyUnavailable{
 
 	-fx-font-size: 16px;
-	-fx-text-fill: yellow;
+	-fx-text-fill: red;
 	-fx-font-family: 'Times New Roman';
 
 }

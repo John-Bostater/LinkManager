@@ -1136,7 +1136,7 @@ public class MainPage{
 	
 					//Button to Undo any Deletions the user has made
 						Button undoDeletionButton = new Button("Undo");
-							undoDeletionButton.getStyleClass().add("regularButton1");
+							undoDeletionButton.getStyleClass().add("regularButton0");
 	
 					//Buttons to Go Back (loads buttonBox)
 						Button goBackButton = new Button("Exit");

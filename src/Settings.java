@@ -157,7 +157,7 @@ public class Settings{
                 mainText.getStyleClass().add("welcomeHeader1");
 
             //[Sub Header]    (TEMPORARY)
-              Label subText = new Label("Some settings are temporarily unavailable, their headers are marked yellow, sorry for any inconveniences.");
+              Label subText = new Label("Some settings are temporarily unavailable, their headers are marked red, sorry for any inconveniences.");
                 subText.getStyleClass().add("subHeader2");
 
             //[Changes Alert Label]
