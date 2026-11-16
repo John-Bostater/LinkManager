@@ -265,13 +265,9 @@ public class LinkFolder{
             Button removeLinksButton = new Button("Remove All Marked Links");
               removeLinksButton.getStyleClass().add("regularButton1");
 
-
-//[Note]: This could get confusing below..
-          //Button to go Close the program
-//            Button exitButton = new Button("Back to Main Page");
-
           //Exit the Scene (go Back to MainMenu/Page)
-            Button goBackButton = new Button("Go Back");
+            Button goBackButton = new Button("Exit");
+              goBackButton.getStyleClass().add("exitButton3");
 
           //Undo Changes
             Button undoButton = new Button("Undo");
@@ -2014,8 +2010,6 @@ public class LinkFolder{
                 this.mainPageObject.DeleteLinkFolder();
 
             });
-              //Configure Styling
-                goBackButton.getStyleClass().add("exitButton0");
 
           //Don't allow the user to accidentally go back (may change this later)
             goBackButton.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {

@@ -541,6 +541,29 @@
 
 }
 
+.regularButton2{
+
+	-fx-font-size: 20px;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: #007AFF;
+	-fx-translate-x: 40px;
+
+}
+
+.regularButton2:hover{
+
+	-fx-background-color: #3e9bff;
+
+}
+
+.regularButton2:focused{
+
+	-fx-background-color: #3e9bff;
+
+}
+
 
 .undoButton{
 
@@ -701,12 +724,12 @@
 
 .exitButton0{
 
-	-fx-font-size: 22px;
+	-fx-font-size: 20px;
 	-fx-font-weight: bold;
 	-fx-font-family: 'Times New Roman';
 	-fx-text-fill: #fafafafa;
 	-fx-background-color: #780606;
-	-fx-translate-x: 200px;
+	-fx-translate-x: 190px;
 
 }
 
@@ -741,6 +764,53 @@
 }
 
 .exitButton1:focused{
+
+	-fx-background-color: #a50d0d;
+
+}
+
+.exitButton2{
+
+	-fx-font-size: 22px;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: #780606;
+	-fx-translate-x: 275px;
+
+}
+
+.exitButton2:hover{
+
+	-fx-background-color: #a50d0d;
+
+}
+
+.exitButton2:focused{
+
+	-fx-background-color: #a50d0d;
+
+}
+
+
+.exitButton3{
+
+	-fx-font-size: 20px;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: #780606;
+	-fx-translate-x: 210px;
+
+}
+
+.exitButton3:hover{
+
+	-fx-background-color: #a50d0d;
+
+}
+
+.exitButton3:focused{
 
 	-fx-background-color: #a50d0d;
 

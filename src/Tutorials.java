@@ -138,7 +138,11 @@ public class Tutorials{
 
               //Reopen the MainPage (allows user to follow along with tutorial(s))
                 Button openMainPage = new Button("Open MainPage");
-                  openMainPage.getStyleClass().add("regularButton");
+                  openMainPage.getStyleClass().add("regularButton2");
+
+              //Go Back to the Tutorials Page
+                Button goBackButton0 = new Button("Exit");
+                  goBackButton0.getStyleClass().add("exitButton2");
 
             //--------------------------------------------------------------------
 
@@ -156,9 +160,14 @@ public class Tutorials{
               HBox videoAlignment = new HBox(5, progressBar, videoSlider, muteVideoButton);
                 videoAlignment.getStyleClass().add("buttonAlign");
 
+//[NEW!!]
+            //Horizontally align the buttons
+              HBox horizontalButtonAlign = new HBox(10, openMainPage, goBackButton0);
+                horizontalButtonAlign.getStyleClass().add("buttonAlign");
 
-            //Final Alignment
-              VBox useSceneLayout = new VBox(5, howToUseLabel, howToMediaView, videoAlignment, openMainPage, howToUseNoteLabel);
+
+            //Second to Final Alignment
+              VBox useSceneLayout = new VBox(5, howToUseLabel, howToMediaView, videoAlignment, horizontalButtonAlign, howToUseNoteLabel);
                 useSceneLayout.getStyleClass().add("buttonAlign");
 
             //Assign the Scene
@@ -241,6 +250,21 @@ public class Tutorials{
 
                 });
 
+
+              //[Go Back]
+                goBackButton0.setOnAction(e -> {
+
+                  //Close the Tutorials Stage
+                    tutorialsStage.setScene(tutorialsScene);
+
+                  //If the Video Is playing Pause it
+                    PausePlayingVideos();
+
+                  //Center the Window back on the Screen
+                    tutorialsStage.centerOnScreen();
+
+                });
+
             //##################################################################################################################
 
           //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            
@@ -285,7 +309,11 @@ public class Tutorials{
 
               //Reopen the MainPage (allows user to follow along with tutorial(s))
                 Button shortCutOpenMainPage = new Button("Open MainPage");
-                  shortCutOpenMainPage.getStyleClass().add("regularButton");
+                  shortCutOpenMainPage.getStyleClass().add("regularButton2");
+
+              //Go Back to the Tutorials Page
+                Button goBackButton1 = new Button("Exit");
+                  goBackButton1.getStyleClass().add("exitButton2");
 
             //--------------------------------------------------------------------
 
@@ -303,9 +331,14 @@ public class Tutorials{
               HBox shortCutVideoAlignment = new HBox(5, shortCutProgressBar, shortCutVideoSlider, shortCutMuteButton);
                 shortCutVideoAlignment.getStyleClass().add("buttonAlign");
 
+//[NEW!!]
+            //Horizontally align the buttons
+              HBox horizontalButtonAlign0 = new HBox(10, shortCutOpenMainPage, goBackButton1);
+                horizontalButtonAlign0.getStyleClass().add("buttonAlign");
+
 
             //Final Alignment
-              VBox shortCutSceneAlign = new VBox(5, shortCutLabel, shortCutMediaView, shortCutVideoAlignment, shortCutOpenMainPage, shortCutNoteLabel);
+              VBox shortCutSceneAlign = new VBox(5, shortCutLabel, shortCutMediaView, shortCutVideoAlignment, horizontalButtonAlign0, shortCutNoteLabel);
                 shortCutSceneAlign.getStyleClass().add("buttonAlign");
 
             //Assign the Scene
@@ -388,6 +421,9 @@ public class Tutorials{
 
                 });
 
+              //[Go Back]
+                goBackButton1.setOnAction(e -> { goBackButton0.fire(); });
+
             //##################################################################################################################
 
           //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            
@@ -424,7 +460,7 @@ public class Tutorials{
                 keyboardShortcutButton.getStyleClass().add("regularButton");
 
             //Go Back Button
-              Button goBackButton = new Button("Go Back");
+              Button goBackButton = new Button("Exit");
                 goBackButton.getStyleClass().add("cancelButton");
 
           //---------------------------------------------------------------------------------------------------
@@ -482,8 +518,7 @@ public class Tutorials{
                   else if(keyPressed.getCode() == KeyCode.ESCAPE){
 
                     //If the scene is NOT displaying the main one, display it
-                      if(tutorialsStage.getScene() != tutorialsScene)
-                        { tutorialsStage.setScene(tutorialsScene); tutorialsStage.show(); tutorialsStage.centerOnScreen(); PausePlayingVideos(); return; }
+                      if(tutorialsStage.getScene() != tutorialsScene){ goBackButton0.fire(); return; }
 
                     //Else, just close the Stage
                       tutorialsStage.close();
