@@ -15,17 +15,13 @@
 
 [IDEAS FOR SETTINGS]
 
- - Implement a settings  where the user can choose to NOT have back-up LinkFolders clear themselves when the program ends. 
-
  - Implement a settings page where the user can choose to NOT have back-up LinkFolders clear themselves when the program ends. 
-
- - Open the settings page as a secondary window (use another Stage for it)
-
- - Have public methods for  getting/returning  a user's specific setting(s) value:  i.e. return  [true/false] for  'Fullscreen', NightMode, etc.
 
  - Have a Checkbox whether the user would like settings to auto-save everytime a change is made (off by default)
 
  - Add a Secondary Screen when leaving the page when changes are staged to be saved (similar to how a  LinkFolder  does it)
+
+ - Change the Font for buttons & headers? (debating implementing this one)
 
 */
 
@@ -253,7 +249,7 @@ public class Settings{
               pausedRowHighlightColorDropdown.getItems().addAll( new String[]{
 
                 //Colors
-                  "yellow", "orange", "purple", "green", "lightgray"
+                  "yellow", "orange", "purple", "lightgray"
 
               });
                 //Set the Data point to whatever the user has saved
@@ -286,11 +282,8 @@ public class Settings{
           //-----------------------------------------------------------------------
 
 
-//[LEFT OFF HERE!!!]
-
           //[Action-Event Handling]
           //-----------------------------------------------------------------------------------------------------
-
 
 //[TO DO!!]
 //  Add more Combobox Event Handlers here as you go!

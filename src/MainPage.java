@@ -23,8 +23,6 @@
 
  - Allow the user to uninstall the entire program/application from the App
 
- - Finish the Tutorials Object
-
  - Create a Runtime function that will check all existing linkfolders and ensure that their .txt file name matches the name written  @ line 0  of the .txt file
 	If there are discrepencies a copy will be made of the file with the correct naming found @ line 0  & the file with the incorrect naming will be deleted
 
@@ -1512,8 +1510,8 @@ public class MainPage{
 
 //[IMPLEMENT A USER SETTINGS CHECK HERE]
 
-            //Check if the user's has the fullscreen flag activated, if so set the maximized window
-              //primeStage.setMaximized(true);
+				//Check if the user's has the fullscreen flag activated, if so set the maximized window
+					//primeStage.setMaximized(true);
 
 				//Activate the PrimeStage (only need to do this once unless it is closed {i.e. Tutorials or Settings Window Activated})
 					primeStage.show();

@@ -15,33 +15,18 @@
  - Find a way to redo staged changes by detecting the user input of:  Ctrl + Y
     (add the 'undo change' to a Redo ArrayList before we remove it from the undoChangesArrayList)
 
- - Create a button that will open all links in the LinkFolder (regardless of date)
+ - Create a button that will open all links in the LinkFolder
+    (regardless of date, maybe have a setting that will decide that? if a user would like to have it comply to dates or not)
 
  - When saving via the Save Button in the "Unsaved Changes"/Secondary Save/Cancel Window Page/Scene create a temporary text displaying "Successfully Saved" to notify user's
     (Do this since there is no confirmation text currently displayed which could lead users to believe their save was unsuccessful (or they missclicked))
 
  - Get the 'Pages' concept working, or make this a paid for version of the Application
 
- - Stress test Staging Changes & Saving them (I don't think there are any, but an unknown Edge Case could exist)
-
- - Work on Memory Freeing/Optimization, may try method with only using one LinkFolder Object & 1 MainPage Object too
-   [no success in previous attempts, version now works fine, just could be optimized better]
-
-
- - Allow a user to change the color of the Link's Text Display  (i.e.  Link#  or  <LinkName>)
-
- - Add a small button for the user to close the  InputFieldBox  via a mouse-click (since the user may not know about the:  ESCAPE key)
-
 -  TRY and Use [updatedLinksMap] to  unset  (*Staged changes)  when it's length is 0
-    (i.e. an edited link went back to what it was previously, therefore removings it's HashMap entry)
+    (i.e. an edited link went back to what it was previously, therefore removing it's HashMap entry)
       {There is a TO DO comment describing this more in detail under the Columns Action-Event Handling}
     [If this does not work thats okay, just an idea worth trying]
-
-
-[NEW IDEA(S)]
-
- - If a user tries to enter an invalid link, prevent them  (do this via WindowLess run? that would be the easiest way)
-    do this under the Action-event handler for:  saveButton.setOnAction
 
 */
 
@@ -421,12 +406,27 @@ public class LinkFolder{
 
                         }
 
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  (small bug): When a user edits a link, clicks the undo button a couple times, and then edits the link back to what it originally was, it does not remove the '*Changes to be Saved' notification
+//     copying & pasting a link also makes things kinda weird too as far as marking link names to their new value (this could be occuring elsewhere in the code & be pre-exisitng)
+
                       //Add the link's entry to the HashMap  (updatedLinksMap), this way we can change/update
                       //  This will run everytime since an already existing entry will just have it's entry modified instead of creatinga  new one
-                        updatedLinksMap.put(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText());
+                        if( !linesOfLinkFolderFile[getIndex()+1].split("\t")[0].equals(linkTextBox.getText()) ){ updatedLinksMap.put(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText()); System.out.println("Links Do Not Match, ADDING!!!"); }
 
+                      //Else, the links match it's original state, remove from the map
+                        else{ updatedLinksMap.remove(linesOfLinkFolderFile[getIndex()+1].split("\t")[0]); }
+
+//[NEW!!]
                       //Update the Label to state that:  *there are changes to be saved
-                        changesAlertLabel.setText("*Changes to be Saved");
+                        if(updatedLinksMap.size() != 0){ changesAlertLabel.setText("*Changes to be Saved"); System.out.println("\n# of Entries in Hashmap: " + updatedLinksMap.size()); }
+
+                      //Else, remove the Changes to be Saved Status (since there are no updated links?)
+                      //  Clear the undoLinesLinkFolderFile?
+                        else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
 
                     });
 
@@ -1921,10 +1921,13 @@ public class LinkFolder{
                 if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
 
 
+//[OLD!!]
+//  Still works in case you need to revert back to this method
+
               //If the Label States there are changes to be saved, set the Label's text back to empty
               //  ONLY if the Revert Array is empty
               //    (meaning the last update from the original/last saved Text has been undone, making the Text the same as it's original source)
-                if(changesAlertLabel.getText().equals("*Changes to be Saved") && (undoLinesLinkFolderFileArray.size() <= 1) ){ changesAlertLabel.setText(""); }
+                //if(changesAlertLabel.getText().equals("*Changes to be Saved") && (undoLinesLinkFolderFileArray.size() <= 1) ){ changesAlertLabel.setText(""); }
 
 
               //Undo all of the user's changes via clearing out any current data and loading up what has been previously saved
@@ -1970,6 +1973,20 @@ public class LinkFolder{
 
               //Turn off flag too
                 linksEditableFlag = false;
+
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  Figure out why undoing changes and then editing links back to what they originally were is not removing the notification "*Changes to be Saved"
+
+
+//[NEW!!]
+
+              //If the Label States there are changes to be saved, set the Label's text back to empty
+              //  ONLY if the Revert Array is empty
+              //    (meaning the last update from the original/last saved Text has been undone, making the Text the same as it's original source)
+                if(changesAlertLabel.getText().equals("*Changes to be Saved") && (undoLinesLinkFolderFileArray.size() == 0) ){ changesAlertLabel.setText(""); }
 
             });
 
@@ -2671,7 +2688,7 @@ public class LinkFolder{
             //Highlight Rows
               HighlightSpreadSheetRow();
 
-//[NEW!!]
+
             //Set the links as editable based on the user preferences
               if(settingsObject.GetLinksEditableValue()){ setLinksAsEditableButton.fire(); }
 

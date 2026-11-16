@@ -83,10 +83,6 @@ public class Tutorials{
           System.out.println("\nTutorials Constructor Called");
 
 
-//[LEFT OFF HERE!!]
-//  Assign the MainPage Object and then execute  ./run   open TaskManager to Track RAM and see if it is clearing!!
-//      (also make sure no issues with crashing or null objects)
-
         //[Object Assignment]
           this.mainPageObject = mainPageObject;
 
@@ -160,7 +156,7 @@ public class Tutorials{
               HBox videoAlignment = new HBox(5, progressBar, videoSlider, muteVideoButton);
                 videoAlignment.getStyleClass().add("buttonAlign");
 
-//[NEW!!]
+
             //Horizontally align the buttons
               HBox horizontalButtonAlign = new HBox(10, openMainPage, goBackButton0);
                 horizontalButtonAlign.getStyleClass().add("buttonAlign");
@@ -331,7 +327,7 @@ public class Tutorials{
               HBox shortCutVideoAlignment = new HBox(5, shortCutProgressBar, shortCutVideoSlider, shortCutMuteButton);
                 shortCutVideoAlignment.getStyleClass().add("buttonAlign");
 
-//[NEW!!]
+
             //Horizontally align the buttons
               HBox horizontalButtonAlign0 = new HBox(10, shortCutOpenMainPage, goBackButton1);
                 horizontalButtonAlign0.getStyleClass().add("buttonAlign");
@@ -364,10 +360,10 @@ public class Tutorials{
                 shortCutMuteButton.setOnAction(e -> {
 
                   //[Mute Audio]
-                    if(!howToMediaPlayer.isMute()){ howToMediaPlayer.setMute(true); muteVideoButton.setText("Unmute"); return; }
+                    if(!shortCutMediaPlayer.isMute()){ shortCutMediaPlayer.setMute(true); shortCutMuteButton.setText("Unmute"); return; }
 
                   //[Unmute Audio]
-                    else{ howToMediaPlayer.setMute(false); muteVideoButton.setText("Mute"); }
+                    else{ shortCutMediaPlayer.setMute(false); shortCutMuteButton.setText("Mute"); }
 
                 });
 
