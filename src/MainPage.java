@@ -737,8 +737,8 @@ public class MainPage{
 
 
 									//Corrupt File Catch
-										//	Open the LinkFolder Selected
-										try{ linkFolder.OpenLinkFolder(linkFolderDirString + tableRow.getItem()[0] + ".txt"); linkFolderSpreadSheet.refresh(); rowSelectedToOpen = -1; }
+									//	Open the LinkFolder Selected
+										try{ linkFolder.OpenLinkFolder(linkFolderDirString + tableRow.getItem()[0] + ".txt"); linkFolderSpreadSheet.refresh(); }
 
 									//Error Catch
 										catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", tableRow.getItem()[0]) ); return; }
@@ -1040,7 +1040,7 @@ public class MainPage{
 										if(linkFolder == null && primeStage != null){ System.out.println("Creating New LinkFolder!!!!"); linkFolder = new LinkFolder(primeStage, this, settingsObject); }
 
 									//Use the saved number to open the LinkFolder via it's Row index in the LinkFolderSpreadsheet
-										try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); rowSelectedToOpen = -1; }
+										try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); }
 
 									//Catch File Errors
 										catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); return; }
@@ -1539,7 +1539,7 @@ public class MainPage{
 
 
 				//Create the manageEditFolder Scene
-					if(manageEditFolderBox == null){ linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet(); linkFolderSpreadSheet.refresh(); CreateNewManageEditFolderBox(); }
+					if(manageEditFolderBox == null){ CreateNewManageEditFolderBox(); }
 
 				//Swap the buttonBox for the selectFolderToOpenBox
 					mainPage.setRoot(manageEditFolderBox);
@@ -1639,6 +1639,10 @@ public class MainPage{
 
 		//Delete the Tutorials Object (frees up RAM when not in use)
 			public void DeleteTutorials(){ tutorialsObject = null; }
+
+
+		//Method to Highlight the LinkFolderSpreadsheet
+			public void SetSpreadSheet(){ HighlightSpreadSheetRow(); }
 
 	//------------------------------------------------------------------------------------------------------------------
 

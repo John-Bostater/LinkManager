@@ -2021,6 +2021,7 @@ public class LinkFolder{
 
               //Call MainPage Object to perform tasks
                 this.mainPageObject.LoadManageEditLinkFolder();
+                this.mainPageObject.SetSpreadSheet();
                 this.mainPageObject.LoadMainPage();
 
               //Delete the LinkFolder via the mainPageObject's reference
