@@ -33,9 +33,6 @@
  - Clear any Link Names within a LinkFolders  '<LinkFolder>-LinkNames'  either when a user closes a linkFolder or opens a new one?
     (data of non existent links can just pool up is the only concern)
 
- - When opening a LinkFolder, renaming it, & then going back to [Manage & Edit LinkFolders]  the linkFolder's new name will not be applied!!
-    (unless you press escape button twice, could be an issue with  rowSelected, or that we need to update the spreadsheet everytime a user goes back)
-
 */
 
 

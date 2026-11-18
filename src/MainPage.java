@@ -19,6 +19,14 @@
 	WindowlessRun.exe 	(this takes args which specify which links to open & from which folder)
 
 
+[NOTES]:
+
+ - [Limit of 10 LinkFolders is set]
+		Fix this limit by only showing linkFolders 10 at a time (load first 10, then next 10 once the user exceeds rowSelectedToOpen > 9 
+		if there were 20 LinkFolders total, then when the user goes back show the first 10 linkfolders
+		think of there being 'Pages of linkFolders' per se, also allow a user to navigate these 'pages' via arrow buttons
+
+
 [TO DO]:
 
  - Allow the user to uninstall the entire program/application from the App
@@ -29,14 +37,6 @@
  - Add dynamic window scaling support to the program (do an  if-else branch when creating scenes? (helps us define 1024,768) we will NOT define this if the user either has the fullscreen setting active or the )
 
  - Include footers for links to support pages (personal website on github, github account, venmo? stuff like that!!)
-
-
-[NOTES]:
-
- - [Limit of 10 LinkFolders is set]
-		Fix this limit by only showing linkFolders 10 at a time (load first 10, then next 10 once the user exceeds rowSelectedToOpen > 9 
-		if there were 20 LinkFolders total, then when the user goes back show the first 10 linkfolders
-		think of there being 'Pages of linkFolders' per se, also allow a user to navigate these 'pages' via arrow buttons
 
 */
 
@@ -1194,11 +1194,6 @@ public class MainPage{
 							//Set the pages to null (LinkFolder successfully opened)
 								DeleteManageEditFolderBox();
 
-
-//[IMPLEMENT A USER SETTINGS CHECK HERE]
-							//Delete backup LinkFolders
-								//DeleteBackupLinkFolders();
-
 						});
 
 
@@ -1272,14 +1267,8 @@ public class MainPage{
 								if(numRowsForDeletion == 0){ return; }
 
 
-							//Delete existing data from the TableView	(as we are going to repopulate with updated data)
-								linkFolderSpreadSheet.getItems().clear();
-
-							//Refresh the LinkFolderSpreadSheet (clears up any selected buttons/rows)
-								linkFolderSpreadSheet.refresh();
-
-							//Update the contents of the TableView
-								PopulateLinkFolderSpreadSheet();
+							//Set the SpreadSheet
+								SetSpreadSheet();
 
 
 							//Inform the user of the update (if the text is not already full)
@@ -1343,14 +1332,8 @@ public class MainPage{
 									catch(Exception fileError){ System.out.println("File Duplication Error: " + fileError); }
 
 
-								//Clear the spreadsheet
-									linkFolderSpreadSheet.getItems().clear();
-
-								//Repopulate the Spreadsheet
-									PopulateLinkFolderSpreadSheet();
-
-								//Refresh
-									linkFolderSpreadSheet.refresh();
+								//Set the SpreadSheet
+									SetSpreadSheet();
 
 						});
 
@@ -1428,14 +1411,8 @@ public class MainPage{
 								catch(Exception undoError){ System.out.println("Error trying to restore a deleted LinkFolder: " + undoError); return; }
 
 
-							//Delete existing data from the TableView	(as we are going to repopulate with updated data)
-								linkFolderSpreadSheet.getItems().clear();
-
-							//Refresh the LinkFolderSpreadSheet (clears up any selected buttons/rows)
-								linkFolderSpreadSheet.refresh();
-
-							//Update the contents of the TableView
-								PopulateLinkFolderSpreadSheet();
+							//Set the SpreadSheet
+								SetSpreadSheet();
 
 						});
 
@@ -1668,7 +1645,24 @@ public class MainPage{
 
 
 		//Method to Highlight the LinkFolderSpreadsheet
-			public void SetSpreadSheet(){ HighlightSpreadSheetRow(); }
+			public void SetSpreadSheet(){
+
+				//Clear All Items
+					linkFolderSpreadSheet.getItems().clear();
+						linkFolderSpreadSheet.refresh();
+
+				//Repopulate the SpreadSheet
+					PopulateLinkFolderSpreadSheet();
+
+				//Apply the CSS & layout (since we refreshed the page)
+					linkFolderSpreadSheet.applyCss();
+						linkFolderSpreadSheet.layout();
+
+
+				//Highlight the Selected Row
+					HighlightSpreadSheetRow();
+
+			}
 
 	//------------------------------------------------------------------------------------------------------------------
 
