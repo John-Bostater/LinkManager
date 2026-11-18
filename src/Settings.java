@@ -225,7 +225,7 @@ public class Settings{
                   fullScreenDropdown.setValue(linesOfSettingsFile[0]);
 //[TO DO!!]
 //  Delete this line of code once the functionality is working
-                fullScreenDropdown.setVisible(false);
+                fullScreenDropdown.setDisable(true);
 
 
             //[WindowSize]
@@ -581,7 +581,10 @@ public class Settings{
 
         //Update the ChangesAlertLabel
         //  Since Stages have been staged, just do it here quickly
-          changesAlertLabel.setText("*Changes to be Saved");
+          if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+        //Else, no changes staged (or returned to original state, set text to empty)
+          else{ changesAlertLabel.setText(""); undoLinesSettingsFile.clear(); }
   
       }
 
@@ -695,6 +698,23 @@ public class Settings{
               shortTextDisplay.play();
 
           }
+
+      }
+
+
+    //Compare changes between what is currently in place & what is the 'Original'
+      private boolean StagedChangesDiffCheck(){
+
+        //Parse all of the  updatedLinesSettingsFile  & compare with  linesOfSettingsFile  to check for differences
+          for(short i=0; i < updatedLinesSettingsFile.size(); i++){
+
+            //Difference found, return true
+              if( !(updatedLinesSettingsFile.get(i).equals(linesOfSettingsFile[i])) ){ return true; }
+
+          }
+
+        //No Differences found, return false
+          return false;
 
       }
 

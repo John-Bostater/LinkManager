@@ -33,6 +33,9 @@
  - Clear any Link Names within a LinkFolders  '<LinkFolder>-LinkNames'  either when a user closes a linkFolder or opens a new one?
     (data of non existent links can just pool up is the only concern)
 
+ - Small memory leak that amounts overtime when a user opens linksfolders exits them & then repeats this process over and over
+    Look at why this might be happening (this was noticed when a new LinkFolder has been created, and then a user exits back to [Manage & Edit Page] to repeat this process)
+      [Major stress test too with the MainPage being accessed via a Tutorial, both tutorials were opened, Settings page opened too. Basically Stress test this program as much as you can trying every feature at once]
 */
 
 
