@@ -408,32 +408,18 @@ public class LinkFolder{
                       //  This will run everytime since an already existing entry will just have it's entry modified instead of creatinga  new one
                         if( !linesOfLinkFolderFile[getIndex()+1].split("\t")[0].equals(linkTextBox.getText()) ){ updatedLinksMap.put(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText()); System.out.println("Links Do Not Match, ADDING!!!"); }
 
-                      //Else, the links match it's original state, remove from the map
+                      //Else, the link matched it's original state, remove from the map
                         else{ updatedLinksMap.remove(linesOfLinkFolderFile[getIndex()+1].split("\t")[0]); }
-
 
 
 //[LEFT OFF HERE!!]
 
-//[TO DO!!]
-//  Make a new method that compares all of the contents of  [linkFolderSpreadSheet]  to  [linesOfLinkFolderFile] & removes the changes alert label status/text if NO differences are found?
-
-
-//[ERRORS BELOW!!]
-//  Adding a link, editing an existing one, then 
-//*
-
                       //Update the Label to state that:  *there are changes to be saved
-                        if(updatedLinksMap.size() != 0 || linesOfLinkFolderFile.length != updatedLinesLinkFolderFile.size()){ changesAlertLabel.setText("*Changes to be Saved"); System.out.println("\n# of Entries in Hashmap: " + updatedLinksMap.size()); }
-
-                      //Else if 
-                        else if(updatedLinksMap.size() != 0 && ((linesOfLinkFolderFile.length == updatedLinesLinkFolderFile.size()))){ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
+                        if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
 
                       //Else, remove the Changes to be Saved Status (since there are no updated links?)
                       //  Clear the undoLinesLinkFolderFile?
                         else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
-
-//*/
 
 
                       //Make sure the linkName is accurate (if one exists)
@@ -571,8 +557,14 @@ public class LinkFolder{
                       //  Print the last version before changes
                         //System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
 
-                      //Update the Notification/Flag
-                        changesAlertLabel.setText("*Changes to be Saved");
+
+//[LEFT OFF HERE!!]
+
+                      //Update the Notification/Flag (if there are changesStaged)
+                        if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+                      //Else, the user has returned the text back to the original
+                        else{ changesAlertLabel.setText(""); }
 
                     });
 
@@ -1600,31 +1592,13 @@ public class LinkFolder{
                 });
 
 
-//[OLD!!]
-//  This works (in case we need to revert)
-
-              //Make Label state there are changes to be saved
-//                changesAlertLabel.setText("*Changes to be Saved");
-
-
 //[LEFT OFF HERE!!]
 
-//[TO DO!!]
-//  Find a way to ensure that when we add a link, edit other links, then remove the new link and edit the other links back to their original state that  'Changes to be Saved' goes back to ''
-//    One way could be to just make a new method that compares all of the contents of  [linkFolderSpreadSheet]  to  [linesOfLinkFolderFile] & removes the changes alert label if NO differences are found
-
-
-//[NEW!!]
-//  An attempt at the [TO DO]  has errors
-//*
-
-              //Else, remove the Changes to be Saved Status (since there are no updated links?)
-              //  Clear the undoLinesLinkFolderFile?
-                if(updatedLinksMap.size() == 0 && ((linesOfLinkFolderFile.length == updatedLinesLinkFolderFile.size()) || updatedLinesLinkFolderFile.size() == 0)){ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
-
-                else{ changesAlertLabel.setText("*Changes to be Saved"); }
-
-//*/
+              //Differences found, set the changes to be saved
+                if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+                
+              //Else, no differences found, all contents have been returned to their original form
+                else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
 
             });
 
@@ -1928,8 +1902,13 @@ public class LinkFolder{
                   //[DEBUG!!]
                     System.out.println("\nCONTENTS SAVED"); 
 
+
+//[TO DO!!]
+//  Possibly do a settings check here?
+
                   //Set row selected to open back to -1
-//                    rowSelectedToOpen = -1;
+                    //rowSelectedToOpen = -1;
+
 
                   //Re-highlight the row selected
                     HighlightSpreadSheetRow();
@@ -1939,6 +1918,12 @@ public class LinkFolder{
 
 
 //[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  Keep an eye on this clear, as it may mess things up? (probably not, but you never know)
+
+                  //Clear the updatedLinksMap
+                    updatedLinksMap.clear();
 
 
 //[TO DO!!]
@@ -3254,9 +3239,8 @@ public class LinkFolder{
     //Update the Link Name Label according to the Row Selected
       private void LinkNameUpdate(){
 
-
         //[Return case]
-          if(rowSelectedToOpen == -1){ linkNameLabel.setText(""); linkNameLabel.setVisible(false); return; }
+          if(rowSelectedToOpen == -1 || (!updatedLinesLinkFolderFile.isEmpty() && rowSelectedToOpen >= updatedLinesLinkFolderFile.size())){ linkNameLabel.setText(""); linkNameLabel.setVisible(false); return; }
 
 
         //Gather the Link to Name
@@ -3306,6 +3290,45 @@ public class LinkFolder{
           }
 
         //No match found, return false
+          return false;
+
+      }
+
+
+//[LEFT OFF HERE!!]
+
+
+//[NEW!!]
+
+    //Method that will check every  Link  &  Days of Week to Execute  for every row
+    //  This method will return FALSE if the updatedLinesLinkFolderFile does  NOT match the  linesOfLinkFolderFile in ANY way
+      private boolean StagedChangesDiffCheck(){
+      
+        //[Note]: While this method is nice, it does suffer from a runtime of:  O(n)  which doesn't seem the most efficient given how it's called everytime a char is changed/updated
+
+
+        //[Return Check]
+        //  Size between two differs, return true (meaning a difference exist)
+          if(updatedLinesLinkFolderFile.size() != linesOfLinkFolderFile.length){ return true; }
+
+
+        //Parse over the  updatedLinesLinkFolderFile  & compare each row's  [Days of Week To Execute]  with their same index within  linesOfLinkFolderFile
+        //  START AT INDEX  1!!!
+          for(short i=1; i < updatedLinesLinkFolderFile.size(); i++){
+
+            //[DEBUG!!]
+            //  Print the value parsed
+              System.out.println("\nUpdated Link Parsed In Check: " + updatedLinesLinkFolderFile.get(i));
+              System.out.println("Original Link Parsed In Check: " + linesOfLinkFolderFile[i]);
+
+
+            //Check between:  [updatedLinesLinkFolderFile]  &  [linesOfLinkFolderFile]
+              if( !(linesOfLinkFolderFile[i].equals(updatedLinesLinkFolderFile.get(i))) ){ return true; }
+
+          }
+
+
+        //Else, no difference found, return false
           return false;
 
       }
