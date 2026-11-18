@@ -33,9 +33,9 @@
  - Clear any Link Names within a LinkFolders  '<LinkFolder>-LinkNames'  either when a user closes a linkFolder or opens a new one?
     (data of non existent links can just pool up is the only concern)
 
- - Small memory leak that amounts overtime when a user opens linksfolders exits them & then repeats this process over and over
-    Look at why this might be happening (this was noticed when a new LinkFolder has been created, and then a user exits back to [Manage & Edit Page] to repeat this process)
-      [Major stress test too with the MainPage being accessed via a Tutorial, both tutorials were opened, Settings page opened too. Basically Stress test this program as much as you can trying every feature at once]
+ - When opening a LinkFolder, renaming it, & then going back to [Manage & Edit LinkFolders]  the linkFolder's new name will not be applied!!
+    (unless you press escape button twice, could be an issue with  rowSelected, or that we need to update the spreadsheet everytime a user goes back)
+
 */
 
 
@@ -1285,7 +1285,6 @@ public class LinkFolder{
                     inputFieldBox.getChildren().remove(0);
 
 
-//[NEW!!]
                   //Differences found, set the changes to be saved
                     if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
                     
@@ -1891,7 +1890,6 @@ public class LinkFolder{
                   //[DEBUG!!]
                     System.out.println("\nCONTENTS SAVED"); 
 
-
 //[TO DO!!]
 //  Possibly do a settings check here?
 
@@ -1996,12 +1994,14 @@ public class LinkFolder{
               //  (this may be unecessary but I'm keeping it anyways since it isn't hurting anything per se)
                 linkFolderSpreadSheet = null;
                 linkFolderScene = null;
-                updatedPausedLinksMap = null;
-                rowSelectedToOpen = -1;
                 unsavedChangesScene = null;
                 mainTitle = null;
                 editableStatusLabel = null;
                 renameLinkFolderTxt = null;
+                linkFolderFilePath = null;
+                linkFolderFileName = null;
+                pausedLinksFilePath = null;
+                linkNamesFilePath = null;
                 addLinkToLinkFolderTxt = null;
                 daysOfWeekToExecuteLinkTxt = null;
                 setLinksAsEditableButton = null;
@@ -2013,8 +2013,14 @@ public class LinkFolder{
                 updatedLinesLinkFolderFile = null;
                 undoLinesLinkFolderFileArray = null;
                 updatedPausedLinksMap = null;
+                updatedLinksMap = null;
+                linkNamesMap = null;
                 bottomButtonAlign = null;
                 functionalityButtonBox = null;
+                nameLinkTxt = null;
+                nameLinkInputBox = null;
+                linkNameLabel = null;
+                this.primeStage = null;
 
 
               //Call MainPage Object to perform tasks

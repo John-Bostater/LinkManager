@@ -36,6 +36,8 @@ The Desktop application will allow users to:
 
 - Batch Scripts:  .bat
 
+- Text Files:  .txt  |  .json
+
 - & more!
 
 <br>

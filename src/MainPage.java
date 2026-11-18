@@ -139,11 +139,13 @@ public class MainPage{
 //[TO DO!!]
 //	Implement the following below (if you can)
 
+/*
 		//Collect all of the LinkFolder(s) names (used in Pages)
 			private ArrayList<String> linkFolderNames;
 
 		//Count the number of pages  (increment when:  rowSelectedToOpen % 10 == 0  )
 			private short numberOfPages = 0;
+//*/
 
 
 		//[Settings Object]
@@ -164,6 +166,9 @@ public class MainPage{
 			//The 'Welcome Page' is the "Portal to the Portals", so to speak.
 			//i.e.  We will navigate to the other portals from here {Patient, Nurse Doctor}
 
+			//[DEBUG!!]
+				System.out.println("MainPage Constructor Called");
+
 
 			//[Set/Use the Stage for this Object]
 				if(primeStage == null){ primeStage = primaryStage; }
@@ -181,13 +186,11 @@ public class MainPage{
 
 				//Welcome Label
 					Label header0 = new Label("Welcome"); 
+						header0.getStyleClass().add("welcomeHeader");
 				
 				//Sub-message
 					Label header1 = new Label("How would you like to proceed?");
-
-				//Set the CSS for the Labels
-					header0.getStyleClass().add("welcomeHeader");
-					header1.getStyleClass().add("subHeader");
+						header1.getStyleClass().add("subHeader");
 
 			//==========================================================================================================================
 
@@ -197,8 +200,11 @@ public class MainPage{
 		
 				//3 pathways of navigation
 					Button continueBtn = new Button("Continue");
+						continueBtn.getStyleClass().add("continueButton");
 					Button tutorialBtn = new Button("Tutorials");
+						tutorialBtn.getStyleClass().add("regularButton");
 					Button exitBtn = new Button("Exit");
+						exitBtn.getStyleClass().add("exitButton");
 
 			//=============================================================================================
 
@@ -219,14 +225,9 @@ public class MainPage{
 					VBox buttonsSection = new VBox(20, continueBtn, tutorialBtn, exitBtn);
 
 
-				//[Set text within Buttons]
-					continueBtn.getStyleClass().add("continueButton");
-					tutorialBtn.getStyleClass().add("regularButton");
-					exitBtn.getStyleClass().add("exitButton");
-		
 				//Set Padding & Alignment
 					buttonsSection.setAlignment(Pos.CENTER);
-					buttonsSection.setPadding(new Insets(10, 0, 10, 0));
+						buttonsSection.setPadding(new Insets(10, 0, 10, 0));
 				
 				//Set up the main layout of the GUI 
 					VBox mainLayout = new VBox(20, header0, header1, buttonsSection);
@@ -524,10 +525,10 @@ public class MainPage{
 
 								//Call the LinkFolder method for loading the information relevant to the "LinkFolder" the user is going to open
 								//	This method will also display the linkFolder we are going to open
-									if(linkFolder != null){ manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
+									if(linkFolder != null){ DeleteManageEditFolderBox(); linkFolder.OpenLinkFolder(linkFolderPath); }
 
 								//Same as above but for error handling
-									else if(linkFolder == null){ System.out.println("Creating New LinkFolder!!"); linkFolder = new LinkFolder(primeStage, this, settingsObject); manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
+									else if(linkFolder == null){ System.out.println("Creating New LinkFolder!!"); linkFolder = new LinkFolder(primeStage, this, settingsObject); DeleteManageEditFolderBox(); linkFolder.OpenLinkFolder(linkFolderPath); }
 
 
 								//Clear the SpreadSheet
@@ -757,7 +758,7 @@ public class MainPage{
 										catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", tableRow.getItem()[0]) ); return; }
 
 									//Set the pages to null (LinkFolder successfully opened)
-										manageEditFolderBox = null;
+										DeleteManageEditFolderBox();
 
 
 //[IMPLEMENT A USER SETTINGS CHECK HERE]
@@ -816,6 +817,7 @@ public class MainPage{
 						Label mainHeaderLbl = new Label("Link Manager");
 					//Set the Font of the Label
 							mainHeaderLbl.getStyleClass().add("welcomeHeader");
+
 				//============================================================================================
 
 
@@ -874,7 +876,7 @@ public class MainPage{
 						manageLinkFoldersBtn.setOnAction(e -> {
 
 							//Create the manageEditFolder Scene
-								manageEditFolderBox = null;
+								DeleteManageEditFolderBox();
 
 							//Clear the SpreadSheet (do this everytime to ensure up-to date)
 								linkFolderSpreadSheet.getItems().clear();
@@ -1059,7 +1061,7 @@ public class MainPage{
 										catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); return; }
 
 									//Set the pages to null (LinkFolder successfully opened)
-										manageEditFolderBox = null;
+										DeleteManageEditFolderBox();
 
 								}
 
@@ -1117,7 +1119,6 @@ public class MainPage{
 		//Create the VBox for the Manage Edit Folder selection
 		//	Since we deallocate the VBox so often & call this method from two other locations
 			private void CreateNewManageEditFolderBox(){
-
 
 				//Return case
 					if(manageEditFolderBox != null){ return; }
@@ -1191,7 +1192,7 @@ public class MainPage{
 								catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); return; }
 
 							//Set the pages to null (LinkFolder successfully opened)
-								manageEditFolderBox = null;
+								DeleteManageEditFolderBox();
 
 
 //[IMPLEMENT A USER SETTINGS CHECK HERE]
@@ -1457,9 +1458,21 @@ public class MainPage{
 
 				//[VBox for Manage & Edit a LinkFolder]
 					manageEditFolderBox = new VBox(15, welcomeLabel, changesAlertLabel, functionBox, linkFolderSpreadSheet, smallButtonBox, goBackButton);
-					manageEditFolderBox.getStyleClass().add("buttonAlign");
+						manageEditFolderBox.getStyleClass().add("buttonAlign");
 
 			}
+
+
+	//Method for deleting the manageEditFolderBox
+		private void DeleteManageEditFolderBox(){
+
+			//Set the items related to the box to null
+				smallButtonBox = null;
+				functionBox = null;
+				manageEditFolderBox = null;
+
+		}
+
 
 
 //[MORE THAN 10 LINKFOLDER MAX]
