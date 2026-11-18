@@ -30,6 +30,9 @@
 
  - Allow a user to swap the values of two rows  (the  link  Day(s) of Week,  {linkName too if we have too? might not need to, try without first to see})
 
+ - Clear any Link Names within a LinkFolders  '<LinkFolder>-LinkNames'  either when a user closes a linkFolder or opens a new one?
+    (data of non existent links can just pool up is the only concern)
+
 */
 
 
@@ -292,24 +295,6 @@ public class LinkFolder{
           //Define the content of the Columns
 
 
-//[TO DO!!]
-//  When editing Link(s) & Day(s) of the Week that a Link executes on the LinkFolderSpreadSheet
-//
-//    have a check between the source  linesLinkFolderFile[x].split('/t')[0]  &&  linkTextBox.getText()
-//
-//    have another check between the source  linesLinkFolderFile[x].split('/t')[1]  &&  daysTextBox.getText()
-//
-//  If there is a match between these values & no others remove  ("*Changes to be Saved") from changesAlertLabel
-//    then update/replace  updatedLinesLinkFolderFile  to the latest corresponding version in  undoLinesLinkFolderFile  (if it exists)
-//
-//  ^ hopefully that makes sense
-//
-//  Basically if a user edits text but then edits it back to what it originally was we need to remove the Update notification label!
-//
-//  Maybe try and implement this via a counter so that we don't Unstage changes that aren't  (when a user saves set this value back to 0)
-//    if this value is EQUAL to 0 
-
-
           //[Links Column]
             tableColumn0.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[0]));
 
@@ -322,6 +307,7 @@ public class LinkFolder{
 
               //Action-event handling & Set CSS
                 {
+
                   //Hard set the styling (allows us to turn on & off TextArea(s))
                     linkTextBox.setStyle("-fx-background-color: transparent;" + "-fx-control-inner-background: transparent;" + "-fx-text-inner-color: black;");
 
@@ -335,7 +321,6 @@ public class LinkFolder{
                         else if(isFocused){ userFocusedOnLink = true; }
 
                     });
-
 
                   //Key Handling for Link's TextArea for Staging new Changes to be Saved
                     linkTextBox.setOnKeyReleased(keyPressed -> {
@@ -413,8 +398,6 @@ public class LinkFolder{
                       //Else, the link matched it's original state, remove from the map
                         else{ updatedLinksMap.remove(linesOfLinkFolderFile[getIndex()+1].split("\t")[0]); }
 
-
-//[LEFT OFF HERE!!]
 
                       //Update the Label to state that:  *there are changes to be saved
                         if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
@@ -496,7 +479,6 @@ public class LinkFolder{
 
                     });
 
-
                   //Key Blocking: Spaces replaced with  '/'  as this seperates Day(s) of week to execute
                   //  User has entered a space, consume to ignore event/key
                     daysTextBox.addEventFilter(KeyEvent.KEY_TYPED, keyEntered -> {
@@ -505,11 +487,6 @@ public class LinkFolder{
                         if(keyEntered.getCharacter().equals(" ")){ keyEntered.consume(); daysTextBox.setText(daysTextBox.getText() + "/"); daysTextBox.positionCaret(daysTextBox.getText().length()); return; }
 
                     });
-
-//[NOTE]:
-//  Sometimes Phantom/Empty Changes are able to stage here too
-//    These are able to go away via:  daysTextBox.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> { 
-//      BUT there are issues with this implementation messing up staging changes, requiring a user to type the same thing twice! (not good)
 
                   //Key Blocking: Spaces replaced with  '/'  as this seperates Day(s) of week to execute
                   //  User has entered a space, consume to ignore event/key
@@ -558,9 +535,6 @@ public class LinkFolder{
                       //[DEBUG!!]
                       //  Print the last version before changes
                         //System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
-
-
-//[LEFT OFF HERE!!]
 
                       //Update the Notification/Flag (if there are changesStaged)
                         if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
@@ -1346,10 +1320,6 @@ public class LinkFolder{
                 inputFieldBox.getChildren().remove(0);
 
 
-//[LEFT OFF HERE!!]
-// A user may add a link back that they have deleted
-
-//[NEW!!]
               //Differences found, set the changes to be saved
                 if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
                 
@@ -1609,8 +1579,6 @@ public class LinkFolder{
 
                 });
 
-
-//[LEFT OFF HERE!!]
 
               //Differences found, set the changes to be saved
                 if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
@@ -1935,14 +1903,10 @@ public class LinkFolder{
                     LinkNameUpdate();
 
 
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//  Keep an eye on this clear, as it may mess things up? (probably not, but you never know)
-
                   //Clear the updatedLinksMap
                     updatedLinksMap.clear();
 
+//[LEFT OFF HERE!!]
 
 //[TO DO!!]
 //  Parse  'LinkNames.txt'  & remove any linkNames that no longer exist within the spreadsheet
@@ -2012,10 +1976,6 @@ public class LinkFolder{
               //Turn off flag too
                 linksEditableFlag = false;
 
-
-//[LEFT OFF HERE!!]
-
-//[NEW!!]
 
               //Update the Notification/Flag (if there are changesStaged)
                 if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
@@ -3336,8 +3296,8 @@ public class LinkFolder{
 
             //[DEBUG!!]
             //  Print the value parsed
-              System.out.println("\nUpdated Link Parsed In Check: " + updatedLinesLinkFolderFile.get(i));
-              System.out.println("Original Link Parsed In Check: " + linesOfLinkFolderFile[i]);
+              //System.out.println("\nUpdated Link Parsed In Check: " + updatedLinesLinkFolderFile.get(i));
+              //System.out.println("Original Link Parsed In Check: " + linesOfLinkFolderFile[i]);
 
 
             //Check between:  [updatedLinesLinkFolderFile]  &  [linesOfLinkFolderFile]

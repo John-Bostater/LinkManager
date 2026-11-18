@@ -412,8 +412,10 @@ public class MainPage{
 		
 				//Accept Text & Navigate Page
 					Button acceptTxtBtn = new Button("Continue");
+						acceptTxtBtn.getStyleClass().add("continueButton");
 					Button declineTxtBtn = new Button("Cancel");
-
+						declineTxtBtn.getStyleClass().add("cancelButton");
+	
 			//=============================================================================================
 
 		
@@ -430,10 +432,6 @@ public class MainPage{
 					buttonsSection = new VBox(20, linkFolderNameTxtBox, buttonAlign);
 
 
-				//[Set CSS within Buttons]
-					acceptTxtBtn.getStyleClass().add("continueButton");
-					declineTxtBtn.getStyleClass().add("cancelButton");
-		
 				//Set Padding & Alignment
 					buttonsSection.setAlignment(Pos.CENTER);
 					buttonsSection.setPadding(new Insets(10, 0, 10, 0));
@@ -502,32 +500,47 @@ public class MainPage{
 						//Create the .txt with the name the user has entered
 							try{
 
-							//Create the File using the name entered
-								File newLinkFolderTxt = new File( linkFolderPath );
-								newLinkFolderTxt.createNewFile();
+								//Create the File using the name entered
+									File newLinkFolderTxt = new File( linkFolderPath );
+									newLinkFolderTxt.createNewFile();
 
 
-							//Write the name of the LinkFolder into the New LinkFolder File
-							//	This will be the first line of the .txt
-								Files.writeString(Path.of(linkFolderPath), linkFolderName + "\n");
-								
+								//Write the name of the LinkFolder into the New LinkFolder File
+								//	This will be the first line of the .txt
+									Files.writeString(Path.of(linkFolderPath), linkFolderName + "\n");
+									
 
 //[TEST WRITE!!]
-//	REMOVE FOR FINAL VERSION
-							//	Append some strings containing links to the file to mimic links
-								Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com\tTue/Wed\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-								Files.writeString(Path.of(linkFolderPath), "https://www.google.com\tEveryday\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+//	REMOVE FOR FINAL VERSION (or implement a Settings Check??)
+
+								//Append some strings containing links to the file to mimic links
+									Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com\tTue/Wed\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+									Files.writeString(Path.of(linkFolderPath), "https://www.google.com\tEveryday\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 
 
-							//Increment the counter for the number of files
-								lastLinkFolderNum++;
+								//Increment the counter for the number of files
+									lastLinkFolderNum++;
 
-							//Call the LinkFolder method for loading the information relevant to the "LinkFolder" the user is going to open
-							//	This method will also display the linkFolder we are going to open
-								if(linkFolder != null){ manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
 
-							//Same as above but for error handling
-								else if(linkFolder == null){ System.out.println("Creating New LinkFolder!!"); linkFolder = new LinkFolder(primeStage, this, settingsObject); manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
+								//Call the LinkFolder method for loading the information relevant to the "LinkFolder" the user is going to open
+								//	This method will also display the linkFolder we are going to open
+									if(linkFolder != null){ manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
+
+								//Same as above but for error handling
+									else if(linkFolder == null){ System.out.println("Creating New LinkFolder!!"); linkFolder = new LinkFolder(primeStage, this, settingsObject); manageEditFolderBox = null; linkFolder.OpenLinkFolder(linkFolderPath); }
+
+
+								//Clear the SpreadSheet
+									linkFolderSpreadSheet.getItems().clear();
+
+								//Refresh the SpreadSheet
+									linkFolderSpreadSheet.refresh();
+
+								//Repopulate the SpreadSheet (since a new LinkFolder has been created)
+									PopulateLinkFolderSpreadSheet();
+
+								//Repopulate the SpreadSheet (since a new LinkFolder has been created)
+									HighlightSpreadSheetRow();
 
 							}
 
