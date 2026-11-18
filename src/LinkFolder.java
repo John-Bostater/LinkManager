@@ -23,10 +23,12 @@
 
  - Get the 'Pages' concept working, or make this a paid for version of the Application
 
--  TRY and Use [updatedLinksMap] to  unset  (*Staged changes)  when it's length is 0
+ - TRY and Use [updatedLinksMap] to  unset  (*Staged changes)  when it's length is 0
     (i.e. an edited link went back to what it was previously, therefore removing it's HashMap entry)
       {There is a TO DO comment describing this more in detail under the Columns Action-Event Handling}
     [If this does not work thats okay, just an idea worth trying]
+
+ - Allow a user to swap the values of two rows  (the  link  Day(s) of Week,  {linkName too if we have too? might not need to, try without first to see})
 
 */
 
@@ -564,7 +566,7 @@ public class LinkFolder{
                         if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
 
                       //Else, the user has returned the text back to the original
-                        else{ changesAlertLabel.setText(""); }
+                        else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
 
                     });
 
@@ -1277,10 +1279,6 @@ public class LinkFolder{
                 else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
 
 
-              //Update the Label alerting the user there are changes to be saved
-                changesAlertLabel.setText("*Changes to be Saved");
-
-
               //['Everyday' Fill/Return Check]
                 if( daysOfWeekToExecuteLinkTxt.getText().equals("Days of Week To Execute Link") || daysOfWeekToExecuteLinkTxt.getText().isEmpty() ){
 
@@ -1308,6 +1306,15 @@ public class LinkFolder{
 
                   //Close the Window/Remove from  inputFieldBox
                     inputFieldBox.getChildren().remove(0);
+
+
+//[NEW!!]
+                  //Differences found, set the changes to be saved
+                    if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+                    
+                  //Else, no differences found, all contents have been returned to their original form
+                    else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
+
 
                   //Do not continue
                     return;
@@ -1337,6 +1344,17 @@ public class LinkFolder{
 
               //Close the Window/Remove from  inputFieldBox
                 inputFieldBox.getChildren().remove(0);
+
+
+//[LEFT OFF HERE!!]
+// A user may add a link back that they have deleted
+
+//[NEW!!]
+              //Differences found, set the changes to be saved
+                if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+                
+              //Else, no differences found, all contents have been returned to their original form
+                else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
 
             });
 
@@ -1995,10 +2013,15 @@ public class LinkFolder{
                 linksEditableFlag = false;
 
 
-              //If the Label States there are changes to be saved, set the Label's text back to empty
-              //  ONLY if the Revert Array is empty
-              //    (meaning the last update from the original/last saved Text has been undone, making the Text the same as it's original source)
-                if(changesAlertLabel.getText().equals("*Changes to be Saved") && (undoLinesLinkFolderFileArray.size() == 0)){ changesAlertLabel.setText(""); }
+//[LEFT OFF HERE!!]
+
+//[NEW!!]
+
+              //Update the Notification/Flag (if there are changesStaged)
+                if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+              //Else, the user has returned the text back to the original
+                else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
 
             });
 
@@ -3240,7 +3263,7 @@ public class LinkFolder{
       private void LinkNameUpdate(){
 
         //[Return case]
-          if(rowSelectedToOpen == -1 || (!updatedLinesLinkFolderFile.isEmpty() && rowSelectedToOpen >= updatedLinesLinkFolderFile.size())){ linkNameLabel.setText(""); linkNameLabel.setVisible(false); return; }
+          if(rowSelectedToOpen == -1 || (!updatedLinesLinkFolderFile.isEmpty() && rowSelectedToOpen >= updatedLinesLinkFolderFile.size()-1)){ linkNameLabel.setText(""); linkNameLabel.setVisible(false); return; }
 
 
         //Gather the Link to Name
@@ -3294,11 +3317,6 @@ public class LinkFolder{
 
       }
 
-
-//[LEFT OFF HERE!!]
-
-
-//[NEW!!]
 
     //Method that will check every  Link  &  Days of Week to Execute  for every row
     //  This method will return FALSE if the updatedLinesLinkFolderFile does  NOT match the  linesOfLinkFolderFile in ANY way
