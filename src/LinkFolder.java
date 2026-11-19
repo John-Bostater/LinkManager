@@ -30,15 +30,12 @@
 
  - Allow a user to swap the values of two rows  (the  link  Day(s) of Week,  {linkName too if we have too? might not need to, try without first to see})
 
+
+//[TO DO NEXT!!]
+
  - Clear any Link Names within a LinkFolders  '<LinkFolder>-LinkNames'  either when a user closes a linkFolder or opens a new one?
     (data of non existent links can just pool up is the only concern)
 
- - Allow a user to clear/delete a link's name  (they can do this via a new button in the nameLinkInputBox)\
-
-
-//[LEFT OFF HERE!!]
-
- - Fix the changesAlertLabel handling  for  PAUSING  &  UNPAUSING  a Link
 
 */
 
@@ -861,7 +858,6 @@ public class LinkFolder{
           //[Name or Rename a Link]
             nameLinkButton.setOnAction(e -> {
 
-
               //[Return Check]:  User does NOT have a row selected, inform them
                 if(rowSelectedToOpen < 0){ TemporaryChangeAlert("*Cannot Name a Link when none have been Selected", 2); return; }
 
@@ -906,7 +902,66 @@ public class LinkFolder{
 
               //[Return Check]
               //  Link Name TextArea is empty
-                if(linkName.isEmpty() || rowSelectedToOpen == -1){ TemporaryChangeAlert("*[Error]: Link Name Entered is Empty", 2); return; }
+                if(rowSelectedToOpen == -1){ TemporaryChangeAlert("Please Select a Link to Name", 2); return; }
+
+
+//[LEFT OFF HERE!!]
+
+              //[User Clears the linknames text]
+              //  Delete their hashmap entry (if it exists), empty inputLinkNameBox & return
+                if(linkName.isEmpty()){
+
+                  //Remove the name from the HashMap
+                    linkNamesMap.remove(String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]).split("\t")[0]);
+
+
+                  //Remove the Entry from the  .txt file
+                    if( Files.exists( Path.of(linkNamesFilePath) ) ){
+
+                      //[Try]
+                        try{
+
+                          //Collect all lines of the file
+                            String[] linesOfLinkNamesFile = Files.readAllLines(Path.of(linkNamesFilePath)).toArray(new String[0]);;
+
+                          //ArrayList containing the updated File contents
+                            ArrayList<String> updatedLinesOfLinkNamesFile = new ArrayList<>();
+
+
+                          //Parse and collect every line of the file, modify when necessary
+                            for(String parsedLine : linesOfLinkNamesFile){
+
+                              //Link Exists within file, remove it (do this via skipping)
+                                if(parsedLine.split("\t")[0].equals(String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]).split("\t")[0])){ continue; }
+
+                              //Else, collect the line
+                                else{ updatedLinesOfLinkNamesFile.add(parsedLine); }
+
+                            }
+
+
+                          //Rewrite the updated contents to the file
+                            Files.writeString(Path.of(linkNamesFilePath), String.join("\n", updatedLinesOfLinkNamesFile.toArray(new String[0])));
+
+                        }
+
+                      //Catch File IO Errors
+                        catch(Exception fileIOError){ System.out.println("IO Error: " + fileIOError); }
+
+                    }
+
+
+                  //Close the Input Field
+                    inputFieldBox.getChildren().remove(0);
+
+                  //Update the LinkName & Inform the user of the success
+                    LinkNameUpdate(); TemporaryChangeAlert("Link Name Removed", 2);
+
+
+                  //Do NOT continue
+                    return;
+
+                }
 
 
               //Collect the link @ rowSelectedToOpen
@@ -1353,7 +1408,7 @@ public class LinkFolder{
 
               //[ENTER]
               //  Block the Key, Switch focus to the Submit Button if the user tries & the name isn't empty
-                if(keyPressed.getCode() == KeyCode.ENTER || keyPressed.getCode() == KeyCode.TAB){ keyPressed.consume(); if( !(nameLinkTxt.getText().isEmpty()) ){ submitLinkNameButton.requestFocus(); } }
+                if(keyPressed.getCode() == KeyCode.ENTER || keyPressed.getCode() == KeyCode.TAB){ keyPressed.consume(); submitLinkNameButton.requestFocus(); }
 
             });
 
@@ -3086,8 +3141,13 @@ public class LinkFolder{
                                 //Update the Corresponding row of the updated data
                                   updatedLinesLinkFolderFile.set( (rowIndex+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(rowIndex)[0], daysTextArea.getText()) );
 
-                                //Update the Notification Text
-                                  changesAlertLabel.setText("*Changes to be Saved");
+
+//[NEW!!]
+                                //Update the Notification/Flag (if there are changesStaged)
+                                  if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+                                //Else, the user has returned the text back to the original
+                                  else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
 
                               }
 
@@ -3122,8 +3182,13 @@ public class LinkFolder{
                     //Update the Corresponding row of the updated data
                       updatedLinesLinkFolderFile.set( (rowIndex+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(rowIndex)[0], daysTextArea.getText()) );
 
-                    //Update the Notification Text
-                      changesAlertLabel.setText("*Changes to be Saved");
+
+//[NEW!!]
+                    //Update the Notification/Flag (if there are changesStaged)
+                      if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+                    //Else, the user has returned the text back to the original
+                      else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
 
 
                     //If the file exists, find the line of data corresponding to the link we are pausing, if it exists, modify it, if not create it (Append to the .txt file)
