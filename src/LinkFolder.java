@@ -33,6 +33,13 @@
  - Clear any Link Names within a LinkFolders  '<LinkFolder>-LinkNames'  either when a user closes a linkFolder or opens a new one?
     (data of non existent links can just pool up is the only concern)
 
+ - Allow a user to clear/delete a link's name  (they can do this via a new button in the nameLinkInputBox)\
+
+
+//[LEFT OFF HERE!!]
+
+ - Fix the changesAlertLabel handling  for  PAUSING  &  UNPAUSING  a Link
+
 */
 
 

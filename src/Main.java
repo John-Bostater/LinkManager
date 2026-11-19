@@ -18,6 +18,29 @@
 
  - Include footers for links to support pages (personal website on github, github account, venmo? stuff like that!!)
 
+
+[TO DO!! (Test out/implement when ready, this could be a pain)]
+
+ ~ Create a program flow that will allow/prompt users to install updated versions/releases of this software:  LinkManager.exe
+
+    [Proposed workflow:]
+
+      - fetch Github Page/Repo for LinkManager
+          only runs once a day, will write the version gathered into a file. (if there is a missmatch in versions reprompt the user to update the program, unless they hit
+            (ignore updates, then reprompt tommorrow (or never based on the user settings check {create a new setting for this:  updateReminders? [true] [false]  })))
+              (DO NOT FETCH EVERYTIME LINKMANAGER RUNS!!, WRITE THE FETCHED VERSION FOR THE DAY INTO A .TXT to compare versions)
+
+          if there is a difference between the current software's version #/Text & what is returned from github prompt the user if they would like to update to a new version
+
+      - User agrees to update 
+          Save a backup of the user's current data  [LinkFolders-Backup]   [data-Backup]  then use Uninstall.bat to delete the current version of the software
+
+      - Initiate a download for the current release of the LinkManager's  .zip from the Github Page/Repo for LinkManager
+      
+      - Unzip the download 
+
+      - Run:  Install.exe
+
 */
 
 
