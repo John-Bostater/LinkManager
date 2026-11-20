@@ -480,11 +480,11 @@ public class MainPage{
 					acceptTxtBtn.setOnAction(e -> {
 
 						//Return Check if the user enters/tries to submit empty text
-							if(linkFolderNameTxtBox.getText().isEmpty()){ changesAlertLabel0.setText("*Error, Empty Text Box"); return; }
+							if(linkFolderNameTxtBox.getText().isEmpty()){ changesAlertLabel0.setText("Error, Empty Text Box"); return; }
 
 						//[10 LinkFolder Max Limit Check]
 						//	User has exceeded Maximum # of LinkFolders (10 Max)
-							else if(linkFolderFile.listFiles().length >= 10){ changesAlertLabel0.setText("*Maximum Amount of LinkFolders met (10)"); return; }
+							else if(linkFolderFile.listFiles().length >= 10){ changesAlertLabel0.setText("Maximum Amount of LinkFolders met (10)"); return; }
 
 
 						//Collect the name of the folder that the user has created (in case they don't use the normal naming conventions)
@@ -755,7 +755,7 @@ public class MainPage{
 										try{ linkFolder.OpenLinkFolder(linkFolderDirString + tableRow.getItem()[0] + ".txt"); linkFolderSpreadSheet.refresh(); }
 
 									//Error Catch
-										catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", tableRow.getItem()[0]) ); return; }
+										catch(Exception error0){ changesAlertLabel.setText( String.format("Cannot Open, Corrupt File Contents: %s.txt", tableRow.getItem()[0]) ); return; }
 
 									//Set the pages to null (LinkFolder successfully opened)
 										DeleteManageEditFolderBox();
@@ -1058,7 +1058,7 @@ public class MainPage{
 										try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); }
 
 									//Catch File Errors
-										catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); return; }
+										catch(Exception error0){ changesAlertLabel.setText( String.format("Cannot open, Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); return; }
 
 									//Set the pages to null (LinkFolder successfully opened)
 										DeleteManageEditFolderBox();
@@ -1189,7 +1189,7 @@ public class MainPage{
 								try{ linkFolder.OpenLinkFolder(linkFolderDirString + linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0] + ".txt"); linkFolderSpreadSheet.refresh(); }
 
 							//Catch File Errors
-								catch(Exception error0){ changesAlertLabel.setText( String.format("*[ERROR] Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); return; }
+								catch(Exception error0){ changesAlertLabel.setText( String.format("Cannot open, Corrupt File Contents: %s.txt", (String)linkFolderSpreadSheet.getItems().get(0)[0]) ); return; }
 
 							//Set the pages to null (LinkFolder successfully opened)
 								DeleteManageEditFolderBox();
@@ -1278,7 +1278,7 @@ public class MainPage{
 										PauseTransition shortTextDisplay = new PauseTransition(Duration.seconds(2));
 
 									//Set the temp-notification
-										changesAlertLabel.setText("*LinkFolder has been Deleted");
+										changesAlertLabel.setText("LinkFolder has been Deleted");
 
 									//Will execute when timer is up (clear notification)
 										shortTextDisplay.setOnFinished(event -> { changesAlertLabel.setText(""); });

@@ -835,7 +835,7 @@ public class LinkFolder{
 
               //[Return check]
               //  Do NOT let a user Rename a file when there are changes to be saved
-                if(changesAlertLabel.getText().equals("*Changes to be Saved")){ TemporaryChangeAlert("*Cannot Rename LinkFolder when there are Changes Staged", 2); return; }
+                if(changesAlertLabel.getText().equals("*Changes to be Saved")){ TemporaryChangeAlert("Cannot Rename LinkFolder when there are Changes Staged", 2); return; }
 
               //Remove items from inputFieldBox & Return if they already exist within the HBox
                 if(inputFieldBox.getChildren().contains(renameLinkFolderInputBox)){ inputFieldBox.getChildren().remove(0); return; }
@@ -859,7 +859,7 @@ public class LinkFolder{
             nameLinkButton.setOnAction(e -> {
 
               //[Return Check]:  User does NOT have a row selected, inform them
-                if(rowSelectedToOpen < 0){ TemporaryChangeAlert("*Cannot Name a Link when none have been Selected", 2); return; }
+                if(rowSelectedToOpen < 0){ TemporaryChangeAlert("Cannot Name a Link when none have been Selected", 2); return; }
 
 
               //Collect the link @ rowSelectedToOpen [Used as a Key for the HashMap]
@@ -905,13 +905,11 @@ public class LinkFolder{
                 if(rowSelectedToOpen == -1){ TemporaryChangeAlert("Please Select a Link to Name", 2); return; }
 
 
-//[LEFT OFF HERE!!]
-
               //[User Clears the linknames text]
               //  Delete their hashmap entry (if it exists), empty inputLinkNameBox & return
                 if(linkName.isEmpty()){
 
-                  //Remove the name from the HashMap
+                  //Remove the name from the HashMap & updated LinkMap (if it exists)
                     linkNamesMap.remove(String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]).split("\t")[0]);
 
 
@@ -981,7 +979,7 @@ public class LinkFolder{
                         String[] linesOfLinkNamesFile = Files.readAllLines(Path.of(linkNamesFilePath)).toArray(new String[0]);;
 
                       //ArrayList containing the updated File contents
-                        ArrayList<String> updatedLinesOfLinkNamesFile = new ArrayList<>();
+                        ArrayList<String> updatedLinesLinkNamesFile = new ArrayList<>();
 
                       //Flag to check whether the LinkName exists within the file or not (used for appending new entries)
                         boolean linkNameExistsFlag = false;
@@ -993,8 +991,8 @@ public class LinkFolder{
                           //If an entry for the link we are naming (renaming in this case) exists catch the line & modify it's data here
                             if(parsedLine.split("\t")[0].equals(linkToName)){
 
-                              //Add the modified entry to the updatedLinesOfLinkNamesFile
-                                updatedLinesOfLinkNamesFile.add( String.join("\t", linkToName, linkName) );
+                              //Add the modified entry to the updatedLinesLinkNamesFile
+                                updatedLinesLinkNamesFile.add( String.join("\t", linkToName, linkName) );
 
                               //Update the flag if the link we are naming is found!
                                 linkNameExistsFlag = true;
@@ -1002,16 +1000,16 @@ public class LinkFolder{
                             }
 
                           //Else, collect the line as is
-                            else{ updatedLinesOfLinkNamesFile.add(parsedLine); }
+                            else{ updatedLinesLinkNamesFile.add(parsedLine); }
 
                         }
 
                       //If the entry does not already exist for the LinkName, add/create it here
-                        if(!linkNameExistsFlag){ updatedLinesOfLinkNamesFile.add( String.join("\t", linkToName, linkName) ); }
+                        if(!linkNameExistsFlag){ updatedLinesLinkNamesFile.add( String.join("\t", linkToName, linkName) ); }
 
 
                       //Rewrite the updated contents to the file
-                        Files.writeString(Path.of(linkNamesFilePath), String.join("\n", updatedLinesOfLinkNamesFile.toArray(new String[0])));
+                        Files.writeString(Path.of(linkNamesFilePath), String.join("\n", updatedLinesLinkNamesFile.toArray(new String[0])));
 
                     }
 
@@ -1054,7 +1052,7 @@ public class LinkFolder{
                 if(    renameLinkFolderTxt.getText().equals(linkFolderFileName) 
                     || renameLinkFolderTxt.getText().isEmpty()
                     || Files.exists(Path.of(String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\LinkFolders\\%s.txt", System.getProperty("user.name"), renameLinkFolderTxt.getText())))
-                ){ TemporaryChangeAlert("*Rename Box Empty or Unchanged OR a LinkFolder with the name already exists", 2); return; }
+                ){ TemporaryChangeAlert("Rename Box Empty or Unchanged OR a LinkFolder with the name already exists", 2); return; }
 
 
               //Else, continue to save all of the current file's data to an Array of Strings, update the first line of the .txt parsed to the new name & save to a file with the new name
@@ -1100,9 +1098,6 @@ public class LinkFolder{
 
                   //Save the new name of the LinkFolder File
                     linkFolderFileName = linesOfLinkFolderFile[0];
-
-//[TO DO!!]
-//  We might need to clear more data here (will find out what when debugging/stress testing)
 
                   //Empty old data
                     linesOfLinkFolderFile = null;
@@ -1186,12 +1181,12 @@ public class LinkFolder{
 
 
                       //Inform the user olorf the updated name (any staged changes will be lost)
-                        TemporaryChangeAlert("*LinkFolder & it's Desktop Shortcut Successfully Renamed", 2);
+                        TemporaryChangeAlert("LinkFolder & it's Desktop Shortcut Successfully Renamed", 2);
 
                     }
 
                   //Else, there is no Shortcut, proceed with regular update notification
-                    else{ TemporaryChangeAlert("*LinkFolder Successfully Renamed", 2); }
+                    else{ TemporaryChangeAlert("LinkFolder Successfully Renamed", 2); }
 
                 }
 
@@ -1290,7 +1285,7 @@ public class LinkFolder{
 
               //[10 Link Max Limit]
               //  May remove this later once we introduce 'Pages'
-                if(NumberNonEmptyRows() >= 10){ TemporaryChangeAlert("*Maximum Amount of Links met (10)", 2); return; }
+                if(NumberNonEmptyRows() >= 10){ TemporaryChangeAlert("Maximum Amount of Links met (10)", 2); return; }
 
 
 //[TO DO!!]
@@ -1683,7 +1678,7 @@ public class LinkFolder{
                         if(updatedLinesLinkFolderFile.get(i).length() <= 9){
 
                           //Inform the user why their Row was deleted/removed
-                            TemporaryChangeAlert("*Removed a Non-Compliant Row (Length of [Link] & [Day(s)] Text <= 9)", 2);
+                            TemporaryChangeAlert("Removed a Non-Compliant Row (Length of [Link] & [Day(s)] Text <= 9)", 2);
 
                           //Remove the Non-Compliant Row
                             updatedLinesLinkFolderFile.remove(i); 
@@ -1966,13 +1961,6 @@ public class LinkFolder{
                   //Clear the updatedLinksMap
                     updatedLinksMap.clear();
 
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//  Parse  'LinkNames.txt'  & remove any linkNames that no longer exist within the spreadsheet
-//    (sometimes some names of links that no longer exist can slip through the cracks)
-
-
                 }
 
               //Catch Errors
@@ -2100,10 +2088,6 @@ public class LinkFolder{
 
             });
 
-//[TO DO!!]
-//  Create a new button to exit to the MainPage, use the following code below! (edit as needed)
-//            exitButton.s etOnAction(e -> { mainPageObject.DeleteLinkFolder(); mainPageObject.LoadMainPage(); });
-
         //=====================================================================
 
 
@@ -2192,7 +2176,7 @@ public class LinkFolder{
 
                   //[10 Link Max Limit]
                   //[Return Case]
-                    if(NumberNonEmptyRows() >= 10){ TemporaryChangeAlert("*Maximum Amount of Links met (10)", 2); return; }
+                    if(NumberNonEmptyRows() >= 10){ TemporaryChangeAlert("Maximum Amount of Links met (10)", 2); return; }
 
                   //Else, allow user to add a link
                     else{ addLinkToFolderButton.fire(); }
@@ -2778,7 +2762,7 @@ public class LinkFolder{
 
 
             //Notify the user of an invalid Link
-              if(consoleLessCommand.equals("Link Error")){ TemporaryChangeAlert("*Invalid Link", 2); }
+              if(consoleLessCommand.equals("Link Error")){ TemporaryChangeAlert("Invalid Link", 2); }
 
             //else, Check the output of the command
               else{ System.out.println(consoleLessCommand); }
@@ -3142,7 +3126,6 @@ public class LinkFolder{
                                   updatedLinesLinkFolderFile.set( (rowIndex+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(rowIndex)[0], daysTextArea.getText()) );
 
 
-//[NEW!!]
                                 //Update the Notification/Flag (if there are changesStaged)
                                   if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
 
@@ -3183,7 +3166,6 @@ public class LinkFolder{
                       updatedLinesLinkFolderFile.set( (rowIndex+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(rowIndex)[0], daysTextArea.getText()) );
 
 
-//[NEW!!]
                     //Update the Notification/Flag (if there are changesStaged)
                       if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
 
