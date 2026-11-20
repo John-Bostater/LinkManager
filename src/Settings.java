@@ -128,7 +128,7 @@ public class Settings{
 //  Adjust this number below as we add more settings
 
                 //[Return check, corrupted file, set:  linesOfSettingsFile  to default]
-                  if(linesOfSettingsFile.length != 5){ System.out.println("Settings File Corrupt: File Size does not meet expectation, using Default"); DefaultSettingsFileLines(); }
+                  if(linesOfSettingsFile.length != 6){ System.out.println("Settings File Corrupt: File Size does not meet expectation, using Default"); DefaultSettingsFileLines(); }
 
               }
 
@@ -192,6 +192,10 @@ public class Settings{
               Label linksEditableByDefaultHeaderLabel = new Label("Links Editable by Default");
                 linksEditableByDefaultHeaderLabel.getStyleClass().add("subHeader0");
 
+            //[Background Color]
+              Label backgroundColorHeaderLabel = new Label("Background Color");
+                backgroundColorHeaderLabel.getStyleClass().add("subHeader0");
+
           //-----------------------------------------------------------------------
 
 
@@ -212,6 +216,9 @@ public class Settings{
 
             //Links Editable By Default Row Highlight Color
               ComboBox<String> linksEditableByDefaultDropdown = new ComboBox<>();
+
+            //Set the Background color
+              ComboBox<String> backgroundColorDropdown = new ComboBox<>();
 
           //-----------------------------------------------------------------------
 
@@ -260,6 +267,17 @@ public class Settings{
               linksEditableByDefaultDropdown.getItems().addAll( new String[]{ "false", "true" });
                 //Set the Data point to whatever the user has saved
                   linksEditableByDefaultDropdown.setValue(linesOfSettingsFile[4]);
+
+
+            //[Background Color]
+              backgroundColorDropdown.getItems().addAll( new String[]{
+
+                //Colors
+                  "black", "gray", "orange", "violet"
+
+              });
+                //Set the Data point to whatever the user has saved
+                  backgroundColorDropdown.setValue(linesOfSettingsFile[5]);
 
           //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -312,6 +330,19 @@ public class Settings{
 
                 //Stage the changes a user has made to the Dropdown
                   StageUsersChanges((short)4, linksEditableByDefaultDropdown.getValue());
+
+              });
+
+
+            //[Background Color]
+              backgroundColorDropdown.setOnAction(e -> {
+
+                //Stage the changes a user has made to the Dropdown
+                  StageUsersChanges((short)5, backgroundColorDropdown.getValue());
+
+                //Let the user's preview the background color they have changed too!
+                  settingsScene.getRoot().setStyle( String.format("-fx-background-color: %s", updatedLinesSettingsFile.get(5)) );
+                    mainPageObject.SetBackgroundColor(updatedLinesSettingsFile.get(5));
 
               });
 
@@ -375,6 +406,7 @@ public class Settings{
                   selectedRowHighlightColorDropdown.setValue(linesOfSettingsFile[2]);
                   pausedRowHighlightColorDropdown.setValue(linesOfSettingsFile[3]);
                   linksEditableByDefaultDropdown.setValue(linesOfSettingsFile[4]);
+                  backgroundColorDropdown.setValue(linesOfSettingsFile[5]);
 
                 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -400,10 +432,10 @@ public class Settings{
               settingsStage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
                 //[Ctrl + Q]: Leave the Page
-                  if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ settingsStage.close(); }
+                  if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ updatedLinesSettingsFile.clear(); mainPageObject.SetBackgroundColor(GetBackgroundColor()); settingsStage.close(); }
 
                 //[Escape]: Leave the Page  (if nothing is already opened)
-                  else if(keyPressed.getCode() == KeyCode.ESCAPE){ settingsStage.close(); }
+                  else if(keyPressed.getCode() == KeyCode.ESCAPE){ updatedLinesSettingsFile.clear(); mainPageObject.SetBackgroundColor(GetBackgroundColor()); settingsStage.close(); }
 
               });
 
@@ -464,8 +496,13 @@ public class Settings{
                 VBox pausedRowHighlightColorVertAlign = new VBox(5, pausedRowHighlightHeaderLabel, pausedRowHighlightColorDropdown);
                   pausedRowHighlightColorVertAlign.getStyleClass().add("buttonAlign");
 
+              //Background Color Highlight Vertical Align
+                VBox backgroundColorVertAlign = new VBox(5, backgroundColorHeaderLabel, backgroundColorDropdown);
+                  backgroundColorVertAlign.getStyleClass().add("buttonAlign");
+
+
               //Horizontally align all of the Dropdown settings for [Visual]
-                HBox visualDropdownAlign = new HBox(15, selectedRowHighlightColorVertAlign, pausedRowHighlightColorVertAlign);
+                HBox visualDropdownAlign = new HBox(15, selectedRowHighlightColorVertAlign, pausedRowHighlightColorVertAlign, backgroundColorVertAlign);
                   visualDropdownAlign.getStyleClass().add("buttonAlign");
 
               //Vertically Align the Display Settings
@@ -512,6 +549,7 @@ public class Settings{
         //Assign the Scene & set it's CSS
           settingsScene = new Scene(finalAlign, 800, 800);
             settingsScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+              settingsScene.getRoot().setStyle( String.format("-fx-background-color: %s", GetBackgroundColor()) );
 
 
         //[Scene Handling]
@@ -626,6 +664,9 @@ public class Settings{
       //[Set Links as Editable by Default value]
         public boolean GetLinksEditableValue(){ return Boolean.parseBoolean(linesOfSettingsFile[4]); }
 
+      //[Get the Background Color]
+        public String GetBackgroundColor(){ return linesOfSettingsFile[5]; }
+
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     //Set default LinesOfSettings File
@@ -648,7 +689,10 @@ public class Settings{
               "yellow",   //Color the checkbox dropdown to whatever color is selected? or make a box as an example of what it would look like
 
             //[Links Editable By Default]
-              "false" 
+              "false",
+
+            //[Background color]
+              "black"
 
           };
 

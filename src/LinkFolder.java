@@ -2148,7 +2148,8 @@ public class LinkFolder{
                 
           //Set Scene & it's dimensions
             linkFolderScene = new Scene(finalAlignment, 1024, 768);
-            linkFolderScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+              linkFolderScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+                linkFolderScene.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
 
         //==============================================================================================================================
 
@@ -2571,6 +2572,7 @@ public class LinkFolder{
         //Define the Scene
           unsavedChangesScene = new Scene(secondaryFinalAlignment, 400, 300);
             unsavedChangesScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+              unsavedChangesScene.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
 
 
         //[Action-Event Handling]:  

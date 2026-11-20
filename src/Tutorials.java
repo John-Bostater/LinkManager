@@ -67,8 +67,11 @@ public class Tutorials{
     //[Buttons]
       private Button howToPlayButton, shortCutPlayButton;
 
-    //[Reference to the MainPAge Object]
+    //[Reference to the MainPage Object]
       private MainPage mainPageObject;
+
+    //[Settings Object]
+      private Settings settingsObject;
 
   //--------------------------------------------------------
 
@@ -77,7 +80,7 @@ public class Tutorials{
   //---------------------------------------------------------------------------------
 
     //Create the Scene & Action-Event Handlers for buttons, textfield inputs, etc.
-      public Tutorials(Stage primaryStage, MainPage mainPageObject){
+      public Tutorials(Stage primaryStage, MainPage mainPageObject, Settings settingsObject){
 
         //[DEBUG!!]
           System.out.println("\nTutorials Constructor Called");
@@ -85,6 +88,8 @@ public class Tutorials{
 
         //[Object Assignment]
           this.mainPageObject = mainPageObject;
+            this.settingsObject = settingsObject;
+
 
         //[Stage Assignments]
           tutorialsStage = new Stage();
@@ -169,6 +174,7 @@ public class Tutorials{
             //Assign the Scene
               howToUseScene = new Scene(useSceneLayout, 1024, 650);
                 howToUseScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+                  howToUseScene.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
 
 
             //[Event Handling]
@@ -340,6 +346,7 @@ public class Tutorials{
             //Assign the Scene
               keyShortcutScene = new Scene(shortCutSceneAlign, 1024, 650);
                 keyShortcutScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+                  keyShortcutScene.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
 
 
             //[Event Handling]
@@ -560,6 +567,7 @@ public class Tutorials{
           //Assign the Scene & set it's CSS
             tutorialsScene = new Scene(finalAlignment, 800, 800);
               tutorialsScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+                tutorialsScene.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
 
 
           //[Closing the Window Event Handler]
@@ -615,6 +623,7 @@ public class Tutorials{
           shortCutPlayButton = null;
           tutorialsStage = null;
           primaryStage = null;
+          settingsObject = null;
 
       }
 

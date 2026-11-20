@@ -177,9 +177,6 @@ public class MainPage{
 			//	We will need to keep this objec allocated at all times since we use it to pull data on the user's settings for certain functions
 				if(settingsObject == null){ settingsObject = new Settings(primeStage, this); }
 
-			//Create the LinkFolder Object if it does not already exist	
-				if(linkFolder == null){ System.out.println("Creating New LinkFolder!"); linkFolder = new LinkFolder(primeStage, this, settingsObject); }
-
 
 			//[Labels]
 			//==========================================================================================================================
@@ -336,7 +333,7 @@ public class MainPage{
 //		This way the user would be able to follow along with the tutorial 
 
 				//Load the Tutorials Window				
-					tutorialBtn.setOnAction(e -> { if(tutorialsObject != null){ return; } tutorialsObject = new Tutorials(primaryStage, this); primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); } );
+					tutorialBtn.setOnAction(e -> { if(tutorialsObject != null){ return; } tutorialsObject = new Tutorials(primaryStage, this, settingsObject); primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); } );
 
 				//End the program (More of a debug thing but why not keep it)
 					exitBtn.setOnAction(e -> {
@@ -353,6 +350,7 @@ public class MainPage{
 
 			//Define/Create the welcomePage Scene	//[4x3] aspect ratio
 				welcomePage = new Scene(mainLayout, 1024, 768);
+					welcomePage.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
 
 
 			//Action-Event Handling for the Welcome Page Scene
@@ -559,6 +557,7 @@ public class MainPage{
 
 			//Create the Scene
 				newLinkFolderPage = new Scene(mainLayout, 1024, 768);
+					newLinkFolderPage.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
 
 
 			//Action-Event Handling for the Scene when creating/naming a New LinkFolder
@@ -896,7 +895,7 @@ public class MainPage{
 //		This way the user would be able to follow along with the tutorial 
 
 					//[Tutorials]
-						tutorialBtn0.setOnAction(e -> { if(tutorialsObject != null){ return; }  tutorialsObject = new Tutorials(primeStage, this); primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); });
+						tutorialBtn0.setOnAction(e -> { if(tutorialsObject != null){ return; }  tutorialsObject = new Tutorials(primeStage, this, settingsObject); primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); });
 
 
 					//[Settings]
@@ -930,6 +929,7 @@ public class MainPage{
 					//Set Scene & it's dimensions
 						mainPage = new Scene(buttonBox, 1024, 768);
 							mainPage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+                mainPage.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
 
 				//============================================================================
 
@@ -1436,6 +1436,7 @@ public class MainPage{
 				//[VBox for Manage & Edit a LinkFolder]
 					manageEditFolderBox = new VBox(15, welcomeLabel, changesAlertLabel, functionBox, linkFolderSpreadSheet, smallButtonBox, goBackButton);
 						manageEditFolderBox.getStyleClass().add("buttonAlign");
+							manageEditFolderBox.setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
 
 			}
 
@@ -1494,6 +1495,10 @@ public class MainPage{
 
 		//[Welcome Page Load]
 			public void loadWelcomePage() {
+
+				//Ensure the Background color is accurate
+					welcomePage.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
+
 
 				//Set the Scene of the Stage & Display it
 					primeStage.setScene(welcomePage);
@@ -1661,6 +1666,18 @@ public class MainPage{
 
 				//Highlight the Selected Row
 					HighlightSpreadSheetRow();
+
+			}
+
+
+//[NEW!!]
+		//Method to set the background color of the scenes
+			public void SetBackgroundColor(String newBackgroundColor){
+
+				//Set background color of the global Scenes
+					welcomePage.getRoot().setStyle( String.format("-fx-background-color: %s", newBackgroundColor) );
+						mainPage.getRoot().setStyle( String.format("-fx-background-color: %s", newBackgroundColor) );
+							newLinkFolderPage.getRoot().setStyle( String.format("-fx-background-color: %s", newBackgroundColor) );
 
 			}
 
