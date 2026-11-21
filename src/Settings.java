@@ -13,15 +13,16 @@
   Settings Data will be saved to:   data\UserSettings.txt
 
 
-[IDEAS FOR SETTINGS]
+[TO DO(S)]
 
  - Implement a settings page where the user can choose to NOT have back-up LinkFolders clear themselves when the program ends. 
+    (that way if the program crashes they can get their data back)
 
  - Have a Checkbox whether the user would like settings to auto-save everytime a change is made (off by default)
 
- - Add a Secondary Screen when leaving the page when changes are staged to be saved (similar to how a  LinkFolder  does it)
+ - Change the Font & Colors of buttons & headers? (debating implementing this one)
 
- - Change the Font for buttons & headers? (debating implementing this one)
+ - Change the Color of the LinkName
 
 */
 
@@ -128,7 +129,7 @@ public class Settings{
 //  Adjust this number below as we add more settings
 
                 //[Return check, corrupted file, set:  linesOfSettingsFile  to default]
-                  if(linesOfSettingsFile.length != 6){ System.out.println("Settings File Corrupt: File Size does not meet expectation, using Default"); DefaultSettingsFileLines(); }
+                  if(linesOfSettingsFile.length != 7){ System.out.println("Settings File Corrupt: File Size does not meet expectation, using Default"); DefaultSettingsFileLines(); }
 
               }
 
@@ -196,6 +197,10 @@ public class Settings{
               Label backgroundColorHeaderLabel = new Label("Background Color");
                 backgroundColorHeaderLabel.getStyleClass().add("subHeader0");
 
+            //[Link Name Color]
+              Label linkNameColorHeaderLabel = new Label("Link Name Color");
+                linkNameColorHeaderLabel.getStyleClass().add("subHeader0");
+
           //-----------------------------------------------------------------------
 
 
@@ -217,8 +222,11 @@ public class Settings{
             //Links Editable By Default Row Highlight Color
               ComboBox<String> linksEditableByDefaultDropdown = new ComboBox<>();
 
-            //Set the Background color
+            //Set the Background Color
               ComboBox<String> backgroundColorDropdown = new ComboBox<>();
+
+            //Link Name Color
+              ComboBox<String> linkNameColorDropdown = new ComboBox<>();
 
           //-----------------------------------------------------------------------
 
@@ -279,6 +287,17 @@ public class Settings{
                 //Set the Data point to whatever the user has saved
                   backgroundColorDropdown.setValue(linesOfSettingsFile[5]);
 
+
+            //[Link Name Color]
+              linkNameColorDropdown.getItems().addAll( new String[]{
+
+                //Colors
+                  "blue", "red", "green", "purple"
+
+              });
+                //Set the Data point to whatever the user has saved
+                  linkNameColorDropdown.setValue(linesOfSettingsFile[6]);
+
           //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
@@ -295,7 +314,7 @@ public class Settings{
 
             //Go Back Button
               Button closeButton = new Button("Close");
-                closeButton.getStyleClass().add("exitButton0");
+                closeButton.getStyleClass().add("exitButton5");
 
           //-----------------------------------------------------------------------
 
@@ -343,6 +362,15 @@ public class Settings{
                 //Let the user's preview the background color they have changed too!
                   settingsScene.getRoot().setStyle( String.format("-fx-background-color: %s", updatedLinesSettingsFile.get(5)) );
                     mainPageObject.SetBackgroundColor(updatedLinesSettingsFile.get(5));
+
+              });
+
+
+            //[Link Name Color]
+              linkNameColorDropdown.setOnAction(e -> {
+
+                //Stage the changes a user has made to the Dropdown
+                  StageUsersChanges((short)6, linkNameColorDropdown.getValue());
 
               });
 
@@ -407,6 +435,7 @@ public class Settings{
                   pausedRowHighlightColorDropdown.setValue(linesOfSettingsFile[3]);
                   linksEditableByDefaultDropdown.setValue(linesOfSettingsFile[4]);
                   backgroundColorDropdown.setValue(linesOfSettingsFile[5]);
+                  linkNameColorDropdown.setValue(linesOfSettingsFile[6]);
 
                 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -496,18 +525,27 @@ public class Settings{
                 VBox pausedRowHighlightColorVertAlign = new VBox(5, pausedRowHighlightHeaderLabel, pausedRowHighlightColorDropdown);
                   pausedRowHighlightColorVertAlign.getStyleClass().add("buttonAlign");
 
-              //Background Color Highlight Vertical Align
+              //Background Color Vertical Align
                 VBox backgroundColorVertAlign = new VBox(5, backgroundColorHeaderLabel, backgroundColorDropdown);
                   backgroundColorVertAlign.getStyleClass().add("buttonAlign");
 
+              //Link Name Color Vertical Align
+                VBox linkNameColorVertAlign = new VBox(5, linkNameColorHeaderLabel, linkNameColorDropdown);
+                  linkNameColorVertAlign.getStyleClass().add("buttonAlign");
+
 
               //Horizontally align all of the Dropdown settings for [Visual]
-                HBox visualDropdownAlign = new HBox(15, selectedRowHighlightColorVertAlign, pausedRowHighlightColorVertAlign, backgroundColorVertAlign);
+                HBox visualDropdownAlign = new HBox(15, selectedRowHighlightColorVertAlign, pausedRowHighlightColorVertAlign);
                   visualDropdownAlign.getStyleClass().add("buttonAlign");
+
+              //Horizontally align all of the Dropdown settings for [Visual]
+                HBox visualDropdownAlign0 = new HBox(15, backgroundColorVertAlign, linkNameColorVertAlign);
+                  visualDropdownAlign0.getStyleClass().add("buttonAlign");
+
 
               //Vertically Align the Display Settings
               //   Alleviates space within editable settings align
-                VBox visualSettingsVertAlign = new VBox(10, visualSettingsLabel, horizontalLine0, visualDropdownAlign);
+                VBox visualSettingsVertAlign = new VBox(10, visualSettingsLabel, horizontalLine0, visualDropdownAlign, visualDropdownAlign0);
                   visualSettingsVertAlign.getStyleClass().add("buttonAlign");
 
             //==========================================================================================================================================
@@ -534,7 +572,7 @@ public class Settings{
 
             //Alignment of all the editable settings
             //  Just alleviates some space within the finalAlignment
-              VBox editableSettingsAlign = new VBox(60, visualSettingsVertAlign, displaySettingsVertAlign, otherSettingsVertAlign);
+              VBox editableSettingsAlign = new VBox(40, visualSettingsVertAlign, displaySettingsVertAlign, otherSettingsVertAlign);
                 editableSettingsAlign.getStyleClass().add("editableSettingsAlign");
 
             //Main/Final Vertical Align
@@ -667,6 +705,9 @@ public class Settings{
       //[Get the Background Color]
         public String GetBackgroundColor(){ return linesOfSettingsFile[5]; }
 
+      //[Get the Background Color]
+        public String GetLinkNameColor(){ return linesOfSettingsFile[6]; }
+
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     //Set default LinesOfSettings File
@@ -691,8 +732,11 @@ public class Settings{
             //[Links Editable By Default]
               "false",
 
-            //[Background color]
-              "black"
+            //[Background Color]
+              "black",
+
+            //[Link Name Color]
+              "blue"
 
           };
 

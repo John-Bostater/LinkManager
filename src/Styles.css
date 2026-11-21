@@ -66,7 +66,6 @@
 .linkNameLabel{
 
 	-fx-font-size: 12px;
-	-fx-text-fill: rgb(0, 102, 255);
 	-fx-font-weight: bold;
 	-fx-background-color: white;
 	-fx-font-family: 'Times New Roman';
@@ -799,6 +798,31 @@
 }
 
 .exitButton3:focused{
+
+	-fx-background-color: #a50d0d;
+
+}
+
+
+.exitButton5{
+
+	-fx-font-size: 20px;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: #780606;
+	-fx-translate-x: 210px;
+	-fx-translate-y: -12px;
+
+}
+
+.exitButton5:hover{
+
+	-fx-background-color: #a50d0d;
+
+}
+
+.exitButton5:focused{
 
 	-fx-background-color: #a50d0d;
 

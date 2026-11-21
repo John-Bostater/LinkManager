@@ -193,6 +193,7 @@ public class LinkFolder{
           //Display the Link(s) name/tag
             linkNameLabel = new Label("");
               linkNameLabel.getStyleClass().add("linkNameLabel");
+                linkNameLabel.setStyle( String.format("-fx-text-fill: %s;", settingsObject.GetLinkNameColor()) );
 
           //Set visibility to false (default)
             linkNameLabel.setVisible(false);
