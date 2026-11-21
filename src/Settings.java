@@ -496,7 +496,7 @@ public class Settings{
               settingsStage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
                 //[Ctrl + Q]: Leave the Page  (Force Quit)
-                  if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ updatedLinesSettingsFile.clear(); mainPageObject.SetBackgroundColor(GetBackgroundColor()); settingsStage.close(); }
+                  if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ mainPageObject.SetBackgroundColor(GetBackgroundColor()); settingsStage.close(); }
 
                 //[Escape]:  Leave the Page (Catch th euser if there are changes to be saved)
                   else if(keyPressed.getCode() == KeyCode.ESCAPE){ exitButton.fire(); }
