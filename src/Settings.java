@@ -22,8 +22,6 @@
 
  - Change the Font & Colors of buttons & headers? (debating implementing this one)
 
- - Change the Color of the LinkName
-
 */
 
 
@@ -62,10 +60,10 @@ public class Settings{
   //---------------------------------------------------------------------
 
     //[Stage]
-      private Stage settingsStage, primaryStage;
+      private Stage settingsStage, primaryStage, secondaryStage;
 
     //[Scene]
-      private Scene settingsScene;
+      private Scene settingsScene, unsavedChangesScene;
 
     //[Labels]
       private Label changesAlertLabel;
@@ -87,7 +85,7 @@ public class Settings{
       private MainPage mainPageObject;
 
     //[Flags]
-      private boolean undoFlag = false;
+      private boolean undoFlag = false, fullExit = false;
 
   //---------------------------------------------------------------------
 
@@ -313,8 +311,8 @@ public class Settings{
                 undoButton.getStyleClass().add("regularButton0");
 
             //Go Back Button
-              Button closeButton = new Button("Close");
-                closeButton.getStyleClass().add("exitButton5");
+              Button exitButton = new Button("Exit");
+                exitButton.getStyleClass().add("exitButton5");
 
           //-----------------------------------------------------------------------
 
@@ -380,6 +378,15 @@ public class Settings{
 
                 //[Return Check]: No Settings Staged to be Saved
                   if(changesAlertLabel.getText().isEmpty()){ return; }
+
+
+                //Secondary Stage Check (edge case)
+                  if(secondaryStage != null){
+
+                    //Close the Secondary Stage (if it is opened)
+                      if(secondaryStage.isShowing() && secondaryStage.getScene() != null){ secondaryStage.close(); }
+
+                  }
 
 
                 //[Try]
@@ -453,18 +460,46 @@ public class Settings{
               });
 
 
-            //[Close Button]
-              closeButton.setOnAction(e -> { settingsStage.close(); });
+            //[Exit Button]
+              exitButton.setOnAction(e -> {
+
+                //Leave the Page  (No changes staged for saving)
+                  if(secondaryStage == null){ updatedLinesSettingsFile.clear(); mainPageObject.SetBackgroundColor(GetBackgroundColor()); settingsStage.close(); }
+
+
+                //[Escape]:  Leave the Page (Catch the user from leaving if there are changes to be saved)
+                  if(changesAlertLabel.getText().equals("*Changes to be Saved") && !secondaryStage.isShowing()){
+
+                    //Update the background color of the Secondary Scene
+                      if(!updatedLinesSettingsFile.isEmpty()){ unsavedChangesScene.getRoot().setStyle( String.format("-fx-background-color: %s", updatedLinesSettingsFile.get(5)) ); }
+                        else{ unsavedChangesScene.getRoot().setStyle( String.format("-fx-background-color: %s", GetBackgroundColor()) ); }
+
+
+                    //Reset the Scene
+                      secondaryStage.setScene(unsavedChangesScene);
+
+                    //Show the Secondary Stage
+                      secondaryStage.show();
+
+                  }
+
+                //[Escape]:  Leave the Page (If requested but changes staged & 'Unsaved Changes scene' is showing, just close it)
+                  else if(changesAlertLabel.getText().equals("*Changes to be Saved") && secondaryStage.isShowing()){ secondaryStage.close(); settingsStage.close(); }
+
+                //Else, Leave the Page  (No changes staged for saving)
+                  else{ updatedLinesSettingsFile.clear(); mainPageObject.SetBackgroundColor(GetBackgroundColor()); settingsStage.close(); }
+
+              });
 
 
             //[Stage Handling]
               settingsStage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
-                //[Ctrl + Q]: Leave the Page
+                //[Ctrl + Q]: Leave the Page  (Force Quit)
                   if(keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Q){ updatedLinesSettingsFile.clear(); mainPageObject.SetBackgroundColor(GetBackgroundColor()); settingsStage.close(); }
 
-                //[Escape]: Leave the Page  (if nothing is already opened)
-                  else if(keyPressed.getCode() == KeyCode.ESCAPE){ updatedLinesSettingsFile.clear(); mainPageObject.SetBackgroundColor(GetBackgroundColor()); settingsStage.close(); }
+                //[Escape]:  Leave the Page (Catch th euser if there are changes to be saved)
+                  else if(keyPressed.getCode() == KeyCode.ESCAPE){ exitButton.fire(); }
 
               });
 
@@ -576,7 +611,7 @@ public class Settings{
                 editableSettingsAlign.getStyleClass().add("editableSettingsAlign");
 
             //Main/Final Vertical Align
-              VBox finalAlign = new VBox(15, mainText, subText, changesAlertLabel, editableSettingsAlign, functionalityButtonBox, closeButton);
+              VBox finalAlign = new VBox(15, mainText, subText, changesAlertLabel, editableSettingsAlign, functionalityButtonBox, exitButton);
                 finalAlign.getStyleClass().add("buttonAlign");
 
           //------------------------------------------------------------------------------
@@ -590,7 +625,7 @@ public class Settings{
               settingsScene.getRoot().setStyle( String.format("-fx-background-color: %s", GetBackgroundColor()) );
 
 
-        //[Scene Handling]
+        //[Scene & Stage Handling]
         //----------------------------------------------------------------------------------
 
           //Keybinds
@@ -612,11 +647,171 @@ public class Settings{
 
             });
 
+
+          //Stage Closing Event
+            settingsStage.addEventHandler(WindowEvent.WINDOW_CLOSE_REQUEST, event -> {
+
+              //Set the flag to true
+                fullExit = true;
+
+              //Secondary Stage Check (edge case)
+                if(secondaryStage != null){
+
+                  //Close the Secondary Stage (if it is opened)
+                    if(secondaryStage.isShowing()){ secondaryStage.close(); settingsStage.close(); return; }
+
+                  //Else, display the secondary stage when the user tries to leave
+                  //  Prevent the main window from closing
+                    else if(changesAlertLabel.getText().equals("*Changes to be Saved") && settingsStage.getScene() == settingsScene){
+
+                      //Consume the event (we do NOT want it to process)
+                        event.consume(); 
+
+                      //Update the background color of the Secondary Scene
+                        if(!updatedLinesSettingsFile.isEmpty()){ unsavedChangesScene.getRoot().setStyle( String.format("-fx-background-color: %s", updatedLinesSettingsFile.get(5)) ); }
+                          else{ unsavedChangesScene.getRoot().setStyle( String.format("-fx-background-color: %s", GetBackgroundColor()) ); }
+
+
+                      //Reset the Scene
+                        secondaryStage.setScene(unsavedChangesScene);
+
+                      //Show the 'Unsaved Changes' Scene
+                        secondaryStage.show();
+
+                    }
+
+                }
+
+            });
+
+        //==============================================================================================================================
+
+
         //----------------------------------------------------------------------------------
 
 
         //Set the Scene in the Stage
           settingsStage.setScene(settingsScene);
+
+
+        //Create a second window to check the user if they try to leave when there are  "*Changes to be Saved"
+          secondaryStage = new Stage();
+
+
+        //[Label(s)]
+        //-----------------------------------------------------------------------
+          Label mainText0 = new Label("There are Changes Stages to be Saved");
+            mainText0.getStyleClass().add("welcomeHeader0");
+          Label secondaryText = new Label("How would you like to Proceed?");
+            secondaryText.getStyleClass().add("subHeader0");
+        //-----------------------------------------------------------------------
+
+
+        //[Button(s)]
+        //-----------------------------------------------------------------
+          Button secondarySaveButton = new Button("Save");
+            secondarySaveButton.getStyleClass().add("secondarySaveButton");
+          Button secondaryExitButton = new Button("Exit Anyway");
+            secondaryExitButton.getStyleClass().add("exitButton1");
+          Button secondaryCancelButton = new Button("Close");
+            secondaryCancelButton.getStyleClass().add("cancelButton0");
+        //-----------------------------------------------------------------
+
+
+        //VBox to align items
+          VBox secondaryButtonBox = new VBox(10, secondarySaveButton, secondaryExitButton, secondaryCancelButton);
+            secondaryButtonBox.setAlignment(Pos.CENTER);
+
+        //VBox to align the items
+          VBox secondaryFinalAlignment = new VBox(10, mainText0, secondaryText, secondaryButtonBox);
+            secondaryFinalAlignment.setAlignment(Pos.CENTER);
+
+        //Define the Scene
+          unsavedChangesScene = new Scene(secondaryFinalAlignment, 400, 300);
+            unsavedChangesScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+              unsavedChangesScene.getRoot().setStyle( String.format("-fx-background-color: %s", GetBackgroundColor()) );
+
+
+        //[Action-Event Handling]:  
+        //---------------------------------------------------------------------------
+
+          //[Save Handling]
+            secondarySaveButton.setOnAction(e -> {
+
+              //Fire the Save button
+                saveButton.fire();
+
+              //Close the Secondary Stage
+                secondaryStage.close();
+
+              //Close the Prime Stage (if the user has initiated a full exit Program Window's [X] Button)
+                if(fullExit){ settingsStage.close(); return; }
+
+              //Activate the gobackButton
+                exitButton.fire();
+
+
+              //[DEBUG!!]
+                System.out.println("Saving");
+
+            });
+
+          //[Exit Handling]
+            secondaryExitButton.setOnAction(e -> {
+           
+              //Clear Notifications Text Label
+                changesAlertLabel.setText("");
+
+              //Set the Settings/ComboBox values back to what they originally were
+              //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+                fullScreenDropdown.setValue(linesOfSettingsFile[0]);
+                windowSizeDropdown.setValue(linesOfSettingsFile[1]);
+                selectedRowHighlightColorDropdown.setValue(linesOfSettingsFile[2]);
+                pausedRowHighlightColorDropdown.setValue(linesOfSettingsFile[3]);
+                linksEditableByDefaultDropdown.setValue(linesOfSettingsFile[4]);
+                backgroundColorDropdown.setValue(linesOfSettingsFile[5]);
+                linkNameColorDropdown.setValue(linesOfSettingsFile[6]);
+
+              //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+              //Clear the user's updates (if any exist)
+                updatedLinesSettingsFile.clear();
+
+
+              //Close the Scenes
+                secondaryStage.close();
+                  settingsStage.close();
+
+              //Do not continue (treats the code below like an else branch)
+                return;
+
+            });
+
+          //[Cancel Handling]
+            secondaryCancelButton.setOnAction(e -> { secondaryStage.close(); });
+
+
+          //[Scene Handling/Key Listening]
+            unsavedChangesScene.addEventFilter(KeyEvent.KEY_PRESSED, secondaryKeyPressed -> {
+
+              //[Ctrl + S]
+                if(secondaryKeyPressed.isControlDown() && secondaryKeyPressed.getCode() == KeyCode.S){ secondarySaveButton.fire(); }
+
+              //[Ctrl + Q || Esc]
+                else if(secondaryKeyPressed.isControlDown() && secondaryKeyPressed.getCode() == KeyCode.Q || secondaryKeyPressed.getCode() == KeyCode.ESCAPE){ secondaryExitButton.fire(); }
+
+              //[Escape]
+                else if(secondaryKeyPressed.getCode() == KeyCode.ESCAPE){ System.out.println("Should be exiting?"); secondaryExitButton.fire(); }
+
+            });
+
+        //---------------------------------------------------------------------------
+
+
+        //Set the Scene & it's Title
+          secondaryStage.setScene(unsavedChangesScene);
+            secondaryStage.setTitle("Unsaved Changes - Settings");
 
       }
 

@@ -2535,10 +2535,11 @@ public class LinkFolder{
                 }
 
             });
+
         //==============================================================================================================================
 
 
-        //Create a second window to check the user
+        //Create a second window to check the user if they try to leave when there are  "*Changes to be Saved"
           secondaryStage = new Stage();
 
 
