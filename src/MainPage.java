@@ -29,10 +29,10 @@
 
 [TO DO]:
 
- - Allow the user to uninstall the entire program/application from the App
+ - Allow the user to uninstall the entire program/application from the App (or maybe just make a  Tutorial Video  on how to do it?)
 
  - Create a Runtime function that will check all existing linkfolders and ensure that their .txt file name matches the name written  @ line 0  of the .txt file
-	If there are discrepencies a copy will be made of the file with the correct naming found @ line 0  & the file with the incorrect naming will be deleted
+		If there are discrepencies a copy will be made of the file with the correct naming found @ line 0  & the file with the incorrect naming will be deleted
 
  - Add dynamic window scaling support to the program (do an  if-else branch when creating scenes? (helps us define 1024,768) we will NOT define this if the user either has the fullscreen setting active or the )
 
@@ -46,8 +46,7 @@
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.input.*;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
+import javafx.geometry.*;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -80,7 +79,7 @@ public class MainPage{
 			private Stage primeStage;
 			
 		//Welcome Page (First Page/Scene of Program)
-			private Scene welcomePage, mainPage;
+			private Scene mainPage;
 
 		//Create a New/Enter Name for a new LinkFolder
 			private Scene newLinkFolderPage;
@@ -177,63 +176,6 @@ public class MainPage{
 			//	We will need to keep this objec allocated at all times since we use it to pull data on the user's settings for certain functions
 				if(settingsObject == null){ settingsObject = new Settings(primeStage, this); }
 
-
-			//[Labels]
-			//==========================================================================================================================
-
-				//Welcome Label
-					Label header0 = new Label("Welcome"); 
-						header0.getStyleClass().add("welcomeHeader");
-				
-				//Sub-message
-					Label header1 = new Label("How would you like to proceed?");
-						header1.getStyleClass().add("subHeader");
-
-			//==========================================================================================================================
-
-			
-			//[Buttons]
-			//=============================================================================================
-		
-				//3 pathways of navigation
-					Button continueBtn = new Button("Continue");
-						continueBtn.getStyleClass().add("continueButton");
-					Button tutorialBtn = new Button("Tutorials");
-						tutorialBtn.getStyleClass().add("regularButton");
-					Button exitBtn = new Button("Exit");
-						exitBtn.getStyleClass().add("exitButton");
-
-			//=============================================================================================
-
-				
-			//Load Logo onto Main Page (if one exists):
-			//=============================================================================================
-
-				//Description here
-					//Code here...
-
-			//=============================================================================================  
-			
-		
-			//Vertically align the elements 
-			//=============================================================================================================  
-
-				//Vertical Box to align headers & buttons
-					VBox buttonsSection = new VBox(20, continueBtn, tutorialBtn, exitBtn);
-
-
-				//Set Padding & Alignment
-					buttonsSection.setAlignment(Pos.CENTER);
-						buttonsSection.setPadding(new Insets(10, 0, 10, 0));
-				
-				//Set up the main layout of the GUI 
-					VBox mainLayout = new VBox(20, header0, header1, buttonsSection);
-						//Set all of the relevant Labels, Photos, and Buttons into center alignment
-							mainLayout.setPadding(new Insets(10));
-							mainLayout.setAlignment(Pos.CENTER);
-
-			//=============================================================================================================  
-				
 				
 			//Action Event Handling  {Welcome Page}
 			//================================================================================================================
@@ -324,47 +266,8 @@ public class MainPage{
 
 					});
 
-				//Load the scene for the LinkFolder Manager
-					continueBtn.setOnAction(e -> { LoadMainPage(); }); 
-				
-
-//[IMPLEMENT A USER SETTINGS CHECK HERE]
-//	Have a settings check to see if the user would like to keep the mainpage(s) window open  (i.e. letting the user decide if they would like  primeStage.close() to fire or not)
-//		This way the user would be able to follow along with the tutorial 
-
-				//Load the Tutorials Window				
-					tutorialBtn.setOnAction(e -> { if(tutorialsObject != null){ return; } tutorialsObject = new Tutorials(primaryStage, this, settingsObject); primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); } );
-
-				//End the program (More of a debug thing but why not keep it)
-					exitBtn.setOnAction(e -> {
-		
-						//Clear & Delete all allocated Objects
-							welcomePage = null;
-		
-						//Close the Stage/GUI
-							primeStage.close();
-					});
-		
 			//================================================================================================================
 		
-
-			//Define/Create the welcomePage Scene	//[4x3] aspect ratio
-				welcomePage = new Scene(mainLayout, 1024, 768);
-					welcomePage.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
-
-
-			//Action-Event Handling for the Welcome Page Scene
-			//-----------------------------------------------------------------------------------------------------------------------------------
-		
-				//[Key-Handling]
-					welcomePage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
-
-						//[Escape Key]: Return the user back to the main scene
-							if(keyPressed.getCode() == KeyCode.ESCAPE || keyPressed.getCode() == KeyCode.Q){ primeStage.close(); }
-
-					});
-
-			//-----------------------------------------------------------------------------------------------------------------------------------
 
 
 			//Create the 'Enter name for New LinkFolder' Scene/Page (below this line)
@@ -384,12 +287,12 @@ public class MainPage{
 			//=================================================================
 
 				//Instruction/Main Header Label
-					header0 = new Label("Enter the Name of the New LinkFolder"); 
+					Label header0 = new Label("Enter the Name of the New LinkFolder"); 
 					//Set the CSS for the Label
 						header0.getStyleClass().add("newLinkFolderHeader");
 
 				//Changes Alert Label
-					changesAlertLabel0 = new Label("");
+					Label changesAlertLabel0 = new Label("");
 						changesAlertLabel0.getStyleClass().add("changesAlertLabel");
 
 			//=================================================================
@@ -400,7 +303,6 @@ public class MainPage{
 
 				//Enter the name for the new LinkFolder
 					linkFolderNameTxtBox = new TextArea("LinkFolder" + lastLinkFolderNum); 
-					//Set CSS of text field
 						linkFolderNameTxtBox.getStyleClass().add("linkFolderNameInput");
 
 			//==================================================================================
@@ -428,7 +330,7 @@ public class MainPage{
 
 
 				//Vertical Box to align Headers & Buttons
-					buttonsSection = new VBox(20, linkFolderNameTxtBox, buttonAlign);
+					VBox buttonsSection = new VBox(20, linkFolderNameTxtBox, buttonAlign);
 
 
 				//Set Padding & Alignment
@@ -436,7 +338,7 @@ public class MainPage{
 					buttonsSection.setPadding(new Insets(10, 0, 10, 0));
 				
 				//Set up the main layout of the GUI 
-					mainLayout = new VBox(20, header0, changesAlertLabel0, buttonsSection);
+					VBox mainLayout = new VBox(20, header0, changesAlertLabel0, buttonsSection);
 						//Set all of the relevant Labels, Photos, and Buttons into center alignment
 							mainLayout.setPadding(new Insets(10));
 							mainLayout.setAlignment(Pos.CENTER);
@@ -557,7 +459,8 @@ public class MainPage{
 
 			//Create the Scene
 				newLinkFolderPage = new Scene(mainLayout, 1024, 768);
-					newLinkFolderPage.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
+					newLinkFolderPage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+						newLinkFolderPage.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
 
 
 			//Action-Event Handling for the Scene when creating/naming a New LinkFolder
@@ -789,11 +692,6 @@ public class MainPage{
 			//Call the method for creating a new manageEditFolderBox!!
 				CreateNewManageEditFolderBox();
 
-
-			//[Connect the CSS to the Scenes we created]
-				welcomePage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
-				newLinkFolderPage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
-
 		}
 
   //------------------------------------------------------------------------------------------------------------------
@@ -816,6 +714,25 @@ public class MainPage{
 						Label mainHeaderLbl = new Label("Link Manager");
 					//Set the Font of the Label
 							mainHeaderLbl.getStyleClass().add("welcomeHeader");
+
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//	Finish up the Footer links to other content
+
+
+					//About Me - Footer
+						Label aboutMeLink = new Label("About");
+							aboutMeLink.getStyleClass().add("subHeader");
+
+					//Support Me - Footer
+						Label supportMeLink = new Label("Support");
+							supportMeLink.getStyleClass().add("subHeader");
+
+					//Copyright Label - Footer
+						Label copyRightLabel = new Label("© John Bostater 2026. All Rights Reserved");
+							copyRightLabel.getStyleClass().add("subHeader");
 
 				//============================================================================================
 
@@ -848,6 +765,17 @@ public class MainPage{
 					//[Button to go Back to Main Page]
 						Button closeBtn = new Button("Close");
 							closeBtn.getStyleClass().add("exitButton1");
+
+				//============================================================================================
+
+
+				//[Separators]
+				//============================================================================================
+
+					//[Separator (horizontal line)]
+						Separator horizontalLine = new Separator();
+							horizontalLine.setOrientation(Orientation.HORIZONTAL);
+								horizontalLine.getStyleClass().add("horizontalLine0");
 
 				//============================================================================================
 
@@ -905,6 +833,20 @@ public class MainPage{
 					//Go Back (Set all of the global Objects to 'null' and go back)
 						closeBtn.setOnAction(e -> { primeStage.close(); });
 
+
+//[LEFT OFF HERE!!]
+
+					//Footer Links to other Pages
+					//---------------------------------------
+
+						//[About Us]
+							//Code here...
+
+						//[Support]
+							//Code here...
+
+					//---------------------------------------
+
 				//======================================================================================
 
 
@@ -921,10 +863,16 @@ public class MainPage{
 				//[Scene & Alignments]
 				//============================================================================
 
+					//[Footer VBox]
+						VBox footerBox = new VBox(5, horizontalLine, copyRightLabel);
+							footerBox.getStyleClass().add("footerAlign");
+
+
 					//[VBox for ordering buttons, text, etc.]
-						buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, tutorialBtn0, settingsBtn, closeBtn);
+						buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, tutorialBtn0, settingsBtn, closeBtn, footerBox);
 							//Align the vbox elements to be in the center
 								buttonBox.setAlignment(Pos.CENTER);
+
 
 					//Set Scene & it's dimensions
 						mainPage = new Scene(buttonBox, 1024, 768);
@@ -1169,7 +1117,6 @@ public class MainPage{
 							changesAlertLabel.getStyleClass().add("changesAlertLabel");
 
 				//=================================================================
-
 
 				//[Action-Event Handling for Manage & Edit LinkFolder Buttons]
 				//=========================================================================
@@ -1493,40 +1440,6 @@ public class MainPage{
 			public void DeleteLinkFolder(){ linkFolder.ClearLinkFolder(); linkFolder = null; System.gc(); }
 
 
-		//[Welcome Page Load]
-			public void loadWelcomePage() {
-
-				//Ensure the Background color is accurate
-					welcomePage.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
-
-
-				//Set the Scene of the Stage & Display it
-					primeStage.setScene(welcomePage);
-
-//[LEFT OFF HERE!!]
-
-//[TO DO!!]
-//  When a user presses the Maximize window button set the user's settings for 'Fullscreen' to  true  (do this under and action-event handler elsewhere)
-//    Add the action event handler to primaryStage (or primeStage)'s  Maximize window button to write the new value to the user's setting
-//			Have the inverse of this (i.e. a handler for the minimize window button, which will set the user's setting for FullScreen back to:  false)
-//
-//	Make sure the  setMaximized is NOT already set to true also! (this would cause it to NOT be fullScreen)
-//		Only maximize the stage if:  settingsObject.getFullScreenValue()  returns:  true!!
-//
-//	Do this for all of the  [IMPLEMENT SETTINGS CHECK ...]  with:   primeStage.setMaximized(true)  below it
-
-
-//[IMPLEMENT A USER SETTINGS CHECK HERE]
-
-				//Check if the user's has the fullscreen flag activated, if so set the maximized window
-					//primeStage.setMaximized(true);
-
-				//Activate the PrimeStage (only need to do this once unless it is closed {i.e. Tutorials or Settings Window Activated})
-					primeStage.show();
-
-			}
-
-
 		//[Main Page Load]
 			public void LoadMainPage(){
 
@@ -1535,6 +1448,7 @@ public class MainPage{
 
 				//Set the Scene & display it
 					primeStage.setScene(mainPage);
+						primeStage.show();
 
 			}
 
@@ -1670,14 +1584,12 @@ public class MainPage{
 			}
 
 
-//[NEW!!]
 		//Method to set the background color of the scenes
 			public void SetBackgroundColor(String newBackgroundColor){
 
 				//Set background color of the global Scenes
-					welcomePage.getRoot().setStyle( String.format("-fx-background-color: %s", newBackgroundColor) );
-						mainPage.getRoot().setStyle( String.format("-fx-background-color: %s", newBackgroundColor) );
-							newLinkFolderPage.getRoot().setStyle( String.format("-fx-background-color: %s", newBackgroundColor) );
+					mainPage.getRoot().setStyle( String.format("-fx-background-color: %s", newBackgroundColor) );
+						newLinkFolderPage.getRoot().setStyle( String.format("-fx-background-color: %s", newBackgroundColor) );
 
 			}
 

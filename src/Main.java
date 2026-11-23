@@ -74,7 +74,7 @@ public class Main extends Application{
           MainPage driver = new MainPage(primaryStage);
 
         //[Run the program/load the welcome page]
-          driver.loadWelcomePage();
+          driver.LoadMainPage();
 
 
         //Run a Simultaneous thread to request garbage collection every 15 seconds

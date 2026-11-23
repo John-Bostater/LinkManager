@@ -279,7 +279,7 @@ public class Settings{
               backgroundColorDropdown.getItems().addAll( new String[]{
 
                 //Colors
-                  "black", "gray", "orange", "violet"
+                  "black", "saddlebrown", "orange", "violet", "purple"
 
               });
                 //Set the Data point to whatever the user has saved

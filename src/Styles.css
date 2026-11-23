@@ -27,6 +27,22 @@
 }
 
 
+.horizontalLine0{
+
+	-fx-min-width: 750px;
+	-fx-pref-width: 750px;
+	-fx-max-width: 750px;
+
+}
+
+.horizontalLine0 .line{
+
+	-fx-border-color: rgb(95, 95, 95);
+	-fx-border-width: 1px;
+
+}
+
+
 
 /*[Labels]
 *****************************************************************/
@@ -147,6 +163,20 @@
 .buttonAlign{
 
 	-fx-alignment: center;
+
+}
+
+.footerAlign{
+
+	-fx-alignment: center;
+	-fx-translate-y: 50px;
+
+}
+
+.footerAlign0{
+
+	-fx-alignment: center;
+	-fx-translate-y: 30px;
 
 }
 
@@ -787,7 +817,8 @@
 	-fx-font-family: 'Times New Roman';
 	-fx-text-fill: #fafafafa;
 	-fx-background-color: #780606;
-	-fx-translate-x: 210px;
+	-fx-translate-x: 220px;
+	-fx-translate-y: -12px;
 
 }
 

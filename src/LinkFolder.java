@@ -10,7 +10,7 @@
   "LinkFolder(s)"  are just .TXT files containing links that are indexed: 0-n   as well as scheduled days of the week for links to run (should they have it)
 
 
-[Other TO DO(s)]
+[TO DO(s)]
 
  - Find a way to redo staged changes by detecting the user input of:  Ctrl + Y
     (add the 'undo change' to a Redo ArrayList before we remove it from the undoChangesArrayList)
@@ -23,19 +23,10 @@
 
  - Get the 'Pages' concept working, or make this a paid for version of the Application
 
- - TRY and Use [updatedLinksMap] to  unset  (*Staged changes)  when it's length is 0
-    (i.e. an edited link went back to what it was previously, therefore removing it's HashMap entry)
-      {There is a TO DO comment describing this more in detail under the Columns Action-Event Handling}
-    [If this does not work thats okay, just an idea worth trying]
-
  - Allow a user to swap the values of two rows  (the  link  Day(s) of Week,  {linkName too if we have too? might not need to, try without first to see})
-
-
-//[TO DO NEXT!!]
 
  - Clear any Link Names within a LinkFolders  '<LinkFolder>-LinkNames'  either when a user closes a linkFolder or opens a new one?
     (data of non existent links can just pool up is the only concern)
-
 
 */
 
