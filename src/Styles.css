@@ -169,14 +169,7 @@
 .footerAlign{
 
 	-fx-alignment: center;
-	-fx-translate-y: 50px;
-
-}
-
-.footerAlign0{
-
-	-fx-alignment: center;
-	-fx-translate-y: 30px;
+	-fx-translate-y: 60px;
 
 }
 
@@ -643,6 +636,28 @@
 }
 
 .continueButton0:focused{
+
+	-fx-background-color: #00b300;
+
+}
+
+.continueButton1{
+
+	-fx-font-size: 20px;
+	-fx-font-weight: bold;
+	-fx-font-family: 'Times New Roman';
+	-fx-text-fill: #fafafafa;
+	-fx-background-color: #008000;
+
+}
+
+.continueButton1:hover{
+
+	-fx-background-color: #00b300;
+
+}
+
+.continueButton1:focused{
 
 	-fx-background-color: #00b300;
 

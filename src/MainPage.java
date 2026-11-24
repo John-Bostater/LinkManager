@@ -742,7 +742,7 @@ public class MainPage{
 
 					//[Button for Creating a new Link Folder]
 						Button createLinkFolderBtn = new Button("Create a new Link Folder");
-							createLinkFolderBtn.getStyleClass().add("regularButton");
+							createLinkFolderBtn.getStyleClass().add("continueButton1");
 
 					//[Button For Directing to Link Folder Manager Page]
 						Button manageLinkFoldersBtn = new Button("Manage & edit Link Folder(s)");
