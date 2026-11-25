@@ -91,7 +91,7 @@ tar -a -c -f "Release.zip" -C "executables" "Install.exe" -C "..\src" "Uninstall
 
 REM [Clear old Zips & Dirs]
 del /Q "LinkManager.zip" & rmdir /S /Q "LinkManager"
-
+del /Q "info\\README.md"
 
 REM Clear/Remove the [bin] directory (temp)
 rmdir /s /q bin

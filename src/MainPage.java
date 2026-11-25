@@ -701,7 +701,7 @@ public class MainPage{
 				//Return case
 					if(mainPage != null){ return; }
 
-//[NEW!!]
+
 				//Leading path for loading footer links
 					String footerLinkLead = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\info", System.getProperty("user.name"));
 
@@ -823,28 +823,30 @@ public class MainPage{
 //[LEFT OFF HERE!!]
 
 //[TO DO!!]
-//	Edit Links as necessary
-//		[NEW IDEA]:  Use paths to the .md files that you store locally (package up the .md(s) in  finalCompile )
+//	Figure out what you wanna do here, either Local File Path or WebLinks  (just doing weblinks for now, maybe just do a settings check here)
 
 					//Footer Links to other Pages
 					//-----------------------------------------------------------------------------------------------
 
 						//[About]
-							aboutLink.setOnMouseClicked(e -> { OpenLink( String.format(footerLinkLead + "\\" + "README.md") ); });
+//[Local Path Link]
+//							aboutLink.setOnMouseClicked(e -> { OpenLink( String.format(footerLinkLead + "\\" + "README.md") ); });
 //[WebLink]
-//							aboutLink.setOnMouseClicked(e -> { OpenLink("https://github.com/John-Bostater/LinkManager/blob/main/README.md"); });
+							aboutLink.setOnMouseClicked(e -> { OpenLink("https://github.com/John-Bostater/LinkManager/blob/main/README.md"); });
 
 
 						//[Privacy]
-							privacyLink.setOnMouseClicked(e -> { OpenLink( String.format(footerLinkLead + "\\" + "PrivacyPolicy.md") ); });
+//[Local Path Link]
+//							privacyLink.setOnMouseClicked(e -> { OpenLink( String.format(footerLinkLead + "\\" + "PrivacyPolicy.md") ); });
 //[WebLink]
-//							privacyLink.setOnMouseClicked(e -> { OpenLink("https://github.com/John-Bostater/LinkManager/blob/main/PrivacyPolicy.md"); });
+							privacyLink.setOnMouseClicked(e -> { OpenLink("https://github.com/John-Bostater/LinkManager/blob/main/info/PrivacyPolicy.md"); });
 
 
 						//[Accessibility]
-							accessibilityLink.setOnMouseClicked(e -> { OpenLink( String.format(footerLinkLead + "\\" + "Keybinds.md") ); });
+//[Local Path Link]
+//							accessibilityLink.setOnMouseClicked(e -> { OpenLink( String.format(footerLinkLead + "\\" + "Keybinds.md") ); });
 //[WebLink]
-//							accessibilityLink.setOnMouseClicked(e -> { OpenLink("https://github.com/John-Bostater/LinkManager/blob/main/Keybinds.md"); });
+							accessibilityLink.setOnMouseClicked(e -> { OpenLink("https://github.com/John-Bostater/LinkManager/blob/main/info/Keybinds.md"); });
 
 					//-----------------------------------------------------------------------------------------------
 

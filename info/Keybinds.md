@@ -1,3 +1,6 @@
+# **Keybinds** <br>
+
+
 ## *Main Page*
 
 **[ESCAPE]**: &nbsp; Leave the Page
