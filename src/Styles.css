@@ -169,7 +169,7 @@
 .footerAlign{
 
 	-fx-alignment: center;
-	-fx-translate-y: 60px;
+	-fx-translate-y: 80px;
 
 }
 
@@ -465,7 +465,6 @@
 	-fx-background-color: transparent;
 
 }
-
 
 .footerLink:hover{
 

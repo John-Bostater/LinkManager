@@ -32,8 +32,9 @@ REM Change Directory to src
 cd src
 
 
-REM Copy the updated styles sheet to the bin folder
+REM Copy the updated styles sheet & README to their respective folders
 copy Styles.css ..\bin\Styles.css >nul
+copy ..\README.md ..\info\README.md >nul
 
 
 REM Create Class(s)/Object(s) of specified .java file(s), place into [bin] of LinkManager
@@ -50,9 +51,11 @@ if not exist data mkdir data
 REM Compile Java source files
 javac --module-path "C:\Users\%USERNAME%\Downloads\javafx-sdk-22.0.1\lib" --add-modules javafx.controls,javafx.fxml,javafx.media -d bin src\*.java
 
+
 REM Create the application JAR
 if not exist dist mkdir dist
 jar --create --file dist\LinkManager.jar --main-class=Main -C bin .
+
 
 REM Create a self-contained Java runtime with JavaFX modules
 jlink ^
@@ -71,12 +74,12 @@ jpackage ^
  --runtime-image runtime
 
 
-
 REM [Copy Files & Folders to Program Dir]
 xcopy executables LinkManager\executables /E /I >nul
 xcopy dist LinkManager\dist /E /I >nul
 xcopy data LinkManager\data /E /I >nul
 xcopy tutorials LinkManager\tutorials /E /I >nul
+xcopy info LinkManager\info /E /I >nul
 mkdir LinkManager\LinkFolders >nul
 
 

@@ -662,11 +662,6 @@ public class MainPage{
 									//Set the pages to null (LinkFolder successfully opened)
 										DeleteManageEditFolderBox();
 
-
-//[IMPLEMENT A USER SETTINGS CHECK HERE]
-									//Delete backup LinkFolders
-										//DeleteBackupLinkFolders();
-
 								}
 
 						});
@@ -706,6 +701,10 @@ public class MainPage{
 				//Return case
 					if(mainPage != null){ return; }
 
+//[NEW!!]
+				//Leading path for loading footer links
+					String footerLinkLead = String.format("C:\\Users\\%s\\AppData\\Local\\LinkManager\\info", System.getProperty("user.name"));
+
 
 				//[Labels]
 				//============================================================================================
@@ -714,7 +713,6 @@ public class MainPage{
 						Label mainHeaderLbl = new Label("Link Manager");
 							mainHeaderLbl.getStyleClass().add("welcomeHeader");
 
-//[NEW!!]
 					//About
 						Label aboutLink = new Label("About");
 							aboutLink.getStyleClass().add("footerLink");
@@ -738,25 +736,19 @@ public class MainPage{
 				//[Buttons]
 				//============================================================================================
 
-					//[Button for Creating a new Link Folder]
+					//[Creating a new Link Folder]
 						Button createLinkFolderBtn = new Button("Create a new Link Folder");
 							createLinkFolderBtn.getStyleClass().add("continueButton1");
 
-					//[Button For Directing to Link Folder Manager Page]
-						Button manageLinkFoldersBtn = new Button("Manage & edit Link Folder(s)");
+					//[Directing to Link Folder Manager Page]
+						Button manageLinkFoldersBtn = new Button("Manage & Edit Link Folder(s)");
 							manageLinkFoldersBtn.getStyleClass().add("regularButton");
 
-					//[Button For More Tutorials/More Information]
+					//[Tutorials/More Information]
 						Button tutorialBtn0 = new Button("Tutorials");
 							tutorialBtn0.getStyleClass().add("regularButton");
 
-//[TO DO!!]
-//	Put a button here to display information & links to myself & my work! '
-//		(or maybe do a link/Label @ the bottom of the page that will display such	)
-
-
-					//[Button for Settings]
-						//	Always start program on a certain page, dark/light mode, stuff like that
+					//[Settings]
 						Button settingsBtn = new Button("Settings");
 							settingsBtn.getStyleClass().add("regularButton");
 
@@ -816,10 +808,6 @@ public class MainPage{
 						});
 
 
-//[IMPLEMENT A USER SETTINGS CHECK HERE]
-//	Have a settings check to see if the user would like to keep the mainpage(s) window open  (i.e. letting the user decide if they would like  primeStage.close() to fire or not)
-//		This way the user would be able to follow along with the tutorial 
-
 					//[Tutorials]
 						tutorialBtn0.setOnAction(e -> { if(tutorialsObject != null){ return; }  tutorialsObject = new Tutorials(primeStage, this, settingsObject); primeStage.close(); tutorialsObject.DisplayTutorialsWindow(); });
 
@@ -835,21 +823,30 @@ public class MainPage{
 //[LEFT OFF HERE!!]
 
 //[TO DO!!]
-//	Use WindowlessRun.exe to open weblinks to the relevant pages
+//	Edit Links as necessary
+//		[NEW IDEA]:  Use paths to the .md files that you store locally (package up the .md(s) in  finalCompile )
 
 					//Footer Links to other Pages
-					//---------------------------------------
+					//-----------------------------------------------------------------------------------------------
 
 						//[About]
-							//Code here...
+							aboutLink.setOnMouseClicked(e -> { OpenLink( String.format(footerLinkLead + "\\" + "README.md") ); });
+//[WebLink]
+//							aboutLink.setOnMouseClicked(e -> { OpenLink("https://github.com/John-Bostater/LinkManager/blob/main/README.md"); });
+
 
 						//[Privacy]
-							//Code here...
+							privacyLink.setOnMouseClicked(e -> { OpenLink( String.format(footerLinkLead + "\\" + "PrivacyPolicy.md") ); });
+//[WebLink]
+//							privacyLink.setOnMouseClicked(e -> { OpenLink("https://github.com/John-Bostater/LinkManager/blob/main/PrivacyPolicy.md"); });
+
 
 						//[Accessibility]
-							//Code here...
+							accessibilityLink.setOnMouseClicked(e -> { OpenLink( String.format(footerLinkLead + "\\" + "Keybinds.md") ); });
+//[WebLink]
+//							accessibilityLink.setOnMouseClicked(e -> { OpenLink("https://github.com/John-Bostater/LinkManager/blob/main/Keybinds.md"); });
 
-					//---------------------------------------
+					//-----------------------------------------------------------------------------------------------
 
 				//======================================================================================
 
@@ -867,8 +864,6 @@ public class MainPage{
 				//[Scene & Alignments]
 				//============================================================================
 
-
-//[NEW!!]
 					//[HBox to Align the Footer Items]
 						HBox footerItemAlign = new HBox(260, copyRightLabel, new HBox(10, aboutLink, privacyLink, accessibilityLink));
 							footerItemAlign.getStyleClass().add("buttonAlign");
@@ -1602,6 +1597,23 @@ public class MainPage{
 						newLinkFolderPage.getRoot().setStyle( String.format("-fx-background-color: %s", newBackgroundColor) );
 
 			}
+
+
+    //Open Link
+      private void OpenLink(String givenLink){
+
+        //Open the Link the user has double Clicked
+          try{
+
+            //[PRE-RELEASE RUN]
+              String consoleLessCommand = new String( new ProcessBuilder("..\\executables\\WindowlessRun.exe", givenLink, "N").start().getInputStream().readAllBytes() );
+
+          }
+
+        //Catch any errors with the process attempt
+          catch(Exception error0){ System.out.println("Error trying to open a link: " + error0); }
+
+      }
 
 	//------------------------------------------------------------------------------------------------------------------
 
