@@ -1,7 +1,10 @@
 # **LinkManager**
+
 **[Windows OS only]** <br> <br>
 This Application will allow a user to manage website & local app link(s) by saving them to 'LinkFolders' where they can be quickly opened via shortcuts on the user's Desktop.
 (Any Weblinks opened will use the user's default browser set through Windows)
+
+[**Privacy Statement**](PrivacyPolicy.md)
 
 <br>
 
@@ -20,7 +23,7 @@ The Desktop application will allow users to:
 
 - Runs Completely **Locally** no connected services & therefore no network usage.
 
-- Keyboard Shortcuts: &nbsp; [Keybinds.md](Keybinds.md)
+- [**Keyboard Shortcuts**](Keybinds.md)
 
 <br>
 
@@ -46,9 +49,9 @@ The Desktop application will allow users to:
 
 ## **How to Uninstall the Application**
 
-### **After Installing Release.zip & Extracting**
-Save **Uninstall.bat** somewhere before you delete the holding Directory(s) of the program [Release] & [Release.zip] <br>
-This will Automatically uninstall the LinkFolder program & have the batch script delete itself at the same time (zero-trace)
+### *After Installing Release.zip & Extracting*
+&nbsp; &nbsp; Save **Uninstall.bat** somewhere before you delete the holding Directory(s) of the program [Release] & [Release.zip] <br>
+&nbsp; &nbsp; This will Automatically uninstall the LinkFolder program & have the batch script delete itself at the same time (zero-trace)
 
 <br>
 

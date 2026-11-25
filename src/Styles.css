@@ -456,6 +456,28 @@
 
 }
 
+.footerLink{
+
+	-fx-font-size: 16px;
+	-fx-text-fill: gray;
+	-fx-font-family: 'Times New Roman';
+	-fx-underline: true;
+	-fx-background-color: transparent;
+
+}
+
+
+.footerLink:hover{
+
+	-fx-font-size: 16px;
+	-fx-text-fill: white;
+	-fx-font-family: 'Times New Roman';
+	-fx-underline: true;
+	-fx-background-color: transparent;
+
+}
+
+
 .temporarilyUnavailable{
 
 	-fx-font-size: 16px;

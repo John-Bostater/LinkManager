@@ -712,23 +712,21 @@ public class MainPage{
 
 					//[Main Header Label]
 						Label mainHeaderLbl = new Label("Link Manager");
-					//Set the Font of the Label
 							mainHeaderLbl.getStyleClass().add("welcomeHeader");
 
+//[NEW!!]
+					//About
+						Label aboutLink = new Label("About");
+							aboutLink.getStyleClass().add("footerLink");
 
-//[LEFT OFF HERE!!]
+					//Privacy
+						Label privacyLink = new Label("Privacy");
+							privacyLink.getStyleClass().add("footerLink");
 
-//[TO DO!!]
-//	Finish up the Footer links to other content
+					//Accessibility
+						Label accessibilityLink = new Label("Accessibility");
+							accessibilityLink.getStyleClass().add("footerLink");
 
-
-					//About Me - Footer
-						Label aboutMeLink = new Label("About");
-							aboutMeLink.getStyleClass().add("subHeader");
-
-					//Support Me - Footer
-						Label supportMeLink = new Label("Support");
-							supportMeLink.getStyleClass().add("subHeader");
 
 					//Copyright Label - Footer
 						Label copyRightLabel = new Label("© John Bostater 2026. All Rights Reserved");
@@ -836,13 +834,19 @@ public class MainPage{
 
 //[LEFT OFF HERE!!]
 
+//[TO DO!!]
+//	Use WindowlessRun.exe to open weblinks to the relevant pages
+
 					//Footer Links to other Pages
 					//---------------------------------------
 
-						//[About Us]
+						//[About]
 							//Code here...
 
-						//[Support]
+						//[Privacy]
+							//Code here...
+
+						//[Accessibility]
 							//Code here...
 
 					//---------------------------------------
@@ -863,8 +867,14 @@ public class MainPage{
 				//[Scene & Alignments]
 				//============================================================================
 
+
+//[NEW!!]
+					//[HBox to Align the Footer Items]
+						HBox footerItemAlign = new HBox(260, copyRightLabel, new HBox(10, aboutLink, privacyLink, accessibilityLink));
+							footerItemAlign.getStyleClass().add("buttonAlign");
+
 					//[Footer VBox]
-						VBox footerBox = new VBox(5, horizontalLine, copyRightLabel);
+						VBox footerBox = new VBox(5, horizontalLine, footerItemAlign);
 							footerBox.getStyleClass().add("footerAlign");
 
 
