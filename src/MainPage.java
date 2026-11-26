@@ -36,8 +36,6 @@
 
  - Add dynamic window scaling support to the program (do an  if-else branch when creating scenes? (helps us define 1024,768) we will NOT define this if the user either has the fullscreen setting active or the )
 
- - Include footers for links to support pages (personal website on github, github account, venmo? stuff like that!!)
-
 */
 
 
@@ -416,7 +414,7 @@ public class MainPage{
 
 								//Append some strings containing links to the file to mimic links
 									Files.writeString(Path.of(linkFolderPath), "https://www.youtube.com\tTue/Wed\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-									Files.writeString(Path.of(linkFolderPath), "https://www.google.com\tEveryday\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+										Files.writeString(Path.of(linkFolderPath), "https://www.google.com\tEveryday\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 
 
 								//Increment the counter for the number of files
@@ -712,9 +710,10 @@ public class MainPage{
 					//[Main Header Label]
 						Label mainHeaderLbl = new Label("Link Manager");
 							mainHeaderLbl.getStyleClass().add("welcomeHeader");
+								mainHeaderLbl.setPadding(new Insets(5));
 
 					//About
-						Label aboutLink = new Label("About");
+						Label aboutLink = new Label("About Me");
 							aboutLink.getStyleClass().add("footerLink");
 
 					//Privacy
@@ -741,7 +740,7 @@ public class MainPage{
 							createLinkFolderBtn.getStyleClass().add("continueButton1");
 
 					//[Directing to Link Folder Manager Page]
-						Button manageLinkFoldersBtn = new Button("Manage & Edit Link Folder(s)");
+						Button manageLinkFoldersBtn = new Button("Manage & Edit LinkFolders");
 							manageLinkFoldersBtn.getStyleClass().add("regularButton");
 
 					//[Tutorials/More Information]
@@ -832,7 +831,7 @@ public class MainPage{
 //[Local Path Link]
 //							aboutLink.setOnMouseClicked(e -> { OpenLink( String.format(footerLinkLead + "\\" + "README.md") ); });
 //[WebLink]
-							aboutLink.setOnMouseClicked(e -> { OpenLink("https://github.com/John-Bostater/LinkManager/blob/main/README.md"); });
+							aboutLink.setOnMouseClicked(e -> { OpenLink("https://john-bostater.github.io/John_Bostater/"); });
 
 
 						//[Privacy]
@@ -867,7 +866,7 @@ public class MainPage{
 				//============================================================================
 
 					//[HBox to Align the Footer Items]
-						HBox footerItemAlign = new HBox(260, copyRightLabel, new HBox(10, aboutLink, privacyLink, accessibilityLink));
+						HBox footerItemAlign = new HBox(245, copyRightLabel, new HBox(10, aboutLink, privacyLink, accessibilityLink));
 							footerItemAlign.getStyleClass().add("buttonAlign");
 
 					//[Footer VBox]
@@ -1479,8 +1478,6 @@ public class MainPage{
 
 			}
 
-
-//[METHOD WE WILL DO A SETTINGS CHECK ON]
 
 	  //Method that will delete the 'Backup of Deleted LinkFolders'
 	  //  Will execute once the user either Exits  the [Manage & Edit LinkFolders]  Scene via [Exit] or Opening a [LinkFolder]: button & double-click

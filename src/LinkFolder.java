@@ -4,7 +4,6 @@
 [Creation Date]: 7/6/26
 
 [Description]:
-
   Object representing both the page for & a single: "LinkFolder"
   Here users can add links, remove them, or schedule times/days that certain links will open when opening All links within a folder
   "LinkFolder(s)"  are just .TXT files containing links that are indexed: 0-n   as well as scheduled days of the week for links to run (should they have it)
@@ -14,9 +13,6 @@
 
  - Find a way to redo staged changes by detecting the user input of:  Ctrl + Y
     (add the 'undo change' to a Redo ArrayList before we remove it from the undoChangesArrayList)
-
- - Create a button that will open all links in the LinkFolder
-    (regardless of date, maybe have a setting that will decide that? if a user would like to have it comply to dates or not)
 
  - When saving via the Save Button in the "Unsaved Changes"/Secondary Save/Cancel Window Page/Scene create a temporary text displaying "Successfully Saved" to notify user's
     (Do this since there is no confirmation text currently displayed which could lead users to believe their save was unsuccessful (or they missclicked))

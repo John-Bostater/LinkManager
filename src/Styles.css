@@ -473,6 +473,7 @@
 	-fx-font-family: 'Times New Roman';
 	-fx-underline: true;
 	-fx-background-color: transparent;
+	-fx-cursor: hand;
 
 }
 
@@ -517,6 +518,7 @@
 .regularButton:hover{
 
 	-fx-background-color: #3e9bff;
+	-fx-cursor: hand;
 
 }
 
@@ -540,6 +542,7 @@
 .regularButton0:hover{
 
 	-fx-background-color: #3e9bff;
+	-fx-cursor: hand;
 
 }
 
@@ -563,6 +566,7 @@
 .regularButton1:hover{
 
 	-fx-background-color: #3e9bff;
+	-fx-cursor: hand;
 
 }
 
@@ -586,6 +590,7 @@
 .regularButton2:hover{
 
 	-fx-background-color: #3e9bff;
+	-fx-cursor: hand;
 
 }
 
@@ -609,6 +614,7 @@
 .undoButton:hover{
 
 	-fx-background-color: lightgray;
+	-fx-cursor: hand;
 
 }
 
@@ -631,6 +637,7 @@
 .continueButton:hover{
 
 	-fx-background-color: #00b300;
+	-fx-cursor: hand;
 
 }
 
@@ -653,6 +660,7 @@
 .continueButton0:hover{
 
 	-fx-background-color: #00b300;
+	-fx-cursor: hand;
 
 }
 
@@ -675,6 +683,7 @@
 .continueButton1:hover{
 
 	-fx-background-color: #00b300;
+	-fx-cursor: hand;
 
 }
 
@@ -696,6 +705,7 @@
 .playVideoButton:hover{
 
 	-fx-background-color: #00b300;
+	-fx-cursor: hand;
 
 }
 
@@ -717,6 +727,7 @@
 .muteVideoButton:hover{
 
 	-fx-background-color: lightgray;
+	-fx-cursor: hand;
 
 }
 
@@ -740,6 +751,7 @@
 .secondarySaveButton:hover{
 
 	-fx-background-color: #00b300;
+	-fx-cursor: hand;
 
 }
 
@@ -765,6 +777,7 @@
 .exitButton:hover{
 
 	-fx-background-color: #a50d0d;
+	-fx-cursor: hand;
 
 }
 
@@ -789,6 +802,7 @@
 .exitButton0:hover{
 
 	-fx-background-color: #a50d0d;
+	-fx-cursor: hand;
 
 }
 
@@ -813,6 +827,7 @@
 .exitButton1:hover{
 
 	-fx-background-color: #a50d0d;
+	-fx-cursor: hand;
 
 }
 
@@ -836,6 +851,7 @@
 .exitButton2:hover{
 
 	-fx-background-color: #a50d0d;
+	-fx-cursor: hand;
 
 }
 
@@ -861,6 +877,7 @@
 .exitButton3:hover{
 
 	-fx-background-color: #a50d0d;
+	-fx-cursor: hand;
 
 }
 
@@ -886,6 +903,7 @@
 .exitButton5:hover{
 
 	-fx-background-color: #a50d0d;
+	-fx-cursor: hand;
 
 }
 
@@ -909,6 +927,7 @@
 .cancelButton:hover{
 
 	-fx-background-color: #a50d0d;
+	-fx-cursor: hand;
 
 }
 
@@ -933,6 +952,7 @@
 .cancelButton0:hover{
 
 	-fx-background-color: lightgray;
+	-fx-cursor: hand;
 
 }
 

@@ -8,18 +8,13 @@
   Driver of the program.  {JavaFX - 22.0.1}
 
 
-[TO DO!!]
-
- - Run the welcome page for the users first time running the program
-    (include a tutorial in this?)
+[TO DO]
 
  - Have a function that will check if there is a new version released on github & inform the user to update if so?
     (think of how that one Steam Mod was able to inform you of a new release version on github)
 
- - Include footers for links to support pages (personal website on github, github account, venmo? stuff like that!!)
 
-
-[TO DO!! (Test out/implement when ready, this could be a pain)]
+[TEST OUT/IMPLEMENT when ready, this could be a pain lol]
 
  ~ Create a program flow that will allow/prompt users to install updated versions/releases of this software:  LinkManager.exe
 
