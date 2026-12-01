@@ -19,11 +19,6 @@
 
  - Get the 'Pages' concept working, or make this a paid for version of the Application
 
- - Allow a user to swap the values of two rows  (the  link  Day(s) of Week,  {linkName too if we have too? might not need to, try without first to see})
-
- - Clear any Link Names within a LinkFolders  '<LinkFolder>-LinkNames'  either when a user closes a linkFolder or opens a new one?
-    (data of non existent links can just pool up is the only concern)
-
 */
 
 

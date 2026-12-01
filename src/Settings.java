@@ -15,12 +15,7 @@
 
 [TO DO(S)]
 
- - Implement a settings page where the user can choose to NOT have back-up LinkFolders clear themselves when the program ends. 
-    (that way if the program crashes they can get their data back)
-
- - Have a Checkbox whether the user would like settings to auto-save everytime a change is made (off by default)
-
- - Change the Font & Colors of buttons & headers? (debating implementing this one)
+ - Change the font of headers & certain text to prevent it from disappearing depending on the background color the user chooses.
 
 */
 
