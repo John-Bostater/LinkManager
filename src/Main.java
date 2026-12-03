@@ -45,7 +45,7 @@
 */
 
 
-//[Libraries]
+//[Packages]
 //------------------------------------
 import javafx.application.Application;
 import javafx.stage.Stage;

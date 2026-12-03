@@ -36,10 +36,12 @@
 
  - Add dynamic window scaling support to the program (do an  if-else branch when creating scenes? (helps us define 1024,768) we will NOT define this if the user either has the fullscreen setting active or the )
 
+ - Allow user's to navigate linkFolderSpreadSheets via their mouse's scrollwheel!!
+
 */
 
 
-//[Libraries]
+//[Packages]
 //--------------------------------------
 import javafx.scene.control.*;
 import javafx.scene.layout.*;

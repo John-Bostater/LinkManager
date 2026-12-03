@@ -14,10 +14,33 @@
   This code was provided once as a reference then edited, adapted, & organized to my specifications for quick referencing & debugging.
     [OpenAI ChatGPT (GPT-6), October 2026.]
 
+
+[TO DO]:
+
+ - Shoot tutorial videos! (part by part)
+
+  {PARTS}
+
+    ~ What is LinkManager (TLDR tutorial)
+
+    ~ How to create a new LinkFolder
+
+    ~ Managing a LinkFolder (adding links to websites, desktop & other app shortcuts {i.e. copying & pasting via 'Copy as Path' on .exe(s) & .lnk(s)}, stuff like that)
+
+
+  {Video Idea/Editing}
+
+    ~ Each Part will start with a black title screen that has fade in text saying what section it is, the black will then fade away relativelt quickly as the tutorial begins
+
+ - HAVE A DROPDOWN MENU OF TIMESTAMPS / TITLES of the video(s) various sub-sections: 'What is LinkManager' 'What is a LinkFolder' 'Creating a new linkfolder', etc.
+    when a user select a video the video will skip to the beginning of said tutorial.
+
+ - Create a button that will allow user's to refresh videos (if they become super laggy/choppy somehow)
+
 */
 
 
-//[Libraries]
+//[Packages]
 //---------------------------------------
 import javafx.scene.control.*;
 import javafx.scene.layout.*;

@@ -20,7 +20,7 @@
 */
 
 
-//[Libraries]
+//[Packages]
 //--------------------------------------
 import javafx.scene.control.*;
 import javafx.scene.layout.*;

@@ -19,10 +19,18 @@
 
  - Get the 'Pages' concept working, or make this a paid for version of the Application
 
+ - Allow user's to navigate linkFolderSpreadSheets via their mouse's scrollwheel!!
+
+
+{In-Progress}
+
+ - Fix the flash whenever a user saves staged changes (if you can) im not sure what scenario is exactly causing it lol
+    (just that it happens when the  css layout is being reapplied to the linkFolderSpreadsheet, the reason that's there is to remember the users selected row)
+
 */
 
 
-//[Libraries]
+//[Packages]
 //-------------------------------------------------
 import javafx.scene.control.*;
 import java.util.*;
@@ -1737,7 +1745,16 @@ public class LinkFolder{
                   //Clear the contents of the undoLinesLinkFolderFileArray (if they exist)
                     undoLinesLinkFolderFileArray.clear();
 
-                  //Clear & RePopulate the linkFolderSpreadSheet
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  Stress test the program  WITHOUT  the Code below (keep commented out while testing)
+
+//[Unecessary?]
+/*
+  
+                //Clear & RePopulate the linkFolderSpreadSheet
                     linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet();
 
                   //Allow JavaFX to process the updated TableView
@@ -1753,6 +1770,11 @@ public class LinkFolder{
 
                     });
 
+                  //Refresh the SpreadSheet (sometimes creates a phantom selection)
+                    linkFolderSpreadSheet.refresh();
+
+//*/
+
 
                   //Clear the TextBox for adding a new link
                     addLinkToLinkFolderTxt.clear();
@@ -1760,10 +1782,6 @@ public class LinkFolder{
 
                   //Remove any existing items from the HBox: inputFieldBox
                     if(inputFieldBox.getChildren().size() > 0){ inputFieldBox.getChildren().remove(0); }
-
-
-                  //Refresh the SpreadSheet (sometimes creates a phantom selection)
-                    linkFolderSpreadSheet.refresh();
 
                   //Update Link Editability status
                     editableStatusLabel.setText("Off");
