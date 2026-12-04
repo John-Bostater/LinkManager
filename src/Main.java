@@ -10,17 +10,19 @@
 
 [TO DO]:
 
- {CURRENT TO DO!!}
+ - Have a function that will check if there is a new version released on github & inform the user to update if so?
+    (think of how that one Steam Mod was able to inform you of a new release version on github)
+
+
+{CURRENT TO DO!!}
  -----------------------------------------------------------------------------------------------
   - Record Tutorials, check license stuff & other legal info and then make LinkManager public! 
     (will focus on making it perfect later, want to move onto other projects for now)
  -----------------------------------------------------------------------------------------------
 
- - Have a function that will check if there is a new version released on github & inform the user to update if so?
-    (think of how that one Steam Mod was able to inform you of a new release version on github)
 
-
-[TEST OUT/IMPLEMENT when ready, this could be a pain lol]:
+{TEST OUT/IMPLEMENT when ready}:
+  This could be a pain lol
 
  ~ Create a program flow that will allow/prompt users to install updated versions/releases of this software:  LinkManager.exe
 

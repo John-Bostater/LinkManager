@@ -821,7 +821,6 @@ public class MainPage{
 						closeBtn.setOnAction(e -> { primeStage.close(); });
 
 
-//[LEFT OFF HERE!!]
 
 //[TO DO!!]
 //	Figure out what you wanna do here, either Local File Path or WebLinks  (just doing weblinks for now, maybe just do a settings check here)

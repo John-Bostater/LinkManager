@@ -21,6 +21,9 @@
 
  - Allow user's to navigate linkFolderSpreadSheets via their mouse's scrollwheel!!
 
+ - Fix the bug where a user deletes all Links in the spreadsheet, then adds multiple new links, naviagates to them via the down or up arrow key & then tries to mark another link for deletion
+    it will return a null exception pointer error somehow? (this happens ONLY when the user is using their keyboard for everything & regardless if the user saves after each new change too)
+
 
 {In-Progress}
 
@@ -1746,10 +1749,11 @@ public class LinkFolder{
                     undoLinesLinkFolderFileArray.clear();
 
 
-//[LEFT OFF HERE!!]
-
 //[TO DO!!]
 //  Stress test the program  WITHOUT  the Code below (keep commented out while testing)
+//
+//[UPDATE: 12/3/26]
+//  Tested it a bit & no issues so far, keep an eye on the save button just in case, but I should be good to remove 
 
 //[Unecessary?]
 /*
