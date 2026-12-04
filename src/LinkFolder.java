@@ -19,8 +19,6 @@
 
  - Get the 'Pages' concept working, or make this a paid for version of the Application
 
- - Allow user's to navigate linkFolderSpreadSheets via their mouse's scrollwheel!!
-
 */
 
 
@@ -32,6 +30,7 @@ import javafx.scene.*;
 import javafx.scene.layout.*;
 import javafx.scene.Scene;
 import javafx.scene.Node;
+import javafx.scene.input.ScrollEvent;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -1077,8 +1076,8 @@ public class LinkFolder{
                 LinkNameUpdate();
 
 
-//[LEFT OFF HERE!!]
-//  Fixed up some bugs here, keep an eye on this area
+              //[NOTE!!]
+              //  Fixed up some bugs here, but I could have introduced some new ones so keep an eye on this area for now
 
               //LinkFolderSpreadSheet is empty, set rowSelectedToOpen to -1  & clear & refresh the spreadsheet
                 if(linkFolderSpreadSheet.getItems().size() == 0){ linkFolderSpreadSheet = null; CreateNewSpreadSheet(); finalAlignment.getChildren().set(4, linkFolderSpreadSheet); linkFolderSpreadSheet.refresh(); }
@@ -1634,6 +1633,7 @@ public class LinkFolder{
 
         //[Action-Event Handling for the Scene]
         //  Can listen for keys entered by the user (any item, button, textArea, etc. being selected doesn't disrupt the key listener)
+        //    Will also listen for the user's mousewheel & adjust the user's selection within the Spreadsheet accordingly
         //==============================================================================================================================
 
           //[General Key-Listener for the entire scene]
@@ -1847,6 +1847,8 @@ public class LinkFolder{
 
                 }
 
+
+//[NEW!!]
               //[Up Arrow Key]
                 if(keyPressed.getCode() == KeyCode.UP && !userFocusedOnLink){
 
@@ -1857,23 +1859,16 @@ public class LinkFolder{
                       ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(1)).getChildren().get(3)).isFocused())
                     ){ return; }
 
+                  //Else, traverse up the spreadsheet
+                    else{
 
-                  //Increment the selected row
-                    if(rowSelectedToOpen > 0){ rowSelectedToOpen--; }
+                      //Unfocus buttons if any in focus
+                        if(ButtonInFocus()){ linkFolderScene.getRoot().requestFocus(); }
 
-                  //Else if, the row has not been set yet, default to 0
-                    else if(rowSelectedToOpen == -1){ rowSelectedToOpen = 0; }
+                      //Call upon our method
+                        TraverseUpSpreadsheet();
 
-                  //Else, set back to 0 (there is overflow)
-                    else{ rowSelectedToOpen = (short)(linkFolderSpreadSheet.getItems().size()-1); }
-
-
-                  //Unfocus buttons if any in focus
-                    if(ButtonInFocus()){ linkFolderScene.getRoot().requestFocus(); }
-
-
-                  //Call the method for highlighting the row accordingly
-                    HighlightSpreadSheetRow();
+                    }
 
                 }
 
@@ -1887,16 +1882,11 @@ public class LinkFolder{
                       ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(3)).isFocused())
                     ){ return; }
 
-                  //Increment the selected row
-                    if(rowSelectedToOpen+1 < (short)linkFolderSpreadSheet.getItems().size()){ rowSelectedToOpen++; }
+                  //Else, traverse down the spreadsheet
+                    else{ TraverseDownSpreadsheet(); }
 
-                  //Else, set back to 0 (there is overflow)
-                    else{ rowSelectedToOpen = 0; }
-
-
-                  //Call the method for highlighting the row accordingly
-                    HighlightSpreadSheetRow();
                 }
+
 
               //[Enter Key]: Edit Link Text
                 else if(!keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1 && inputFieldBox.getChildrenUnmodifiable().size() == 0 && !ButtonInFocus()){
@@ -1987,6 +1977,26 @@ public class LinkFolder{
                 }
 
               //Else, do nothing
+
+            });
+
+
+//[NEW!!]
+          //Mouse-Scrollwheel handling
+            linkFolderSpreadSheet.addEventFilter(ScrollEvent.SCROLL, e -> {
+
+              //[DEBUG!!]
+                System.out.println("User is using the scrollwheel!");
+
+              //Get the y position of the scroll wheel (since it moves in & up n down motion along the y axis)
+                double mouseWheelScrollValue =  e.getDeltaY();
+
+
+              //[Scrolling UP]
+                if(mouseWheelScrollValue > 0 && !userFocusedOnLink){ TraverseUpSpreadsheet(); }
+
+              //[Scrolling DOWN]
+                else if(mouseWheelScrollValue < 0 && !userFocusedOnLink){ TraverseDownSpreadsheet(); }
 
             });
 
@@ -2856,8 +2866,6 @@ public class LinkFolder{
       }
 
 
-//[NEW!!]
-
     //Method to define a new LinkFolderSpreadsheet
       private void CreateNewSpreadSheet(){
 
@@ -3397,6 +3405,42 @@ public class LinkFolder{
 
         //Get rid of default Row selection color
           linkFolderSpreadSheet.setSelectionModel(null);
+
+      }
+
+
+//[NEW!!]
+    //Method for handling the operation of traversing UP using the keyboard or mouse-scrollwheel
+      private void TraverseUpSpreadsheet(){
+
+        //Increment the selected row
+          if(rowSelectedToOpen > 0){ rowSelectedToOpen--; }
+
+        //Else if, the row has not been set yet, default to 0
+          else if(rowSelectedToOpen == -1){ rowSelectedToOpen = 0; }
+
+        //Else, set back to 0 (there is overflow)
+          else{ rowSelectedToOpen = (short)(linkFolderSpreadSheet.getItems().size()-1); }
+
+
+        //Call the method for highlighting the row accordingly
+          HighlightSpreadSheetRow();
+
+      }
+
+
+    //Method for handling the operation of traversing DOWN using the keyboard or mouse-scrollwheel
+      private void TraverseDownSpreadsheet(){
+
+        //Increment the selected row
+          if(rowSelectedToOpen+1 < (short)linkFolderSpreadSheet.getItems().size()){ rowSelectedToOpen++; }
+
+        //Else, set back to 0 (there is overflow)
+          else{ rowSelectedToOpen = 0; }
+
+
+        //Call the method for highlighting the row accordingly
+          HighlightSpreadSheetRow();
 
       }
 
