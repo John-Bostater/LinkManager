@@ -21,15 +21,6 @@
 
  - Allow user's to navigate linkFolderSpreadSheets via their mouse's scrollwheel!!
 
- - Fix the bug where a user deletes all Links in the spreadsheet, then adds multiple new links, naviagates to them via the down or up arrow key & then tries to mark another link for deletion
-    it will return a null exception pointer error somehow? (this happens ONLY when the user is using their keyboard for everything & regardless if the user saves after each new change too)
-
-
-{In-Progress}
-
- - Fix the flash whenever a user saves staged changes (if you can) im not sure what scenario is exactly causing it lol
-    (just that it happens when the  css layout is being reapplied to the linkFolderSpreadsheet, the reason that's there is to remember the users selected row)
-
 */
 
 
@@ -116,10 +107,10 @@ public class LinkFolder{
       private boolean linksEditableFlag = false, userFocusedOnLink = false, fullExit = false;
 
     //[VBox]
-      private VBox functionalityButtonBox;
+      private VBox functionalityButtonBox, finalAlignment;
 
-    //[Button]
-      private Button setLinksAsEditableButton;
+    //[Buttons]
+      private Button setLinksAsEditableButton, saveButton;
 
     //[HashMap(s)]
       private HashMap<String, String> updatedPausedLinksMap;
@@ -260,7 +251,7 @@ public class LinkFolder{
               undoButton.getStyleClass().add("regularButton0");
 
           //Save Changes
-            Button saveButton = new Button("Save");
+            saveButton = new Button("Save");
               saveButton.getStyleClass().add("continueButton0");
 
           //Submit new LinkFolder Name
@@ -281,542 +272,8 @@ public class LinkFolder{
         //Table or "Spreadsheet" to display the Links & their information to the user
         //=========================================================================================
 
-          //Define the TableView/SpreadSheet
-            linkFolderSpreadSheet = new TableView<>();
-
-          //Define the Columns of the TableView
-          //   Row: (String, String, String)
-            TableColumn<Object[], String> tableColumn0 = new TableColumn<>("Link(s)");
-            TableColumn<Object[], String> tableColumn1 = new TableColumn<>("Day(s) of Week");
-            TableColumn<Object[], RadioButton> tableColumn2 = new TableColumn<>("Remove");
-
-          //Define the content of the Columns
-
-
-          //[Links Column]
-            tableColumn0.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[0]));
-
-          //[Links Column]: TextArea/Box 
-            tableColumn0.setCellFactory(col -> new TableCell<Object[], String>() {
-
-              //TextBox for the Link's Text Area
-                TextArea linkTextBox = new TextArea();
-
-
-              //Action-event handling & Set CSS
-                {
-
-                  //Hard set the styling (allows us to turn on & off TextArea(s))
-                    linkTextBox.setStyle("-fx-background-color: transparent;" + "-fx-control-inner-background: transparent;" + "-fx-text-inner-color: black;");
-
-                  //Focus listener for the textarea
-                    linkTextBox.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {
-
-                      //Set the Global flag if the textArea is focused
-                        if(!isFocused){ userFocusedOnLink = false; linkTextBox.positionCaret(0); }
-
-                      //Else, set the global flag
-                        else if(isFocused){ userFocusedOnLink = true; }
-
-                    });
-
-                  //Key Handling for Link's TextArea for Staging new Changes to be Saved
-                    linkTextBox.setOnKeyReleased(keyPressed -> {
-
-                      //Key-Blocking/Stage-Blocking
-                        if(    (keyPressed.getCode() == KeyCode.LEFT) || (keyPressed.getCode() == KeyCode.RIGHT)
-                            || (keyPressed.getCode() == KeyCode.UP) || (keyPressed.getCode() == KeyCode.DOWN)
-                            || (keyPressed.getCode() == KeyCode.SHIFT) || (keyPressed.getCode() == KeyCode.CONTROL)
-                            || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.A) || (keyPressed.getCode() == KeyCode.TAB)
-                            || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.C)
-                            || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z)
-                        ){ return; }
-
-                      //Set the user's focus to the [Save button if there are changes to be staged
-                        else if(keyPressed.getCode() == KeyCode.ENTER && changesAlertLabel.getText().equals("*Changes to be Saved") && !linksEditableFlag){ saveButton.requestFocus(); return; }
-
-                      //Else, block the user from staging changes (a latter check to process above branch)
-                        else if(keyPressed.getCode() == KeyCode.ENTER){ return; }
-
-                      //[Escape] exit focus
-                        else if(keyPressed.getCode() == KeyCode.ESCAPE){ keyPressed.consume(); linkFolderSpreadSheet.requestFocus(); return; }
-
-
-                      //Rows/Strings to remove from the TableView & LinkFolder File ()
-                        if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
-
-
-                      //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
-                        linkFolderSpreadSheet.getItems().get(getIndex())[0] = linkTextBox.getText();
-
-                      //Populate the updated lines of the LinkFolderFile
-                        if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
-
-                      //Else, Add updatedLinesLinkFolder (BEFORE WE UPDATE IT) to undoLinesLinkFolderFile 
-                        else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
-
-
-                      //Update the Corresponding row with the updated data
-                        updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", linkTextBox.getText(), (String)linkFolderSpreadSheet.getItems().get(getIndex())[1]) );
-
-
-                      //Only proceed if the following is true
-                        if(linesOfLinkFolderFile[getIndex()+1] != null){
-
-                          //Add the Link to the HashMap of updatedLinkFolderLines (ONLY if the Days is PAUSED)
-                            if(   !(updatedPausedLinksMap.containsKey(linesOfLinkFolderFile[getIndex()+1]))
-                              &&  (linkFolderSpreadSheet.getItems().get(getIndex())[1].equals("PAUSE"))
-                            ){
-
-                              //Add the New Entry to the Hashmap
-                                updatedPausedLinksMap.put(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText());
-
-                              //[DEBUG!!]
-                                System.out.println("Paused Link Being edited!");
-
-                            }
-
-                          //Else If, the Link already exists, update with the new data/edited string
-                            else if((updatedPausedLinksMap.containsKey(linesOfLinkFolderFile[getIndex()+1]))
-                              &&  (linkFolderSpreadSheet.getItems().get(getIndex())[1].equals("PAUSE"))
-                            ){
-
-                              //Add the New Entry to the Hashmap
-                                updatedPausedLinksMap.replace(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText());
-
-                            }
-
-                        }
-
-
-                      //Add the link's entry to the HashMap  (updatedLinksMap), this way we can change/update
-                      //  This will run everytime since an already existing entry will just have it's entry modified instead of creatinga  new one
-                        if( !linesOfLinkFolderFile[getIndex()+1].split("\t")[0].equals(linkTextBox.getText()) ){ updatedLinksMap.put(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText()); System.out.println("Links Do Not Match, ADDING!!!"); }
-
-                      //Else, the link matched it's original state, remove from the map
-                        else{ updatedLinksMap.remove(linesOfLinkFolderFile[getIndex()+1].split("\t")[0]); }
-
-
-                      //Update the Label to state that:  *there are changes to be saved
-                        if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
-
-                      //Else, remove the Changes to be Saved Status (since there are no updated links?)
-                      //  Clear the undoLinesLinkFolderFile?
-                        else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
-
-
-                      //Make sure the linkName is accurate (if one exists)
-                        LinkNameUpdate();
-
-                    });
-
-                  //Set CSS styling
-                    getStyleClass().add("linkTextBox");
-
-                  //Set ClassName/Object for the TextArea/Box
-                    linkTextBox.getStyleClass().add("linkTextBox");
-
-
-                  //Hard Set styling for TextBox/Area
-                    linkTextBox.setWrapText(false);
-                    linkTextBox.setPrefHeight(5);
-                    linkTextBox.setMinHeight(5);
-                    linkTextBox.setMaxHeight(Double.MAX_VALUE);
-  
-
-                  //Set the Link TextArea as NON editable by default
-                    linkTextBox.setEditable(false);
-                    linkTextBox.setMouseTransparent(true);
-                    linkTextBox.setFocusTraversable(false);
-
-                }
-
-
-              //Update the Item
-              @Override
-                protected void updateItem(String item, boolean empty) {    
-
-                  //Constructor
-                    super.updateItem(item, empty);
-
-
-                  //Set graphic
-                    if(empty){ setGraphic(null); } 
-
-                  //Set graphic
-                    else{ linkTextBox.setText(item); setGraphic(linkTextBox); }
-
-                }
-
-            });
-              //Set the CSS of the Column
-                tableColumn0.getStyleClass().add("linksColumn");
-
-
-          //[Days Column]: Data
-            tableColumn1.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[1]));
-
-          //[Days Column]: TextArea/Box 
-            tableColumn1.setCellFactory(col -> new TableCell<Object[], String>() {
-
-              //TextBox for the day's of Week Text Area
-                TextArea daysTextBox = new TextArea();
-
-
-              //Action-event handling & Set CSS
-                {
-
-                  //Set the flag to true if the user is editing
-                    daysTextBox.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {
-
-                      //Set the Global flag if the textArea is focused
-                        if(!isFocused){ userFocusedOnLink = false; daysTextBox.positionCaret(0); }
-
-                      //Else, set the global flag
-                        else if(isFocused){ userFocusedOnLink = true; }
-
-                    });
-
-                  //Key Blocking: Spaces replaced with  '/'  as this seperates Day(s) of week to execute
-                  //  User has entered a space, consume to ignore event/key
-                    daysTextBox.addEventFilter(KeyEvent.KEY_TYPED, keyEntered -> {
-
-                      //[Space]
-                        if(keyEntered.getCharacter().equals(" ")){ keyEntered.consume(); daysTextBox.setText(daysTextBox.getText() + "/"); daysTextBox.positionCaret(daysTextBox.getText().length()); return; }
-
-                    });
-
-                  //Key Blocking: Spaces replaced with  '/'  as this seperates Day(s) of week to execute
-                  //  User has entered a space, consume to ignore event/key
-                    daysTextBox.setOnKeyReleased(keyPressed -> {
-
-                      //Key-Blocking/Stage-Blocking
-                      //  [Shift]  [Ctrl]  [Left]  [Right]
-                        if(    (keyPressed.getCode() == KeyCode.LEFT) || (keyPressed.getCode() == KeyCode.RIGHT)
-                            || (keyPressed.getCode() == KeyCode.UP) || (keyPressed.getCode() == KeyCode.DOWN)
-                            || (keyPressed.getCode() == KeyCode.SHIFT) || (keyPressed.getCode() == KeyCode.CONTROL)
-                            || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.A) || (keyPressed.getCode() == KeyCode.TAB)
-                            || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.C)
-                        ){ return; }
-
-                      //[Second Key-Blocking handler] (prevents changes being staged)
-                        else if(keyPressed.getCode() == KeyCode.SPACE){ keyPressed.consume(); return; }
-
-
-                      //[Escape] exit focus
-                        if(keyPressed.getCode() == KeyCode.ESCAPE){ keyPressed.consume(); linkFolderSpreadSheet.requestFocus(); return; }
-
-                      //Else, Stage changes to be saved
-
-
-                      //Rows/Strings to remove from the TableView & LinkFolder File ()
-                        if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
-
-
-                      //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
-                        linkFolderSpreadSheet.getItems().get(getIndex())[1] = daysTextBox.getText();
-
-                      //Populate the updated lines of the LinkFolderFile
-                        if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
-
-                      //Else, Add updatedLinesLinkFolder (BEFORE WE UPDATE IT) to undoLinesLinkFolderFile 
-                        else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
-
-
-                      //Update the day(s) textBox data (if it is empty)
-                        if(daysTextBox.getText().isEmpty()){ updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(getIndex())[0], "Everyday") ); }
-
-                      //Else Update the Corresponding row of the updated data
-                        else{ updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(getIndex())[0], daysTextBox.getText()) ); }
-
-
-                      //[DEBUG!!]
-                      //  Print the last version before changes
-                        //System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
-
-                      //Update the Notification/Flag (if there are changesStaged)
-                        if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
-
-                      //Else, the user has returned the text back to the original
-                        else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
-
-                    });
-
-
-                  //Set CSS styling
-                    getStyleClass().add("daysTextBox");
-
-
-                  //Hard Set styling for TextBox/Area
-                    daysTextBox.setWrapText(false);
-                    daysTextBox.setPrefHeight(5);
-                    daysTextBox.setMinHeight(0);
-                    daysTextBox.setMaxHeight(Double.MAX_VALUE);
-                    daysTextBox.setFocusTraversable(false);
-
-                }
-
-
-              //Update the Item
-              @Override
-                protected void updateItem(String item, boolean empty) {    
-
-                  //Constructor
-                    super.updateItem(item, empty);
-
-                  //Set graphic
-                    if(empty){ setGraphic(null); } 
-
-                  //Set graphic
-                    else{ daysTextBox.setText(item); setGraphic(daysTextBox); }
-
-                }
-
-            });
-              //Set the CSS of the Column
-                tableColumn1.getStyleClass().add("daysColumn");
-
-
-          //[Remove Column]
-          //  Remove the Link Via a RadioButton (the link & it's information will be save in case the user would like to)
-            tableColumn2.setCellFactory(col -> new TableCell<Object[], RadioButton>() {
-
-
-              //Define a RadioButton so we can apply Action-Event Handling
-                RadioButton removalRadioButton = new RadioButton();
-
-              //Set CSS & Action-Event Handling for the RadioButton
-                { 
-
-                  //Apply CSS
-                    getStyleClass().add("buttonAlign"); 
-
-                  //Action-Event Handling
-                    removalRadioButton.setOnAction(e -> {
-
-                      //Ternary Operation to switch values between True * false
-                      //  All Rows Default to "false" when the page loads
-                        linkFolderSpreadSheet.getItems().get(getIndex())[2] = linkFolderSpreadSheet.getItems().get(getIndex())[2].equals("false") ? "true" : "false";
-
-
-                      //String containing the row's button data
-                        String rowRadioButtonData = (String)linkFolderSpreadSheet.getItems().get(getIndex())[2];
-
-
-                      //Parse all of the Rows to update all unselected rows back to default
-                        for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
-
-                          //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
-                            if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){  
-
-                              //Access the TableCell in the desired row and column
-                                TableCell<?, ?> daysTableCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
-
-                              //Access the TextArea inside the TableCell
-                                TextArea daysTextArea = (TextArea)daysTableCell.getGraphic();
-
-                              //Highlight this row if "true", set back to default coloring/transparent if set to "false"
-                                if(rowRadioButtonData.equals("true") && parsedTableRow.getIndex() == getIndex()){
-
-                                  //Set the Background color of the columns (different from the TextArea within it)
-                                    parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: #ffcccc;");
-                                      parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: #ffcccc;");
-
-                                  //Change the TextArea's text color
-                                    daysTextArea.setStyle("-fx-control-inner-background: #ffcccc;");
-
-                                }
-
-                              //Else, set back to Transparent
-                                else if(rowRadioButtonData.equals("false") && parsedTableRow.getIndex() == getIndex()){
-
-                                  //Set the Background color of the columns (different from the textArea(s) within them)
-                                    parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;");
-                                      parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;");
-
-                                  //Remove the styling we added (defaults back to the CSS class we applied originially)
-                                    daysTextArea.setStyle("");
-
-                                }
-
-                            }
-
-                        }
-
-                    });
-
-                  //Do not allow to be focus traversable
-                    removalRadioButton.setFocusTraversable(false);
-
-                }
-
-
-              //Update the Radio Button when it is clicked functionality
-                protected void updateItem(RadioButton item, boolean empty){ super.updateItem(item, empty); setGraphic(empty ? null : removalRadioButton); }
-
-            });;
-              //Set the CSS of the Column0
-                tableColumn2.getStyleClass().add("removeLinkColumn");
-
-
-          //Add the Columns to the SpreadSheet
-            linkFolderSpreadSheet.getColumns().addAll( List.of(tableColumn0, tableColumn1, tableColumn2) );
-
-
-          //Define an Action-Event Handler for the selection of a row
-          //	Double-clicking a Link's Row/Name will open/start the  Link
-            linkFolderSpreadSheet.setRowFactory(e -> {
-
-              //Define the TableRow 
-                TableRow<Object[]> tableRow = new TableRow<>();
-
-              //[Mouse Click Handling]
-                tableRow.setOnMouseClicked(e0 -> {
-
-
-                  //[Only Highlight for Non empty rows]
-                    if(tableRow.isEmpty()){ return; }
-
-
-                  //Save the row # that the user has selected
-                    rowSelectedToOpen = (short)tableRow.getIndex();
-
-                  //Call method for updating the Link Name Label with the Selected Link/Row
-                    LinkNameUpdate();
-
-
-//[IMPLEMENT A USER SETTINGS CHECK HERE]
-                  //Selecting a Row as if to Open or Duplicate will set the Removal button to FALSE if it is actived/set for removal
-                  //	Make this an optional setting if it causes issues or just doesn't feel right to the user
-                  //------------------------------------------------------------------------------------------------------------------------------------
-
-                    //Access the Row's Second Column/TableCell containing the Removal RadioButton
-                      TableCell<?, ?> rowsTableCell = (TableCell<?, ?>)tableRow.getChildrenUnmodifiable().get(2);
-
-                    //Gather the RadioButton
-                      RadioButton rowRadioButton = (RadioButton)rowsTableCell.getGraphic();
-
-                    //Continue if the row's RadioButton is not null
-                      if(rowRadioButton != null){ 
-
-                        //Set the Selection back to false/off
-                          rowRadioButton.setSelected(false); 
-
-                        //Collect the Object for the Column containing the RadioButtons 'String Flag'
-                          Object[] rowData = tableRow.getItem();
-
-                        //If the RowData is NOT null, set the String Data false
-                          rowData[2] = "false";
-
-                      }
-
-                  //------------------------------------------------------------------------------------------------------------------------------------
-
-                  //Count rows parsed
-                    short rowCount = 0;
-
-
-                  //Parse all of the Rows to update all unselected rows back to default coloring
-                    for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
-
-                      //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
-                        if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){ 
-
-                          //Row Data as an Object
-                            Object[] rowData = (Object[])parsedTableRow.getItem();
-
-
-                          //Instead or return 'continue' onto the next instance
-                            if(rowData == null || rowData[1] == null){ continue; }
-
-                          //Access the TableCell in the desired row and column
-                            TableCell<?, ?> daysTableCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
-
-                          //Access the TextArea inside the TableCell
-                            TextArea daysTextArea = (TextArea)daysTableCell.getGraphic();
-
-
-                          //Highlight this row if "true", set back to default coloring/transparent if set to "false"
-                            if( ((String)rowData[2]).equals("true") ){
-
-                              //Set the Background color of the columns (different from the TextArea within it)
-                                parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: #ffcccc;");
-                                  parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: #ffcccc;");
-
-                              //Change the TextArea's text color
-                                daysTextArea.setStyle("-fx-control-inner-background: #ffcccc;");
-
-                            }
-
-                          //Else if, set back to Transparent
-                            else if( ((String)rowData[2]).equals("false") && (rowCount != rowSelectedToOpen) && (((String)rowData[1]).equals("PAUSE"))){
-
-                              //Set the Styling of the row
-                                parsedTableRow.getChildrenUnmodifiable().get(0).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetPausedRowHighlightColor()));
-                                  parsedTableRow.getChildrenUnmodifiable().get(1).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetPausedRowHighlightColor()));
-
-                              //Change the TextArea's text color
-                                daysTextArea.setStyle(String.format("-fx-control-inner-background: %s;", settingsObject.GetPausedRowHighlightColor()));
-                            }
-
-                          //Else, set back to Transparent
-                            else if( ((String)rowData[2]).equals("false") ){
-
-                              //Set the Background color of the columns (different from the textArea(s) within them)
-                                parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("");
-                                  parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("");
-
-                              //Remove the styling we added (defaults back to the CSS class we applied originially)
-                                daysTextArea.setStyle("");
-
-                              //One more check
-                                if(parsedTableRow.getIndex() == tableRow.getIndex()){ daysTextArea.setStyle(String.format("-fx-control-inner-background: %s;", settingsObject.GetSelectedRowHighlightColor())); }
-
-                            }
-
-
-                          //Increment the RowCount
-                            rowCount++;
-
-                        }
-
-                    }
-
-
-                  //Set the Highlight/Background color only when this Row is selected 
-                    tableRow.getChildrenUnmodifiable().get(0).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetSelectedRowHighlightColor()));
-                      tableRow.getChildrenUnmodifiable().get(1).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetSelectedRowHighlightColor()));
-
-
-                  //If a double-click is detected, Open the Selected Link
-                    if(e0.getClickCount() == 2 && !tableRow.isEmpty()){ 
-
-                      //[DEBUG!!]
-                        System.out.println("Double Clicking on a Link!\n");
-
-                      //Do NOT open the link if the flag (editable Links is ON, since we are editing Links NOT opening them)
-                        if(linksEditableFlag){ return; }
-
-                      //Call upon method for opening a given Link
-                        CallWindowlessRun( String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N" );
-
-                    }	
-
-                });
-
-
-              //Return/Apply the TableRow we have defined
-                return tableRow;
-
-            });
-
-
-          //Set the CSS Class for the SpreadSheet & The Resize Policy
-            linkFolderSpreadSheet.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-            linkFolderSpreadSheet.getStyleClass().add("linkSpreadSheet");
-
-          //Get rid of default Row selection color
-            linkFolderSpreadSheet.setSelectionModel(null);
+          //Method for creating a new Spreadsheet
+            CreateNewSpreadSheet();
 
         //=========================================================================================
 
@@ -1616,18 +1073,32 @@ public class LinkFolder{
               //Else, set the rowSelectedBackToOpen back to what it was
                 else{ rowSelectedToOpen = oldRowSelectedToOpenValue; System.out.println("Else, Setting the RowSelected Back to What it was"); }
 
+              //Update the LinkName after the indexing adjustment
+                LinkNameUpdate();
+
+
+//[LEFT OFF HERE!!]
+//  Fixed up some bugs here, keep an eye on this area
+
+              //LinkFolderSpreadSheet is empty, set rowSelectedToOpen to -1  & clear & refresh the spreadsheet
+                if(linkFolderSpreadSheet.getItems().size() == 0){ linkFolderSpreadSheet = null; CreateNewSpreadSheet(); finalAlignment.getChildren().set(4, linkFolderSpreadSheet); linkFolderSpreadSheet.refresh(); }
+
               //Allow JavaFX to process the updated TableView
               //  Significantly Helped by: OpenAI ChatGPT (GPT-6), accessed November 9, 2026.
-                Platform.runLater(() -> {
+                if(linkFolderSpreadSheet.getItems().size() != 0){
+                
+                  Platform.runLater(() -> {
 
-                  //Apply the CSS & layout (since we refreshed the page)
-                    linkFolderSpreadSheet.applyCss();
-                      linkFolderSpreadSheet.layout();
+                    //Apply the CSS & layout (since we refreshed the page)
+                      linkFolderSpreadSheet.applyCss();
+                        linkFolderSpreadSheet.layout();
 
-                  //Highlight rows AFTER layout & CSS implementation
-                    HighlightSpreadSheetRow();
+                    //Highlight rows AFTER layout & CSS implementation
+                      HighlightSpreadSheetRow();
 
-                });
+                  });
+
+                }
 
 
               //Differences found, set the changes to be saved
@@ -2057,6 +1528,7 @@ public class LinkFolder{
                 addLinkToLinkFolderTxt = null;
                 daysOfWeekToExecuteLinkTxt = null;
                 setLinksAsEditableButton = null;
+                saveButton = null;
                 inputFieldBox = null;
                 renameLinkFolderInputBox = null;
                 addLinkToFolderInputBox = null;
@@ -2069,6 +1541,7 @@ public class LinkFolder{
                 linkNamesMap = null;
                 bottomButtonAlign = null;
                 functionalityButtonBox = null;
+                finalAlignment = null;
                 nameLinkTxt = null;
                 nameLinkInputBox = null;
                 linkNameLabel = null;
@@ -2147,7 +1620,7 @@ public class LinkFolder{
         //==============================================================================================================================
 
           //[VBox for ordering all of the Scene Items/Objects]
-            VBox finalAlignment = new VBox(20, mainTitle, linkNameLabel, changesAlertLabel, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, goBackButton);
+            finalAlignment = new VBox(20, mainTitle, linkNameLabel, changesAlertLabel, functionalityButtonBox, linkFolderSpreadSheet, inputFieldBox, bottomButtonAlign, goBackButton);
               //Align the vbox elements to be in the center
                 finalAlignment.setAlignment(Pos.CENTER);
                 
@@ -2239,6 +1712,10 @@ public class LinkFolder{
 
                           //Identify the row we want to mark for Deletion
                             if(rowIndex < linkFolderSpreadSheet.getItems().size() && rowIndex == rowSelectedToOpen){
+
+                              //Ignore empty rows and rows that don't match
+                                if(parsedTableRow.isEmpty()){ continue; }
+
 
                               //Access the TableCell in the desired row and column
                                 TableCell<?, ?> removalCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(2);
@@ -2409,7 +1886,6 @@ public class LinkFolder{
                       ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(2)).isFocused())
                       ||	(((Button)((HBox) functionalityButtonBox.getChildren().get(0)).getChildren().get(3)).isFocused())
                     ){ return; }
-
 
                   //Increment the selected row
                     if(rowSelectedToOpen+1 < (short)linkFolderSpreadSheet.getItems().size()){ rowSelectedToOpen++; }
@@ -3376,6 +2852,551 @@ public class LinkFolder{
 
         //Else, no difference found, return false
           return false;
+
+      }
+
+
+//[NEW!!]
+
+    //Method to define a new LinkFolderSpreadsheet
+      private void CreateNewSpreadSheet(){
+
+        //Define the TableView/SpreadSheet
+          linkFolderSpreadSheet = new TableView<>();
+
+        //Define the Columns of the TableView
+        //   Row: (String, String, String)
+          TableColumn<Object[], String> tableColumn0 = new TableColumn<>("Link(s)");
+          TableColumn<Object[], String> tableColumn1 = new TableColumn<>("Day(s) of Week");
+          TableColumn<Object[], RadioButton> tableColumn2 = new TableColumn<>("Remove");
+
+        //Define the content of the Columns
+
+
+        //[Links Column]
+          tableColumn0.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[0]));
+
+        //[Links Column]: TextArea/Box 
+          tableColumn0.setCellFactory(col -> new TableCell<Object[], String>() {
+
+            //TextBox for the Link's Text Area
+              TextArea linkTextBox = new TextArea();
+
+
+            //Action-event handling & Set CSS
+              {
+
+                //Hard set the styling (allows us to turn on & off TextArea(s))
+                  linkTextBox.setStyle("-fx-background-color: transparent;" + "-fx-control-inner-background: transparent;" + "-fx-text-inner-color: black;");
+
+                //Focus listener for the textarea
+                  linkTextBox.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {
+
+                    //Set the Global flag if the textArea is focused
+                      if(!isFocused){ userFocusedOnLink = false; linkTextBox.positionCaret(0); }
+
+                    //Else, set the global flag
+                      else if(isFocused){ userFocusedOnLink = true; }
+
+                  });
+
+                //Key Handling for Link's TextArea for Staging new Changes to be Saved
+                  linkTextBox.setOnKeyReleased(keyPressed -> {
+
+                    //Key-Blocking/Stage-Blocking
+                      if(    (keyPressed.getCode() == KeyCode.LEFT) || (keyPressed.getCode() == KeyCode.RIGHT)
+                          || (keyPressed.getCode() == KeyCode.UP) || (keyPressed.getCode() == KeyCode.DOWN)
+                          || (keyPressed.getCode() == KeyCode.SHIFT) || (keyPressed.getCode() == KeyCode.CONTROL)
+                          || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.A) || (keyPressed.getCode() == KeyCode.TAB)
+                          || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.C)
+                          || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.Z)
+                      ){ return; }
+
+                    //Set the user's focus to the [Save button if there are changes to be staged
+                      else if(keyPressed.getCode() == KeyCode.ENTER && changesAlertLabel.getText().equals("*Changes to be Saved") && !linksEditableFlag){ saveButton.requestFocus(); return; }
+
+                    //Else, block the user from staging changes (a latter check to process above branch)
+                      else if(keyPressed.getCode() == KeyCode.ENTER){ return; }
+
+                    //[Escape] exit focus
+                      else if(keyPressed.getCode() == KeyCode.ESCAPE){ keyPressed.consume(); linkFolderSpreadSheet.requestFocus(); return; }
+
+
+                    //Rows/Strings to remove from the TableView & LinkFolder File ()
+                      if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
+
+
+                    //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
+                      linkFolderSpreadSheet.getItems().get(getIndex())[0] = linkTextBox.getText();
+
+                    //Populate the updated lines of the LinkFolderFile
+                      if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
+
+                    //Else, Add updatedLinesLinkFolder (BEFORE WE UPDATE IT) to undoLinesLinkFolderFile 
+                      else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
+
+
+                    //Update the Corresponding row with the updated data
+                      updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", linkTextBox.getText(), (String)linkFolderSpreadSheet.getItems().get(getIndex())[1]) );
+
+
+                    //Only proceed if the following is true
+                      if(linesOfLinkFolderFile[getIndex()+1] != null){
+
+                        //Add the Link to the HashMap of updatedLinkFolderLines (ONLY if the Days is PAUSED)
+                          if(   !(updatedPausedLinksMap.containsKey(linesOfLinkFolderFile[getIndex()+1]))
+                            &&  (linkFolderSpreadSheet.getItems().get(getIndex())[1].equals("PAUSE"))
+                          ){
+
+                            //Add the New Entry to the Hashmap
+                              updatedPausedLinksMap.put(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText());
+
+                            //[DEBUG!!]
+                              System.out.println("Paused Link Being edited!");
+
+                          }
+
+                        //Else If, the Link already exists, update with the new data/edited string
+                          else if((updatedPausedLinksMap.containsKey(linesOfLinkFolderFile[getIndex()+1]))
+                            &&  (linkFolderSpreadSheet.getItems().get(getIndex())[1].equals("PAUSE"))
+                          ){
+
+                            //Add the New Entry to the Hashmap
+                              updatedPausedLinksMap.replace(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText());
+
+                          }
+
+                      }
+
+
+                    //Add the link's entry to the HashMap  (updatedLinksMap), this way we can change/update
+                    //  This will run everytime since an already existing entry will just have it's entry modified instead of creatinga  new one
+                      if( !linesOfLinkFolderFile[getIndex()+1].split("\t")[0].equals(linkTextBox.getText()) ){ updatedLinksMap.put(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText()); System.out.println("Links Do Not Match, ADDING!!!"); }
+
+                    //Else, the link matched it's original state, remove from the map
+                      else{ updatedLinksMap.remove(linesOfLinkFolderFile[getIndex()+1].split("\t")[0]); }
+
+
+                    //Update the Label to state that:  *there are changes to be saved
+                      if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+                    //Else, remove the Changes to be Saved Status (since there are no updated links?)
+                    //  Clear the undoLinesLinkFolderFile?
+                      else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
+
+
+                    //Make sure the linkName is accurate (if one exists)
+                      LinkNameUpdate();
+
+                  });
+
+                //Set CSS styling
+                  getStyleClass().add("linkTextBox");
+
+                //Set ClassName/Object for the TextArea/Box
+                  linkTextBox.getStyleClass().add("linkTextBox");
+
+
+                //Hard Set styling for TextBox/Area
+                  linkTextBox.setWrapText(false);
+                  linkTextBox.setPrefHeight(5);
+                  linkTextBox.setMinHeight(5);
+                  linkTextBox.setMaxHeight(Double.MAX_VALUE);
+
+
+                //Set the Link TextArea as NON editable by default
+                  linkTextBox.setEditable(false);
+                  linkTextBox.setMouseTransparent(true);
+                  linkTextBox.setFocusTraversable(false);
+
+              }
+
+
+            //Update the Item
+            @Override
+              protected void updateItem(String item, boolean empty) {    
+
+                //Constructor
+                  super.updateItem(item, empty);
+
+
+                //Set graphic
+                  if(empty){ setGraphic(null); } 
+
+                //Set graphic
+                  else{ linkTextBox.setText(item); setGraphic(linkTextBox); }
+
+              }
+
+          });
+            //Set the CSS of the Column
+              tableColumn0.getStyleClass().add("linksColumn");
+
+
+        //[Days Column]: Data
+          tableColumn1.setCellValueFactory(data -> new SimpleStringProperty((String) data.getValue()[1]));
+
+        //[Days Column]: TextArea/Box 
+          tableColumn1.setCellFactory(col -> new TableCell<Object[], String>() {
+
+            //TextBox for the day's of Week Text Area
+              TextArea daysTextBox = new TextArea();
+
+
+            //Action-event handling & Set CSS
+              {
+
+                //Set the flag to true if the user is editing
+                  daysTextBox.focusedProperty().addListener((observedState, wasFocused, isFocused) -> {
+
+                    //Set the Global flag if the textArea is focused
+                      if(!isFocused){ userFocusedOnLink = false; daysTextBox.positionCaret(0); }
+
+                    //Else, set the global flag
+                      else if(isFocused){ userFocusedOnLink = true; }
+
+                  });
+
+                //Key Blocking: Spaces replaced with  '/'  as this seperates Day(s) of week to execute
+                //  User has entered a space, consume to ignore event/key
+                  daysTextBox.addEventFilter(KeyEvent.KEY_TYPED, keyEntered -> {
+
+                    //[Space]
+                      if(keyEntered.getCharacter().equals(" ")){ keyEntered.consume(); daysTextBox.setText(daysTextBox.getText() + "/"); daysTextBox.positionCaret(daysTextBox.getText().length()); return; }
+
+                  });
+
+                //Key Blocking: Spaces replaced with  '/'  as this seperates Day(s) of week to execute
+                //  User has entered a space, consume to ignore event/key
+                  daysTextBox.setOnKeyReleased(keyPressed -> {
+
+                    //Key-Blocking/Stage-Blocking
+                    //  [Shift]  [Ctrl]  [Left]  [Right]
+                      if(    (keyPressed.getCode() == KeyCode.LEFT) || (keyPressed.getCode() == KeyCode.RIGHT)
+                          || (keyPressed.getCode() == KeyCode.UP) || (keyPressed.getCode() == KeyCode.DOWN)
+                          || (keyPressed.getCode() == KeyCode.SHIFT) || (keyPressed.getCode() == KeyCode.CONTROL)
+                          || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.A) || (keyPressed.getCode() == KeyCode.TAB)
+                          || (keyPressed.isControlDown() && keyPressed.getCode() == KeyCode.C)
+                      ){ return; }
+
+                    //[Second Key-Blocking handler] (prevents changes being staged)
+                      else if(keyPressed.getCode() == KeyCode.SPACE){ keyPressed.consume(); return; }
+
+
+                    //[Escape] exit focus
+                      if(keyPressed.getCode() == KeyCode.ESCAPE){ keyPressed.consume(); linkFolderSpreadSheet.requestFocus(); return; }
+
+                    //Else, Stage changes to be saved
+
+
+                    //Rows/Strings to remove from the TableView & LinkFolder File ()
+                      if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
+
+
+                    //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
+                      linkFolderSpreadSheet.getItems().get(getIndex())[1] = daysTextBox.getText();
+
+                    //Populate the updated lines of the LinkFolderFile
+                      if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
+
+                    //Else, Add updatedLinesLinkFolder (BEFORE WE UPDATE IT) to undoLinesLinkFolderFile 
+                      else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
+
+
+                    //Update the day(s) textBox data (if it is empty)
+                      if(daysTextBox.getText().isEmpty()){ updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(getIndex())[0], "Everyday") ); }
+
+                    //Else Update the Corresponding row of the updated data
+                      else{ updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(getIndex())[0], daysTextBox.getText()) ); }
+
+
+                    //[DEBUG!!]
+                    //  Print the last version before changes
+                      //System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
+
+                    //Update the Notification/Flag (if there are changesStaged)
+                      if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+                    //Else, the user has returned the text back to the original
+                      else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
+
+                  });
+
+
+                //Set CSS styling
+                  getStyleClass().add("daysTextBox");
+
+
+                //Hard Set styling for TextBox/Area
+                  daysTextBox.setWrapText(false);
+                  daysTextBox.setPrefHeight(5);
+                  daysTextBox.setMinHeight(0);
+                  daysTextBox.setMaxHeight(Double.MAX_VALUE);
+                  daysTextBox.setFocusTraversable(false);
+
+              }
+
+
+            //Update the Item
+            @Override
+              protected void updateItem(String item, boolean empty) {    
+
+                //Constructor
+                  super.updateItem(item, empty);
+
+                //Set graphic
+                  if(empty){ setGraphic(null); } 
+
+                //Set graphic
+                  else{ daysTextBox.setText(item); setGraphic(daysTextBox); }
+
+              }
+
+          });
+            //Set the CSS of the Column
+              tableColumn1.getStyleClass().add("daysColumn");
+
+
+        //[Remove Column]
+        //  Remove the Link Via a RadioButton (the link & it's information will be save in case the user would like to)
+          tableColumn2.setCellFactory(col -> new TableCell<Object[], RadioButton>() {
+
+
+            //Define a RadioButton so we can apply Action-Event Handling
+              RadioButton removalRadioButton = new RadioButton();
+
+            //Set CSS & Action-Event Handling for the RadioButton
+              { 
+
+                //Apply CSS
+                  getStyleClass().add("buttonAlign"); 
+
+                //Action-Event Handling
+                  removalRadioButton.setOnAction(e -> {
+
+                    //Ternary Operation to switch values between True * false
+                    //  All Rows Default to "false" when the page loads
+                      linkFolderSpreadSheet.getItems().get(getIndex())[2] = linkFolderSpreadSheet.getItems().get(getIndex())[2].equals("false") ? "true" : "false";
+
+
+                    //String containing the row's button data
+                      String rowRadioButtonData = (String)linkFolderSpreadSheet.getItems().get(getIndex())[2];
+
+
+                    //Parse all of the Rows to update all unselected rows back to default
+                      for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+                        //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+                          if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){  
+
+                            //Access the TableCell in the desired row and column
+                              TableCell<?, ?> daysTableCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
+
+                            //Access the TextArea inside the TableCell
+                              TextArea daysTextArea = (TextArea)daysTableCell.getGraphic();
+
+                            //Highlight this row if "true", set back to default coloring/transparent if set to "false"
+                              if(rowRadioButtonData.equals("true") && parsedTableRow.getIndex() == getIndex()){
+
+                                //Set the Background color of the columns (different from the TextArea within it)
+                                  parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: #ffcccc;");
+                                    parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: #ffcccc;");
+
+                                //Change the TextArea's text color
+                                  daysTextArea.setStyle("-fx-control-inner-background: #ffcccc;");
+
+                              }
+
+                            //Else, set back to Transparent
+                              else if(rowRadioButtonData.equals("false") && parsedTableRow.getIndex() == getIndex()){
+
+                                //Set the Background color of the columns (different from the textArea(s) within them)
+                                  parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;");
+                                    parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;");
+
+                                //Remove the styling we added (defaults back to the CSS class we applied originially)
+                                  daysTextArea.setStyle("");
+
+                              }
+
+                          }
+
+                      }
+
+                  });
+
+                //Do not allow to be focus traversable
+                  removalRadioButton.setFocusTraversable(false);
+
+              }
+
+
+            //Update the Radio Button when it is clicked functionality
+              protected void updateItem(RadioButton item, boolean empty){ super.updateItem(item, empty); setGraphic(empty ? null : removalRadioButton); }
+
+          });;
+            //Set the CSS of the Column0
+              tableColumn2.getStyleClass().add("removeLinkColumn");
+
+
+        //Add the Columns to the SpreadSheet
+          linkFolderSpreadSheet.getColumns().addAll( List.of(tableColumn0, tableColumn1, tableColumn2) );
+
+
+        //Define an Action-Event Handler for the selection of a row
+        //	Double-clicking a Link's Row/Name will open/start the  Link
+          linkFolderSpreadSheet.setRowFactory(e -> {
+
+            //Define the TableRow 
+              TableRow<Object[]> tableRow = new TableRow<>();
+
+            //[Mouse Click Handling]
+              tableRow.setOnMouseClicked(e0 -> {
+
+
+                //[Only Highlight for Non empty rows]
+                  if(tableRow.isEmpty()){ return; }
+
+
+                //Save the row # that the user has selected
+                  rowSelectedToOpen = (short)tableRow.getIndex();
+
+                //Call method for updating the Link Name Label with the Selected Link/Row
+                  LinkNameUpdate();
+
+
+//[IMPLEMENT A USER SETTINGS CHECK HERE]
+                //Selecting a Row as if to Open or Duplicate will set the Removal button to FALSE if it is actived/set for removal
+                //	Make this an optional setting if it causes issues or just doesn't feel right to the user
+                //------------------------------------------------------------------------------------------------------------------------------------
+
+                  //Access the Row's Second Column/TableCell containing the Removal RadioButton
+                    TableCell<?, ?> rowsTableCell = (TableCell<?, ?>)tableRow.getChildrenUnmodifiable().get(2);
+
+                  //Gather the RadioButton
+                    RadioButton rowRadioButton = (RadioButton)rowsTableCell.getGraphic();
+
+                  //Continue if the row's RadioButton is not null
+                    if(rowRadioButton != null){ 
+
+                      //Set the Selection back to false/off
+                        rowRadioButton.setSelected(false); 
+
+                      //Collect the Object for the Column containing the RadioButtons 'String Flag'
+                        Object[] rowData = tableRow.getItem();
+
+                      //If the RowData is NOT null, set the String Data false
+                        rowData[2] = "false";
+
+                    }
+
+                //------------------------------------------------------------------------------------------------------------------------------------
+
+                //Count rows parsed
+                  short rowCount = 0;
+
+
+                //Parse all of the Rows to update all unselected rows back to default coloring
+                  for(Node parsedTableRowNode : linkFolderSpreadSheet.lookupAll(".table-row-cell")){
+
+                    //Instance Handler for the updating of Column0 of every row back to unselected/transparent color
+                      if(parsedTableRowNode instanceof TableRow<?> parsedTableRow){ 
+
+                        //Row Data as an Object
+                          Object[] rowData = (Object[])parsedTableRow.getItem();
+
+
+                        //Instead or return 'continue' onto the next instance
+                          if(rowData == null || rowData[1] == null){ continue; }
+
+                        //Access the TableCell in the desired row and column
+                          TableCell<?, ?> daysTableCell = (TableCell<?, ?>) parsedTableRow.getChildrenUnmodifiable().get(1);
+
+                        //Access the TextArea inside the TableCell
+                          TextArea daysTextArea = (TextArea)daysTableCell.getGraphic();
+
+
+                        //Highlight this row if "true", set back to default coloring/transparent if set to "false"
+                          if( ((String)rowData[2]).equals("true") ){
+
+                            //Set the Background color of the columns (different from the TextArea within it)
+                              parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: #ffcccc;");
+                                parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: #ffcccc;");
+
+                            //Change the TextArea's text color
+                              daysTextArea.setStyle("-fx-control-inner-background: #ffcccc;");
+
+                          }
+
+                        //Else if, set back to Transparent
+                          else if( ((String)rowData[2]).equals("false") && (rowCount != rowSelectedToOpen) && (((String)rowData[1]).equals("PAUSE"))){
+
+                            //Set the Styling of the row
+                              parsedTableRow.getChildrenUnmodifiable().get(0).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetPausedRowHighlightColor()));
+                                parsedTableRow.getChildrenUnmodifiable().get(1).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetPausedRowHighlightColor()));
+
+                            //Change the TextArea's text color
+                              daysTextArea.setStyle(String.format("-fx-control-inner-background: %s;", settingsObject.GetPausedRowHighlightColor()));
+                          }
+
+                        //Else, set back to Transparent
+                          else if( ((String)rowData[2]).equals("false") ){
+
+                            //Set the Background color of the columns (different from the textArea(s) within them)
+                              parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("");
+                                parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("");
+
+                            //Remove the styling we added (defaults back to the CSS class we applied originially)
+                              daysTextArea.setStyle("");
+
+                            //One more check
+                              if(parsedTableRow.getIndex() == tableRow.getIndex()){ daysTextArea.setStyle(String.format("-fx-control-inner-background: %s;", settingsObject.GetSelectedRowHighlightColor())); }
+
+                          }
+
+
+                        //Increment the RowCount
+                          rowCount++;
+
+                      }
+
+                  }
+
+
+                //Set the Highlight/Background color only when this Row is selected 
+                  tableRow.getChildrenUnmodifiable().get(0).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetSelectedRowHighlightColor()));
+                    tableRow.getChildrenUnmodifiable().get(1).setStyle(String.format("-fx-background-color: %s;", settingsObject.GetSelectedRowHighlightColor()));
+
+
+                //If a double-click is detected, Open the Selected Link
+                  if(e0.getClickCount() == 2 && !tableRow.isEmpty()){ 
+
+                    //[DEBUG!!]
+                      System.out.println("Double Clicking on a Link!\n");
+
+                    //Do NOT open the link if the flag (editable Links is ON, since we are editing Links NOT opening them)
+                      if(linksEditableFlag){ return; }
+
+                    //Call upon method for opening a given Link
+                      CallWindowlessRun( String.valueOf(linkFolderSpreadSheet.getItems().get(rowSelectedToOpen)[0]), "N" );
+
+                  }	
+
+              });
+
+
+            //Return/Apply the TableRow we have defined
+              return tableRow;
+
+          });
+
+
+        //Set the CSS Class for the SpreadSheet & The Resize Policy
+          linkFolderSpreadSheet.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+          linkFolderSpreadSheet.getStyleClass().add("linkSpreadSheet");
+
+        //Get rid of default Row selection color
+          linkFolderSpreadSheet.setSelectionModel(null);
 
       }
 
