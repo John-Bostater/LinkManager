@@ -1848,7 +1848,6 @@ public class LinkFolder{
                 }
 
 
-//[NEW!!]
               //[Up Arrow Key]
                 if(keyPressed.getCode() == KeyCode.UP && !userFocusedOnLink){
 
@@ -1866,7 +1865,7 @@ public class LinkFolder{
                         if(ButtonInFocus()){ linkFolderScene.getRoot().requestFocus(); }
 
                       //Call upon our method
-                        TraverseUpSpreadsheet();
+                        TraverseUpSpreadSheet();
 
                     }
 
@@ -1883,7 +1882,7 @@ public class LinkFolder{
                     ){ return; }
 
                   //Else, traverse down the spreadsheet
-                    else{ TraverseDownSpreadsheet(); }
+                    else{ TraverseDownSpreadSheet(); }
 
                 }
 
@@ -1981,22 +1980,18 @@ public class LinkFolder{
             });
 
 
-//[NEW!!]
           //Mouse-Scrollwheel handling
-            linkFolderSpreadSheet.addEventFilter(ScrollEvent.SCROLL, e -> {
-
-              //[DEBUG!!]
-                System.out.println("User is using the scrollwheel!");
+            linkFolderScene.addEventFilter(ScrollEvent.SCROLL, e -> {
 
               //Get the y position of the scroll wheel (since it moves in & up n down motion along the y axis)
                 double mouseWheelScrollValue =  e.getDeltaY();
 
 
               //[Scrolling UP]
-                if(mouseWheelScrollValue > 0 && !userFocusedOnLink){ TraverseUpSpreadsheet(); }
+                if(mouseWheelScrollValue > 0 && !userFocusedOnLink){ TraverseUpSpreadSheet(); }
 
               //[Scrolling DOWN]
-                else if(mouseWheelScrollValue < 0 && !userFocusedOnLink){ TraverseDownSpreadsheet(); }
+                else if(mouseWheelScrollValue < 0 && !userFocusedOnLink){ TraverseDownSpreadSheet(); }
 
             });
 
@@ -3409,9 +3404,8 @@ public class LinkFolder{
       }
 
 
-//[NEW!!]
     //Method for handling the operation of traversing UP using the keyboard or mouse-scrollwheel
-      private void TraverseUpSpreadsheet(){
+      private void TraverseUpSpreadSheet(){
 
         //Increment the selected row
           if(rowSelectedToOpen > 0){ rowSelectedToOpen--; }
@@ -3428,9 +3422,8 @@ public class LinkFolder{
 
       }
 
-
     //Method for handling the operation of traversing DOWN using the keyboard or mouse-scrollwheel
-      private void TraverseDownSpreadsheet(){
+      private void TraverseDownSpreadSheet(){
 
         //Increment the selected row
           if(rowSelectedToOpen+1 < (short)linkFolderSpreadSheet.getItems().size()){ rowSelectedToOpen++; }

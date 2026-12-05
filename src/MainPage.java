@@ -36,8 +36,6 @@
 
  - Add dynamic window scaling support to the program (do an  if-else branch when creating scenes? (helps us define 1024,768) we will NOT define this if the user either has the fullscreen setting active or the )
 
- - Allow user's to navigate linkFolderSpreadSheets via their mouse's scrollwheel!!
-
 */
 
 
@@ -79,7 +77,7 @@ public class MainPage{
 			private Stage primeStage;
 			
 		//Welcome Page (First Page/Scene of Program)
-			private Scene mainPage;
+			private Scene mainPageScene;
 
 		//Create a New/Enter Name for a new LinkFolder
 			private Scene newLinkFolderPage;
@@ -699,7 +697,7 @@ public class MainPage{
 			public void CreateMainPage(){
 
 				//Return case
-					if(mainPage != null){ return; }
+					if(mainPageScene != null){ return; }
 
 
 				//Leading path for loading footer links
@@ -804,7 +802,7 @@ public class MainPage{
 								CreateNewManageEditFolderBox();
 
 							//Swap the buttonBox for the selectFolderToOpenBox
-								mainPage.setRoot(manageEditFolderBox);
+								mainPageScene.setRoot(manageEditFolderBox);
 
 						});
 
@@ -882,9 +880,9 @@ public class MainPage{
 
 
 					//Set Scene & it's dimensions
-						mainPage = new Scene(buttonBox, 1024, 768);
-							mainPage.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
-                mainPage.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
+						mainPageScene = new Scene(buttonBox, 1024, 768);
+							mainPageScene.getStylesheets().add( getClass().getResource("Styles.css").toExternalForm() );
+                mainPageScene.getRoot().setStyle( String.format("-fx-background-color: %s", settingsObject.GetBackgroundColor()) );
 
 				//============================================================================
 
@@ -894,7 +892,7 @@ public class MainPage{
 					//Can listen for keys entered by the user (any item, button, textArea, etc. being selected doesn't disrupt the key listener)
 
 					//[Main Page/Scene Key Handling]
-						mainPage.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
+						mainPageScene.addEventFilter(KeyEvent.KEY_PRESSED, keyPressed -> {
 
 							//[Increment & Decrement] the value: rowSelected do NOT exceed or go under a certain bounds
 
@@ -968,7 +966,7 @@ public class MainPage{
 
 
 							//[Up Arrow Key]
-								else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.UP){
+								else if(mainPageScene.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.UP){
 
 									//Increment the selected row
 										if(rowSelectedToOpen > 0){ rowSelectedToOpen--; }
@@ -980,7 +978,7 @@ public class MainPage{
 										else{ rowSelectedToOpen = (short)(linkFolderSpreadSheet.getItems().size()-1); }
 
 									//Unfocus buttons if any in focus
-										if(ButtonInFocus()){ mainPage.getRoot().requestFocus(); }
+										if(ButtonInFocus()){ mainPageScene.getRoot().requestFocus(); }
 
 
 									//Call the method for higlighting the row accordingly
@@ -989,7 +987,7 @@ public class MainPage{
 								}
 
 							//[Down Arrow Key]
-								else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.DOWN){
+								else if(mainPageScene.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.DOWN){
 
 									//Increment the selected row
 										if(rowSelectedToOpen+1 < (short)linkFolderSpreadSheet.getItems().size()){ rowSelectedToOpen++; }
@@ -1003,7 +1001,7 @@ public class MainPage{
 								}
 
 							//[Enter Key]
-								else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1 && !ButtonInFocus()){
+								else if(mainPageScene.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ENTER && rowSelectedToOpen != -1 && !ButtonInFocus()){
 
 									//Create a new LinkFolder if necessary
 									//	Diagnostic
@@ -1026,7 +1024,7 @@ public class MainPage{
 
 							//[Escape Key]: Manage & Edit LinkFolder SpreadSheet Displayed
 							//	Set the root back to the Main Button Box (if we're in  [Manage & Edit LinkFolders] page/scene)
-								else if(mainPage.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ESCAPE){
+								else if(mainPageScene.getRoot() == manageEditFolderBox && keyPressed.getCode() == KeyCode.ESCAPE){
 
 									//Focus back to button if a row is selected but no buttons are
 										if(rowSelectedToOpen != -1 && !ButtonInFocus()){
@@ -1054,17 +1052,33 @@ public class MainPage{
 										}
 
 									//Else, a button is Selected leave the page
-										else{ linkFolderSpreadSheet.refresh(); mainPage.setRoot(buttonBox); }
+										else{ linkFolderSpreadSheet.refresh(); mainPageScene.setRoot(buttonBox); }
 
 								}
 
 							//[Escape Key]: MainPage Displayed
-								else if(mainPage.getRoot() == buttonBox && keyPressed.getCode() == KeyCode.ESCAPE){ closeBtn.fire(); }
+								else if(mainPageScene.getRoot() == buttonBox && keyPressed.getCode() == KeyCode.ESCAPE){ closeBtn.fire(); }
 
 							//Else, do nothing
 
 						});
 
+
+//[NEW!!]
+          //Mouse-Scrollwheel handling
+            mainPageScene.addEventFilter(ScrollEvent.SCROLL, e -> {
+
+              //Get the y position of the scroll wheel (since it moves in & up n down motion along the y axis)
+                double mouseWheelScrollValue =  e.getDeltaY();
+
+
+              //[Scrolling UP]
+                if(mouseWheelScrollValue > 0){ TraverseUpSpreadSheet(); }
+
+              //[Scrolling DOWN]
+                else if(mouseWheelScrollValue < 0){ TraverseDownSpreadSheet(); }
+
+            });
 
 				//==============================================================================================================================
 
@@ -1372,7 +1386,7 @@ public class MainPage{
 
 
 					//[Go Back/Exit]
-						goBackButton.setOnAction(e-> { linkFolderSpreadSheet.refresh(); changesAlertLabel.setText(""); mainPage.setRoot(buttonBox); });
+						goBackButton.setOnAction(e-> { linkFolderSpreadSheet.refresh(); changesAlertLabel.setText(""); mainPageScene.setRoot(buttonBox); });
 
 				//=========================================================================
 
@@ -1451,10 +1465,10 @@ public class MainPage{
 			public void LoadMainPage(){
 
 				//Create the MainPage if it DNE
-					if(mainPage == null){ CreateMainPage(); }
+					if(mainPageScene == null){ CreateMainPage(); }
 
 				//Set the Scene & display it
-					primeStage.setScene(mainPage);
+					primeStage.setScene(mainPageScene);
 						primeStage.show();
 
 			}
@@ -1464,18 +1478,18 @@ public class MainPage{
 			public void LoadManageEditLinkFolder(){
 
 				//Create the main page if it DNE
-					if(mainPage == null){ CreateMainPage(); }
+					if(mainPageScene == null){ CreateMainPage(); }
 
 
 				//Create the manageEditFolder Scene
 					if(manageEditFolderBox == null){ CreateNewManageEditFolderBox(); }
 
 				//Swap the buttonBox for the selectFolderToOpenBox
-					mainPage.setRoot(manageEditFolderBox);
+					mainPageScene.setRoot(manageEditFolderBox);
 
 
 				//Set the Scene & display
-					primeStage.setScene(mainPage);
+					primeStage.setScene(mainPageScene);
 
 			}
 
@@ -1593,7 +1607,7 @@ public class MainPage{
 			public void SetBackgroundColor(String newBackgroundColor){
 
 				//Set background color of the global Scenes
-					mainPage.getRoot().setStyle( String.format("-fx-background-color: %s", newBackgroundColor) );
+					mainPageScene.getRoot().setStyle( String.format("-fx-background-color: %s", newBackgroundColor) );
 						newLinkFolderPage.getRoot().setStyle( String.format("-fx-background-color: %s", newBackgroundColor) );
 
 			}
@@ -1612,6 +1626,40 @@ public class MainPage{
 
         //Catch any errors with the process attempt
           catch(Exception error0){ System.out.println("Error trying to open a link: " + error0); }
+
+      }
+
+
+    //Method for handling the operation of traversing UP using the keyboard or mouse-scrollwheel
+      private void TraverseUpSpreadSheet(){
+
+        //Increment the selected row
+          if(rowSelectedToOpen > 0){ rowSelectedToOpen--; }
+
+        //Else if, the row has not been set yet, default to 0
+          else if(rowSelectedToOpen == -1){ rowSelectedToOpen = 0; }
+
+        //Else, set back to 0 (there is overflow)
+          else{ rowSelectedToOpen = (short)(linkFolderSpreadSheet.getItems().size()-1); }
+
+
+        //Call the method for highlighting the row accordingly
+          HighlightSpreadSheetRow();
+
+      }
+
+    //Method for handling the operation of traversing DOWN using the keyboard or mouse-scrollwheel
+      private void TraverseDownSpreadSheet(){
+
+        //Increment the selected row
+          if(rowSelectedToOpen+1 < (short)linkFolderSpreadSheet.getItems().size()){ rowSelectedToOpen++; }
+
+        //Else, set back to 0 (there is overflow)
+          else{ rowSelectedToOpen = 0; }
+
+
+        //Call the method for highlighting the row accordingly
+          HighlightSpreadSheetRow();
 
       }
 
