@@ -3213,12 +3213,11 @@ public class LinkFolder{
                             //Else, set back to Transparent
                               else if(rowRadioButtonData.equals("false") && parsedTableRow.getIndex() == getIndex()){
 
-                                //Set the Background color of the columns (different from the textArea(s) within them)
-                                  parsedTableRow.getChildrenUnmodifiable().get(0).setStyle("-fx-background-color: transparent;");
-                                    parsedTableRow.getChildrenUnmodifiable().get(1).setStyle("-fx-background-color: transparent;");
-
                                 //Remove the styling we added (defaults back to the CSS class we applied originially)
                                   daysTextArea.setStyle("");
+
+                                //ReHighlight the Rows
+                                  HighlightSpreadSheetRow();
 
                               }
 

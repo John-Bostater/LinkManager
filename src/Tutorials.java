@@ -17,6 +17,11 @@
 
 [TO DO]:
 
+ - HAVE A DROPDOWN MENU OF TIMESTAMPS / TITLES of the video(s) various sub-sections: 'What is LinkManager' 'What is a LinkFolder' 'Creating a new linkfolder', etc.
+    when a user select a video the video will skip to the beginning of said tutorial.
+
+ - Create a button that will allow user's to refresh videos (if they become super laggy/choppy somehow)
+
  - Shoot tutorial videos! (part by part)
 
   {PARTS}
@@ -31,11 +36,6 @@
   {Video Idea/Editing}
 
     ~ Each Part will start with a black title screen that has fade in text saying what section it is, the black will then fade away relativelt quickly as the tutorial begins
-
- - HAVE A DROPDOWN MENU OF TIMESTAMPS / TITLES of the video(s) various sub-sections: 'What is LinkManager' 'What is a LinkFolder' 'Creating a new linkfolder', etc.
-    when a user select a video the video will skip to the beginning of said tutorial.
-
- - Create a button that will allow user's to refresh videos (if they become super laggy/choppy somehow)
 
 */
 

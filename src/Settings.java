@@ -15,7 +15,7 @@
 
 [TO DO(S)]
 
- - Change the font of headers & certain text to prevent it from disappearing depending on the background color the user chooses.
+ - Change the color of headers & certain text to prevent it from disappearing depending on the background color the user chooses.
 
  - Implement an input area for users to custom define colors & other settings (maybe have it appear everytime a user interacts with a dropdown?)
 
