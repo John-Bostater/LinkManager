@@ -1,4 +1,4 @@
-Copyright (c) 2026 John Bostater. All Rights Reserved.
+**Copyright (c) 2026 John Bostater. All Rights Reserved.**
 
 This software and its source code are proprietary
 and protected by applicable copyright laws.
@@ -11,4 +11,10 @@ holder.
 
 All rights are reserved by the original author.
 
-Contact: jdbost8r@gmail.com
+Contact: &nbsp; jdbost8r@gmail.com
+
+<!--
+[Statement Last Drafted by]: OpenAI's LLM [GPT-6] - December 16, 2026
+
+[Statement Last Edited by]: John Bostater - December 16, 2026
+-->
