@@ -16,7 +16,7 @@ xcopy "C:\Users\%USERNAME%\AppData\Local\LinkManager\LinkFolders" "LinkFolder-Ba
 xcopy "C:\Users\%USERNAME%\AppData\Local\LinkManager\data" "data-Backup" /E /I /Y >nul
 
 REM Delete old Release Zip file
-del Release.zip
+del LinkManager-Release.zip
 
 REM Call the Old version of the uninstall script
 call src\OldUninstall.bat

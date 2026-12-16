@@ -28,7 +28,7 @@ if exist "C:\Users\%USERNAME%\AppData\Local\LinkManager" (
 	REM 		Then Delete/Self-Destruct the Batch script
 	(
 		echo @echo off
-		echo rmdir /s /q "%%~dp0Release"
+		echo rmdir /s /q "%%~dp0LinkManager-Release"
 		echo del "%%~f0"
 
 	) > ..\FinalRemoval.bat

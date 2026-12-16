@@ -4,9 +4,12 @@
 This Application will allow a user to manage website & local app link(s) by saving them to 'LinkFolders' where they can be quickly opened via shortcuts on the user's Desktop. <br>
 (Any Weblinks opened will use the user's default browser set through Windows)
 
+[**Contact**]: &nbsp; jdbost8r@gmail.com &nbsp; for any concerns legal or otherwise.
+
 <br>
 
-[**Contact**]: &nbsp; jdbost8r@gmail.com &nbsp; for any concerns legal or otherwise.
+
+[**Download Application**](https://github.com/John-Bostater/LinkManager/releases)
 
 [**Privacy Statement**](info/PrivacyPolicy.md)
 
