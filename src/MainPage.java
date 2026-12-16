@@ -708,7 +708,7 @@ public class MainPage{
 				//============================================================================================
 
 					//[Main Header Label]
-						Label mainHeaderLbl = new Label("Link Manager");
+						Label mainHeaderLbl = new Label("LinkManager");
 							mainHeaderLbl.getStyleClass().add("welcomeHeader");
 								mainHeaderLbl.setPadding(new Insets(5));
 
@@ -736,7 +736,7 @@ public class MainPage{
 				//============================================================================================
 
 					//[Creating a new Link Folder]
-						Button createLinkFolderBtn = new Button("Create a new Link Folder");
+						Button createLinkFolderBtn = new Button("Create a new LinkFolder");
 							createLinkFolderBtn.getStyleClass().add("continueButton1");
 
 					//[Directing to Link Folder Manager Page]
