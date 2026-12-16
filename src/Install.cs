@@ -38,51 +38,51 @@ public class InstallLinkManager{
 
 
   //[Main/Driver]
-	static void Main(){
+		static void Main(){
 
-	  //Local AppData path
-		string zipDestinationPath = $@"C:\Users\{Environment.UserName}\AppData\Local\";
-
-
-	  //Unzip the LinkManager.Zip and move it's content to AppData\Local  if it does not already exist
-	  //	(*i.e. place it under  \AppData\Local\)
-		if(!Directory.Exists(zipDestinationPath+@"\LinkManager")){
-
-		  //Unzip the Program's Folder and move it to AppData\Local\
-			ZipFile.ExtractToDirectory("LinkManager.zip", zipDestinationPath);
-			
-
-		  //Create a Shortcut for the Application on the Desktop via:  CreateShortcut.exe 
-		  //	{this can create the main .exe(s) shorcut as well as the LinkFolder shortcuts to open All links within a folder on a double-click}
-		  
-		  //Create a new shell
-			Type shellType = Type.GetTypeFromProgID("WScript.Shell");
-			dynamic shell = Activator.CreateInstance(shellType);
-
-		  //[Create the Shortcut on the user's Desktop]
-			dynamic programShortcut = shell.CreateShortcut($@"C:\Users\{Environment.UserName}\OneDrive\Desktop\LinkManager.lnk");
+			//Local AppData path
+				string zipDestinationPath = $@"C:\Users\{Environment.UserName}\AppData\Local\";
 
 
-		  //[Target Executable: LinkManager.exe]
-			programShortcut.TargetPath =  $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\LinkManager.exe";
-			programShortcut.WorkingDirectory = $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\executables";
+			//Unzip the LinkManager.Zip and move it's content to AppData\Local  if it does not already exist
+			//	(*i.e. place it under  \AppData\Local\)
+				if(!Directory.Exists(zipDestinationPath+@"\LinkManager")){
+
+					//Unzip the Program's Folder and move it to AppData\Local\
+						ZipFile.ExtractToDirectory("LinkManager.zip", zipDestinationPath);
+					
+
+					//Create a Shortcut for the Application on the Desktop via:  CreateShortcut.exe 
+					//	{this can create the main .exe(s) shorcut as well as the LinkFolder shortcuts to open All links within a folder on a double-click}
+						
+					//Create a new shell
+						Type shellType = Type.GetTypeFromProgID("WScript.Shell");
+							dynamic shell = Activator.CreateInstance(shellType);
+
+					//[Create the Shortcut on the user's Desktop]
+						dynamic programShortcut = shell.CreateShortcut($@"C:\Users\{Environment.UserName}\OneDrive\Desktop\LinkManager.lnk");
 
 
-		  //[Save the Shortcut]
-			programShortcut.Save();
+					//[Target Executable: LinkManager.exe]
+						programShortcut.TargetPath =  $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\LinkManager.exe";
+							programShortcut.WorkingDirectory = $@"C:\Users\{Environment.UserName}\AppData\Local\LinkManager\executables";
+
+
+					//[Save the Shortcut]
+						programShortcut.Save();
+
+				}
+
+
+			//Run the Application after you have installed it (use the shortcut reference since it handles path issues)
+				Process.Start(new ProcessStartInfo{
+					
+					//Define the process to start
+						FileName = $@"C:\Users\{Environment.UserName}\OneDrive\Desktop\LinkManager.lnk",
+							UseShellExecute = true
+
+				});
 
 		}
-
-
-	  //Run the Application after you have installed it (use the shortcut reference since it handles path issues)
-		Process.Start(new ProcessStartInfo{
-			
-		  //Define the process to start
-			FileName = $@"C:\Users\{Environment.UserName}\OneDrive\Desktop\LinkManager.lnk",
-			  UseShellExecute = true
-
-		});
-
-	}
 
 }

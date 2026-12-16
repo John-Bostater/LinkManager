@@ -29,3 +29,4 @@ Test*.mp4
 !compile/OldUninstall.bat
 !compile/Clear.bat
 Backup-Squared
+LinkManager-Release
