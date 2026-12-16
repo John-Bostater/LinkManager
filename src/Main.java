@@ -71,7 +71,7 @@ public class Main extends Application{
       //---------------------------------------------------------
 
         //[Set the Program's Title]
-          primaryStage.setTitle("Link Manager");
+          primaryStage.setTitle("LinkManager");
       
         //[Load the Landing Portal Page]
           MainPage driver = new MainPage(primaryStage);
