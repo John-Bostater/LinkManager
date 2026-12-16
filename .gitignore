@@ -28,3 +28,5 @@ runtime
 Test*.mp4
 !compile/OldUninstall.bat
 !compile/Clear.bat
+!License.txt
+!info/License.txt

@@ -12,6 +12,8 @@ This software operates locally on your computer.
 
 The developer does not collect, access, or store information generated through your use of this software.
 
+Contact: jdbost8r@gmail.com
+
 
 <!--
 [Statement Last Drafted by]: OpenAI's LLM [GPT-6] - November 25, 2026

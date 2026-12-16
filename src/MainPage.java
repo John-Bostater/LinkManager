@@ -727,7 +727,7 @@ public class MainPage{
 
 					//Copyright Label - Footer
 						Label copyRightLabel = new Label("© John Bostater 2026. All Rights Reserved");
-							copyRightLabel.getStyleClass().add("subHeader");
+							copyRightLabel.getStyleClass().add("footerLink");
 
 				//============================================================================================
 
@@ -819,34 +819,22 @@ public class MainPage{
 						closeBtn.setOnAction(e -> { primeStage.close(); });
 
 
-
-//[TO DO!!]
-//	Figure out what you wanna do here, either Local File Path or WebLinks  (just doing weblinks for now, maybe just do a settings check here)
-
 					//Footer Links to other Pages
-					//-----------------------------------------------------------------------------------------------
+					//--------------------------------------------------------------------------------------------------------------------------------------
 
 						//[About]
-//[Local Path Link]
-//							aboutLink.setOnMouseClicked(e -> { OpenLink( String.format(footerLinkLead + "\\" + "README.md") ); });
-//[WebLink]
 							aboutLink.setOnMouseClicked(e -> { OpenLink("https://john-bostater.github.io/John_Bostater/"); });
 
-
 						//[Privacy]
-//[Local Path Link]
-//							privacyLink.setOnMouseClicked(e -> { OpenLink( String.format(footerLinkLead + "\\" + "PrivacyPolicy.md") ); });
-//[WebLink]
 							privacyLink.setOnMouseClicked(e -> { OpenLink("https://github.com/John-Bostater/LinkManager/blob/main/info/PrivacyPolicy.md"); });
 
-
 						//[Accessibility]
-//[Local Path Link]
-//							accessibilityLink.setOnMouseClicked(e -> { OpenLink( String.format(footerLinkLead + "\\" + "Keybinds.md") ); });
-//[WebLink]
 							accessibilityLink.setOnMouseClicked(e -> { OpenLink("https://github.com/John-Bostater/LinkManager/blob/main/info/Keybinds.md"); });
 
-					//-----------------------------------------------------------------------------------------------
+						//[Copyright Label]
+							copyRightLabel.setOnMouseClicked(e -> { OpenLink("https://github.com/John-Bostater/LinkManager/blob/main/License.md"); });
+
+					//--------------------------------------------------------------------------------------------------------------------------------------
 
 				//======================================================================================
 
@@ -874,7 +862,13 @@ public class MainPage{
 
 
 					//[VBox for ordering buttons, text, etc.]
-						buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, tutorialBtn0, settingsBtn, closeBtn, footerBox);
+
+//[TO DO!!]
+//	Implement this once you have TUTORIALS RECORDED!!
+//						buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, tutorialBtn0, settingsBtn, closeBtn, footerBox);
+
+//[TEMP!!]
+						buttonBox = new VBox(20, mainHeaderLbl, createLinkFolderBtn, manageLinkFoldersBtn, settingsBtn, closeBtn, footerBox);
 							//Align the vbox elements to be in the center
 								buttonBox.setAlignment(Pos.CENTER);
 
