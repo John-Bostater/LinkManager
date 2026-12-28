@@ -19,12 +19,8 @@
 
  - Get the 'Pages' concept working, or make this a paid for version of the Application
 
-
-[FIX]
-
- - You need to fix copying, deleting, & pasting into the text area(s) of the spreadsheet (link & days text area)
-    this happens when the user Right-Click(s) with their mouse or touchpad & uses the dropdown functionality
-      you simply need to add an action-event handler for these events to stage changes via:  setText("*Changes to be Saved");
+ - Implement your other method for Identifying rows to be removed instead of relying on the length of the row's text!!
+    {SEE LINE}: 1154  (or around there)
 
 */
 
@@ -1145,14 +1141,45 @@ public class LinkFolder{
                   //  Parse all of the [updatedLinesLinkFolderFile]  from index 1 onward (0th contains the LinkFolder's Name)
                     for(short i=1; i < updatedLinesLinkFolderFile.size(); i++){
 
+
+//[LEFT OFF HERE!!]
+
+//[TO DO!!]
+//  Maybe make a setting check here that will NOT remove  Non-Compliant rows & instead 'recover' them via replacing the empty text area (Days or Link) with 
+//    You might do this via   .split("\t")  and seeing if  index[0].isEmpty()  'LinkTextArea == "Link"'   and if seeing  index[1].isEmpty()  'DaysTextArea == "Everyday"'
+
+
                       //Remove the Row IF it's data does not meet the minimum length requirement
                         if(updatedLinesLinkFolderFile.get(i).length() <= 9){
 
                           //Inform the user why their Row was deleted/removed
-                            TemporaryChangeAlert("Removed a Non-Compliant Row (Length of [Link] & [Day(s)] Text <= 9)", 2);
+                            TemporaryChangeAlert("Removed a Non-Compliant Row, One of it's Fields is empty", 2);
 
-                          //Remove the Non-Compliant Row
+                          //Remove the Non-Compliant Row from the list
                             updatedLinesLinkFolderFile.remove(i); 
+
+
+                          //Update the SpreadSheet to the new changes
+
+
+                          //Clear & RePopulate the linkFolderSpreadSheet
+                            linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet();
+
+                          //Allow JavaFX to process the updated TableView
+                          //  Helped by: OpenAI ChatGPT (GPT-6), accessed November 9, 2026.
+                            Platform.runLater(() -> {
+
+                              //Apply the CSS & layout (since we refreshed the page)
+                                linkFolderSpreadSheet.applyCss();
+                                  linkFolderSpreadSheet.layout();
+
+                              //Highlight rows AFTER layout & CSS implementation
+                                HighlightSpreadSheetRow();
+
+                            });
+
+                          //Refresh the SpreadSheet (sometimes creates a phantom selection)
+                            linkFolderSpreadSheet.refresh();
 
                         }
 
@@ -1224,37 +1251,6 @@ public class LinkFolder{
 
                   //Clear the contents of the undoLinesLinkFolderFileArray (if they exist)
                     undoLinesLinkFolderFileArray.clear();
-
-
-//[TO DO!!]
-//  Stress test the program  WITHOUT  the Code below (keep commented out while testing)
-//
-//[UPDATE: 12/3/26]
-//  Tested it a bit & no issues so far, keep an eye on the save button just in case, but I should be good to remove 
-
-//[Unecessary?]
-/*
-  
-                //Clear & RePopulate the linkFolderSpreadSheet
-                    linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet();
-
-                  //Allow JavaFX to process the updated TableView
-                  //  Helped by: OpenAI ChatGPT (GPT-6), accessed November 9, 2026.
-                    Platform.runLater(() -> {
-
-                      //Apply the CSS & layout (since we refreshed the page)
-                        linkFolderSpreadSheet.applyCss();
-                          linkFolderSpreadSheet.layout();
-
-                      //Highlight rows AFTER layout & CSS implementation
-                        HighlightSpreadSheetRow();
-
-                    });
-
-                  //Refresh the SpreadSheet (sometimes creates a phantom selection)
-                    linkFolderSpreadSheet.refresh();
-
-//*/
 
 
                   //Clear the TextBox for adding a new link
@@ -2853,7 +2849,7 @@ public class LinkFolder{
             //[DEBUG!!]
             //  Print the value parsed
               //System.out.println("\nUpdated Link Parsed In Check: " + updatedLinesLinkFolderFile.get(i));
-              //System.out.println("Original Link Parsed In Check: " + linesOfLinkFolderFile[i]);
+                //System.out.println("Original Link Parsed In Check: " + linesOfLinkFolderFile[i]);
 
 
             //Check between:  [updatedLinesLinkFolderFile]  &  [linesOfLinkFolderFile]
@@ -2932,7 +2928,6 @@ public class LinkFolder{
                       else if(keyPressed.getCode() == KeyCode.ESCAPE){ keyPressed.consume(); linkFolderSpreadSheet.requestFocus(); return; }
 
 
-//[NEW!!]
                     //Stage changes check
                       StageLinkTextChanges(linkTextBox, getIndex());
 
@@ -2958,7 +2953,6 @@ public class LinkFolder{
                   linkTextBox.setFocusTraversable(false);
 
 
-//[NEW!!]
                 //[Context Menu ~ Right-Click]
                 //=======================================================================================================
 
@@ -2988,13 +2982,6 @@ public class LinkFolder{
                         //Stage changes
                           StageLinkTextChanges(linkTextBox, getIndex());
 
-
-                        //Update text if changes have been saved to be changed
-                          if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
-
-                        //Else, the user has returned the text back to the original
-                          else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
-
                       });
 
 
@@ -3009,13 +2996,6 @@ public class LinkFolder{
 
                         //Stage changes
                           StageLinkTextChanges(linkTextBox, getIndex());
-
-
-                        //Update text if changes have been saved to be changed
-                          if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
-
-                        //Else, the user has returned the text back to the original
-                          else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
 
                       });
 
@@ -3125,7 +3105,6 @@ public class LinkFolder{
                   daysTextBox.setFocusTraversable(false);
 
 
-//[NEW!!]
                 //[Context Menu ~ Right-Click]
                 //=======================================================================================================
 
@@ -3154,13 +3133,6 @@ public class LinkFolder{
                         //Stage changes
                           StageDaysTextChanges(daysTextBox, getIndex());
 
-
-                        //Update text if changes have been saved to be changed
-                          if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
-
-                        //Else, the user has returned the text back to the original
-                          else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
-
                       });
 
 
@@ -3175,13 +3147,6 @@ public class LinkFolder{
 
                         //Stage changes
                           StageDaysTextChanges(daysTextBox, getIndex());
-
-
-                        //Update text if changes have been saved to be changed
-                          if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
-
-                        //Else, the user has returned the text back to the original
-                          else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
 
                       });
 
@@ -3496,8 +3461,6 @@ public class LinkFolder{
       }
 
 
-//[NEW!!]
-
     //Method for handling the operation of traversing DOWN using the keyboard or mouse-scrollwheel
       private void StageLinkTextChanges(TextArea linkTextBox, int textAreaIndex){
 
@@ -3582,6 +3545,7 @@ public class LinkFolder{
         //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
           linkFolderSpreadSheet.getItems().get(textAreaIndex)[1] = daysTextBox.getText();
 
+
         //Populate the updated lines of the LinkFolderFile
           if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
 
@@ -3589,16 +3553,25 @@ public class LinkFolder{
           else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
 
 
+//[OLD!!]
+//  Reinstate this below if you're having issues or the new workflow doesn't seem right
+
+/*
         //Update the day(s) textBox data (if it is empty)
           if(daysTextBox.getText().isEmpty()){ updatedLinesLinkFolderFile.set( (textAreaIndex+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(textAreaIndex)[0], "Everyday") ); }
 
         //Else Update the Corresponding row of the updated data
           else{ updatedLinesLinkFolderFile.set( (textAreaIndex+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(textAreaIndex)[0], daysTextBox.getText()) ); }
+//*/
 
 
-        //[DEBUG!!]
-        //  Print the last version before changes
-          //System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
+//[TO DO!!]
+//  KEEP AN EYE ON THIS BELOW!!, if the user tries to save a link that has had it's  "Days of week to execute"  removed, said link wont be there when the user returns
+
+//[NEW!!]
+        //Update the Corresponding row of the updated data
+          updatedLinesLinkFolderFile.set( (textAreaIndex+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(textAreaIndex)[0], daysTextBox.getText()) );
+
 
         //Update the Notification/Flag (if there are changesStaged)
           if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
