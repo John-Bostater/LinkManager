@@ -19,6 +19,13 @@
 
  - Get the 'Pages' concept working, or make this a paid for version of the Application
 
+
+[FIX]
+
+ - You need to fix copying, deleting, & pasting into the text area(s) of the spreadsheet (link & days text area)
+    this happens when the user Right-Click(s) with their mouse or touchpad & uses the dropdown functionality
+      you simply need to add an action-event handler for these events to stage changes via:  setText("*Changes to be Saved");
+
 */
 
 
@@ -2925,71 +2932,9 @@ public class LinkFolder{
                       else if(keyPressed.getCode() == KeyCode.ESCAPE){ keyPressed.consume(); linkFolderSpreadSheet.requestFocus(); return; }
 
 
-                    //Rows/Strings to remove from the TableView & LinkFolder File ()
-                      if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
-
-
-                    //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
-                      linkFolderSpreadSheet.getItems().get(getIndex())[0] = linkTextBox.getText();
-
-                    //Populate the updated lines of the LinkFolderFile
-                      if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
-
-                    //Else, Add updatedLinesLinkFolder (BEFORE WE UPDATE IT) to undoLinesLinkFolderFile 
-                      else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
-
-
-                    //Update the Corresponding row with the updated data
-                      updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", linkTextBox.getText(), (String)linkFolderSpreadSheet.getItems().get(getIndex())[1]) );
-
-
-                    //Only proceed if the following is true
-                      if(linesOfLinkFolderFile[getIndex()+1] != null){
-
-                        //Add the Link to the HashMap of updatedLinkFolderLines (ONLY if the Days is PAUSED)
-                          if(   !(updatedPausedLinksMap.containsKey(linesOfLinkFolderFile[getIndex()+1]))
-                            &&  (linkFolderSpreadSheet.getItems().get(getIndex())[1].equals("PAUSE"))
-                          ){
-
-                            //Add the New Entry to the Hashmap
-                              updatedPausedLinksMap.put(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText());
-
-                            //[DEBUG!!]
-                              System.out.println("Paused Link Being edited!");
-
-                          }
-
-                        //Else If, the Link already exists, update with the new data/edited string
-                          else if((updatedPausedLinksMap.containsKey(linesOfLinkFolderFile[getIndex()+1]))
-                            &&  (linkFolderSpreadSheet.getItems().get(getIndex())[1].equals("PAUSE"))
-                          ){
-
-                            //Add the New Entry to the Hashmap
-                              updatedPausedLinksMap.replace(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText());
-
-                          }
-
-                      }
-
-
-                    //Add the link's entry to the HashMap  (updatedLinksMap), this way we can change/update
-                    //  This will run everytime since an already existing entry will just have it's entry modified instead of creatinga  new one
-                      if( !linesOfLinkFolderFile[getIndex()+1].split("\t")[0].equals(linkTextBox.getText()) ){ updatedLinksMap.put(linesOfLinkFolderFile[getIndex()+1].split("\t")[0], linkTextBox.getText()); System.out.println("Links Do Not Match, ADDING!!!"); }
-
-                    //Else, the link matched it's original state, remove from the map
-                      else{ updatedLinksMap.remove(linesOfLinkFolderFile[getIndex()+1].split("\t")[0]); }
-
-
-                    //Update the Label to state that:  *there are changes to be saved
-                      if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
-
-                    //Else, remove the Changes to be Saved Status (since there are no updated links?)
-                    //  Clear the undoLinesLinkFolderFile?
-                      else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
-
-
-                    //Make sure the linkName is accurate (if one exists)
-                      LinkNameUpdate();
+//[NEW!!]
+                    //Stage changes check
+                      StageLinkTextChanges(linkTextBox, getIndex());
 
                   });
 
@@ -3012,24 +2957,97 @@ public class LinkFolder{
                   linkTextBox.setMouseTransparent(true);
                   linkTextBox.setFocusTraversable(false);
 
+
+//[NEW!!]
+                //[Context Menu ~ Right-Click]
+                //=======================================================================================================
+
+                  //Create a new contextMenu Object
+                    ContextMenu contextMenu = new ContextMenu();
+
+
+                  //Create a new contextMenu Object
+                    MenuItem selectAllText = new MenuItem("Select All");
+                    MenuItem copyText = new MenuItem("Copy");
+                    MenuItem pasteText = new MenuItem("Paste");
+                    MenuItem deleteText = new MenuItem("Cut");
+
+
+                  //[Event Handling]
+                  //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+                    //[Copy]
+                      copyText.setOnAction(event -> { linkTextBox.copy(); });
+
+                    //[Paste]
+                      pasteText.setOnAction(event -> {
+
+                        //Paste text into the area
+                          linkTextBox.paste();
+
+                        //Stage changes
+                          StageLinkTextChanges(linkTextBox, getIndex());
+
+
+                        //Update text if changes have been saved to be changed
+                          if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+                        //Else, the user has returned the text back to the original
+                          else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
+
+                      });
+
+
+                    //[Select All]
+                      selectAllText.setOnAction(event -> { linkTextBox.selectAll(); });
+
+                    //[Cut]
+                      deleteText.setOnAction(event -> {
+
+                        //Replace/Delete all selected text
+                          linkTextBox.replaceSelection("");
+
+                        //Stage changes
+                          StageLinkTextChanges(linkTextBox, getIndex());
+
+
+                        //Update text if changes have been saved to be changed
+                          if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+                        //Else, the user has returned the text back to the original
+                          else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
+
+                      });
+
+                  //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+                  //Create a new contextMenu Object
+                    contextMenu.getItems().addAll( deleteText, copyText, pasteText, selectAllText );
+
+                  //Add the updated context menu to the:  Link's  TextArea  of the  TableView
+                    linkTextBox.setContextMenu(contextMenu);
+
+                //=======================================================================================================
+
               }
 
 
             //Update the Item
-            @Override
-              protected void updateItem(String item, boolean empty) {    
+              @Override
+                protected void updateItem(String item, boolean empty) {    
 
-                //Constructor
-                  super.updateItem(item, empty);
+                  //Constructor
+                    super.updateItem(item, empty);
 
 
-                //Set graphic
-                  if(empty){ setGraphic(null); } 
+                  //Set graphic
+                    if(empty){ setGraphic(null); } 
 
-                //Set graphic
-                  else{ linkTextBox.setText(item); setGraphic(linkTextBox); }
+                  //Set graphic
+                    else{ linkTextBox.setText(item); setGraphic(linkTextBox); }
 
-              }
+                }
 
           });
             //Set the CSS of the Column
@@ -3090,38 +3108,7 @@ public class LinkFolder{
                       if(keyPressed.getCode() == KeyCode.ESCAPE){ keyPressed.consume(); linkFolderSpreadSheet.requestFocus(); return; }
 
                     //Else, Stage changes to be saved
-
-
-                    //Rows/Strings to remove from the TableView & LinkFolder File ()
-                      if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
-
-
-                    //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
-                      linkFolderSpreadSheet.getItems().get(getIndex())[1] = daysTextBox.getText();
-
-                    //Populate the updated lines of the LinkFolderFile
-                      if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
-
-                    //Else, Add updatedLinesLinkFolder (BEFORE WE UPDATE IT) to undoLinesLinkFolderFile 
-                      else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
-
-
-                    //Update the day(s) textBox data (if it is empty)
-                      if(daysTextBox.getText().isEmpty()){ updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(getIndex())[0], "Everyday") ); }
-
-                    //Else Update the Corresponding row of the updated data
-                      else{ updatedLinesLinkFolderFile.set( (getIndex()+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(getIndex())[0], daysTextBox.getText()) ); }
-
-
-                    //[DEBUG!!]
-                    //  Print the last version before changes
-                      //System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
-
-                    //Update the Notification/Flag (if there are changesStaged)
-                      if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
-
-                    //Else, the user has returned the text back to the original
-                      else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
+                      StageDaysTextChanges(daysTextBox, getIndex());
 
                   });
 
@@ -3136,6 +3123,78 @@ public class LinkFolder{
                   daysTextBox.setMinHeight(0);
                   daysTextBox.setMaxHeight(Double.MAX_VALUE);
                   daysTextBox.setFocusTraversable(false);
+
+
+//[NEW!!]
+                //[Context Menu ~ Right-Click]
+                //=======================================================================================================
+
+                  //Create a new contextMenu Object
+                    ContextMenu contextMenu = new ContextMenu();
+
+                  //Create a new contextMenu Object
+                    MenuItem selectAllText = new MenuItem("Select All");
+                    MenuItem copyText = new MenuItem("Copy");
+                    MenuItem pasteText = new MenuItem("Paste");
+                    MenuItem deleteText = new MenuItem("Cut");
+
+
+                  //[Event Handling]
+                  //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+                    //[Copy]
+                      copyText.setOnAction(event -> { daysTextBox.copy(); });
+
+                    //[Paste]
+                      pasteText.setOnAction(event -> {
+
+                        //Paste text into the area
+                          daysTextBox.paste();
+
+                        //Stage changes
+                          StageDaysTextChanges(daysTextBox, getIndex());
+
+
+                        //Update text if changes have been saved to be changed
+                          if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+                        //Else, the user has returned the text back to the original
+                          else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
+
+                      });
+
+
+                    //[Select All]
+                      selectAllText.setOnAction(event -> { daysTextBox.selectAll(); });
+
+                    //[Cut]
+                      deleteText.setOnAction(event -> {
+
+                        //Replace/Delete all selected text
+                          daysTextBox.replaceSelection("");
+
+                        //Stage changes
+                          StageDaysTextChanges(daysTextBox, getIndex());
+
+
+                        //Update text if changes have been saved to be changed
+                          if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+                        //Else, the user has returned the text back to the original
+                          else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
+
+                      });
+
+                  //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+                  //Create a new contextMenu Object
+                    contextMenu.getItems().addAll( deleteText, copyText, pasteText, selectAllText );
+
+                  //Add the updated context menu to the:  Link's  TextArea  of the  TableView
+                    daysTextBox.setContextMenu(contextMenu);
+
+                //=======================================================================================================
 
               }
 
@@ -3433,6 +3492,119 @@ public class LinkFolder{
 
         //Call the method for highlighting the row accordingly
           HighlightSpreadSheetRow();
+
+      }
+
+
+//[NEW!!]
+
+    //Method for handling the operation of traversing DOWN using the keyboard or mouse-scrollwheel
+      private void StageLinkTextChanges(TextArea linkTextBox, int textAreaIndex){
+
+
+        //Rows/Strings to remove from the TableView & LinkFolder File ()
+          if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
+
+
+        //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
+          linkFolderSpreadSheet.getItems().get(textAreaIndex)[0] = linkTextBox.getText();
+
+        //Populate the updated lines of the LinkFolderFile
+          if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
+
+        //Else, Add updatedLinesLinkFolder (BEFORE WE UPDATE IT) to undoLinesLinkFolderFile 
+          else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
+
+
+        //Update the Corresponding row with the updated data
+          updatedLinesLinkFolderFile.set( (textAreaIndex+1), String.join("\t", linkTextBox.getText(), (String)linkFolderSpreadSheet.getItems().get(textAreaIndex)[1]) );
+
+
+        //Only proceed if the following is true
+          if(linesOfLinkFolderFile[textAreaIndex+1] != null){
+
+            //Add the Link to the HashMap of updatedLinkFolderLines (ONLY if the Days is PAUSED)
+              if(   !(updatedPausedLinksMap.containsKey(linesOfLinkFolderFile[textAreaIndex+1]))
+                &&  (linkFolderSpreadSheet.getItems().get(textAreaIndex)[1].equals("PAUSE"))
+              ){
+
+                //Add the New Entry to the Hashmap
+                  updatedPausedLinksMap.put(linesOfLinkFolderFile[textAreaIndex+1].split("\t")[0], linkTextBox.getText());
+
+                //[DEBUG!!]
+                  System.out.println("Paused Link Being edited!");
+
+              }
+
+            //Else If, the Link already exists, update with the new data/edited string
+              else if((updatedPausedLinksMap.containsKey(linesOfLinkFolderFile[textAreaIndex+1]))
+                &&  (linkFolderSpreadSheet.getItems().get(textAreaIndex)[1].equals("PAUSE"))
+              ){
+
+                //Add the New Entry to the Hashmap
+                  updatedPausedLinksMap.replace(linesOfLinkFolderFile[textAreaIndex+1].split("\t")[0], linkTextBox.getText());
+
+              }
+
+          }
+
+
+        //Add the link's entry to the HashMap  (updatedLinksMap), this way we can change/update
+        //  This will run everytime since an already existing entry will just have it's entry modified instead of creatinga  new one
+          if( !linesOfLinkFolderFile[textAreaIndex+1].split("\t")[0].equals(linkTextBox.getText()) ){ updatedLinksMap.put(linesOfLinkFolderFile[textAreaIndex+1].split("\t")[0], linkTextBox.getText()); System.out.println("Links Do Not Match, ADDING!!!"); }
+
+        //Else, the link matched it's original state, remove from the map
+          else{ updatedLinksMap.remove(linesOfLinkFolderFile[textAreaIndex+1].split("\t")[0]); }
+
+
+        //Update the Label to state that:  *there are changes to be saved
+          if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+        //Else, remove the Changes to be Saved Status (since there are no updated links?)
+        //  Clear the undoLinesLinkFolderFile?
+          else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
+
+
+        //Make sure the linkName is accurate (if one exists)
+          LinkNameUpdate();
+
+      }
+
+
+    //Method for handling the operation of traversing DOWN using the keyboard or mouse-scrollwheel
+      private void StageDaysTextChanges(TextArea daysTextBox, int textAreaIndex){
+
+
+        //Rows/Strings to remove from the TableView & LinkFolder File ()
+          if(updatedLinesLinkFolderFile == null){ updatedLinesLinkFolderFile = new ArrayList<>(); }
+
+
+        //Access the row's text & add what the user has added to it's  data field (since this is not done for us)
+          linkFolderSpreadSheet.getItems().get(textAreaIndex)[1] = daysTextBox.getText();
+
+        //Populate the updated lines of the LinkFolderFile
+          if(updatedLinesLinkFolderFile.isEmpty()){ updatedLinesLinkFolderFile = new ArrayList<>( Arrays.asList(linesOfLinkFolderFile) ); undoLinesLinkFolderFileArray.add( new ArrayList<>(Arrays.asList(linesOfLinkFolderFile)) ); }
+
+        //Else, Add updatedLinesLinkFolder (BEFORE WE UPDATE IT) to undoLinesLinkFolderFile 
+          else{ undoLinesLinkFolderFileArray.add( new ArrayList<>(updatedLinesLinkFolderFile) ); }
+
+
+        //Update the day(s) textBox data (if it is empty)
+          if(daysTextBox.getText().isEmpty()){ updatedLinesLinkFolderFile.set( (textAreaIndex+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(textAreaIndex)[0], "Everyday") ); }
+
+        //Else Update the Corresponding row of the updated data
+          else{ updatedLinesLinkFolderFile.set( (textAreaIndex+1), String.join("\t", (String)linkFolderSpreadSheet.getItems().get(textAreaIndex)[0], daysTextBox.getText()) ); }
+
+
+        //[DEBUG!!]
+        //  Print the last version before changes
+          //System.out.println("PREVIOUS Row Data: " + undoLinesLinkFolderFileArray.get(0).get(getIndex()+1));
+
+        //Update the Notification/Flag (if there are changesStaged)
+          if(StagedChangesDiffCheck()){ changesAlertLabel.setText("*Changes to be Saved"); }
+
+        //Else, the user has returned the text back to the original
+          else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
 
       }
 
