@@ -1145,41 +1145,53 @@ public class LinkFolder{
 //[LEFT OFF HERE!!]
 
 //[TO DO!!]
-//  Maybe make a setting check here that will NOT remove  Non-Compliant rows & instead 'recover' them via replacing the empty text area (Days or Link) with 
-//    You might do this via   .split("\t")  and seeing if  index[0].isEmpty()  'LinkTextArea == "Link"'   and if seeing  index[1].isEmpty()  'DaysTextArea == "Everyday"'
+//  Edit the  if()  below to Only proceed if one of the  text areas is empty, test this via  .split("\t")
 
-
-                      //Remove the Row IF it's data does not meet the minimum length requirement
+                      //EDIT THIS CHECK!!!
                         if(updatedLinesLinkFolderFile.get(i).length() <= 9){
 
-                          //Inform the user why their Row was deleted/removed
-                            TemporaryChangeAlert("Removed a Non-Compliant Row, One of it's Fields is empty", 2);
 
-                          //Remove the Non-Compliant Row from the list
-                            updatedLinesLinkFolderFile.remove(i); 
+                          //[Remove Non-Compliant Row]
+                            if(settingsObject.GetNonCompliantRowRemovalStatus()){
+
+                              //Inform the user why their Row was deleted/removed
+                                TemporaryChangeAlert("Removed a Non-Compliant Row, One of it's Fields is empty", 2);
+
+                              //Remove the Non-Compliant Row from the list
+                                updatedLinesLinkFolderFile.remove(i); 
 
 
-                          //Update the SpreadSheet to the new changes
+                              //Update the SpreadSheet to the new changes
+                                RefreshLinkFolderSpreadSheet();
+
+                            }
 
 
-                          //Clear & RePopulate the linkFolderSpreadSheet
-                            linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet();
+//[LEFT OFF HERE!!]
 
-                          //Allow JavaFX to process the updated TableView
-                          //  Helped by: OpenAI ChatGPT (GPT-6), accessed November 9, 2026.
-                            Platform.runLater(() -> {
+//[TO DO!!]
+//  Finish the code below
+//    You might do this via   .split("\t")  and seeing if  index[0].isEmpty()  'LinkTextArea == "Link"'   and if seeing  index[1].isEmpty()  'DaysTextArea == "Everyday"'
+//      You will then fill the missing field accordingly
 
-                              //Apply the CSS & layout (since we refreshed the page)
-                                linkFolderSpreadSheet.applyCss();
-                                  linkFolderSpreadSheet.layout();
+                          //[Else, fix the Non-Compliant Row]
+                          //  if the   Link TextArea is empty but the Day(s) is NOT  fill with:  "Link Here"
+                          //  else-if the   Day(s) TextArea is empty but the Links is NOT  fill with:  "Everyday"
+                            else{
 
-                              //Highlight rows AFTER layout & CSS implementation
-                                HighlightSpreadSheetRow();
+                              //Inform the user of what we are doing to the row
+                                TemporaryChangeAlert("Fixing a Non-Compliant Row", 2);
 
-                            });
 
-                          //Refresh the SpreadSheet (sometimes creates a phantom selection)
-                            linkFolderSpreadSheet.refresh();
+//[TEMPORARY!!]
+                              //Remove the Non-Compliant Row from the list
+                                updatedLinesLinkFolderFile.set(i, String.format("Fixed Row %s\tEveryday", i)); 
+
+
+                              //Update the SpreadSheet to the new changes
+                                RefreshLinkFolderSpreadSheet();
+
+                            }
 
                         }
 
@@ -3580,6 +3592,33 @@ public class LinkFolder{
           else{ changesAlertLabel.setText(""); undoLinesLinkFolderFileArray.clear(); }
 
       }
+
+
+//[NEW!!]
+    //Refresh the LinkFolderSpreadSheet
+      private void RefreshLinkFolderSpreadSheet(){
+
+        //Clear & RePopulate the linkFolderSpreadSheet
+          linkFolderSpreadSheet.getItems().clear(); PopulateLinkFolderSpreadSheet();
+
+        //Allow JavaFX to process the updated TableView
+        //  Helped by: OpenAI ChatGPT (GPT-6), accessed November 9, 2026.
+          Platform.runLater(() -> {
+
+            //Apply the CSS & layout (since we refreshed the page)
+              linkFolderSpreadSheet.applyCss();
+                linkFolderSpreadSheet.layout();
+
+            //Highlight rows AFTER layout & CSS implementation
+              HighlightSpreadSheetRow();
+
+          });
+
+        //Refresh the SpreadSheet (sometimes creates a phantom selection)
+          linkFolderSpreadSheet.refresh();
+
+      }
+      
 
 
 //[TO DO!!]

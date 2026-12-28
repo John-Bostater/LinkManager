@@ -120,11 +120,13 @@ public class Settings{
                 //Read all of the lines of the Settings File
                   linesOfSettingsFile = Files.readAllLines(Path.of(settingsFilePath)).toArray(new String[0]); 
 
-//[TO DO!!]
-//  Adjust this number below as we add more settings
+
+                //[IMPORTANT!!]
+                //  Adjust this number below as we add more settings
+
 
                 //[Return check, corrupted file, set:  linesOfSettingsFile  to default]
-                  if(linesOfSettingsFile.length != 7){ System.out.println("Settings File Corrupt: File Size does not meet expectation, using Default"); DefaultSettingsFileLines(); }
+                  if(linesOfSettingsFile.length != 8){ System.out.println("Settings File Corrupt: File Size does not meet expectation, using Default"); DefaultSettingsFileLines(); }
 
               }
 
@@ -188,6 +190,11 @@ public class Settings{
               Label linksEditableByDefaultHeaderLabel = new Label("Links Editable by Default");
                 linksEditableByDefaultHeaderLabel.getStyleClass().add("subHeader0");
 
+//[NEW!!]
+            //[Remove Non-Compliant Rows]
+              Label removeNonCompliantRowsByDefaultHeaderLabel = new Label("Remove Non-Compliant Rows");
+                removeNonCompliantRowsByDefaultHeaderLabel.getStyleClass().add("subHeader0");
+
             //[Background Color]
               Label backgroundColorHeaderLabel = new Label("Background Color");
                 backgroundColorHeaderLabel.getStyleClass().add("subHeader0");
@@ -216,6 +223,10 @@ public class Settings{
 
             //Links Editable By Default Row Highlight Color
               ComboBox<String> linksEditableByDefaultDropdown = new ComboBox<>();
+
+//[NEW!!]
+            //Links Editable By Default Row Highlight Color
+              ComboBox<String> removeNonCompliantRowsByDefaultDropdown = new ComboBox<>();
 
             //Set the Background Color
               ComboBox<String> backgroundColorDropdown = new ComboBox<>();
@@ -293,6 +304,12 @@ public class Settings{
                 //Set the Data point to whatever the user has saved
                   linkNameColorDropdown.setValue(linesOfSettingsFile[6]);
 
+
+            //[Remove NonCompliant Rows]
+              removeNonCompliantRowsByDefaultDropdown.getItems().addAll( new String[]{ "false", "true" });
+                //Set the Data point to whatever the user has saved
+                  removeNonCompliantRowsByDefaultDropdown.setValue(linesOfSettingsFile[7]);
+
           //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
@@ -369,6 +386,15 @@ public class Settings{
 
               });
 
+//[NEW!!]
+            //[Non-Compliant Row Removal]
+              removeNonCompliantRowsByDefaultDropdown.setOnAction(e -> {
+
+                //Stage the changes a user has made to the Dropdown
+                  StageUsersChanges((short)7, removeNonCompliantRowsByDefaultDropdown.getValue());
+
+              });
+
 
             //[Save Button]
               saveButton.setOnAction(e -> {
@@ -440,6 +466,7 @@ public class Settings{
                   linksEditableByDefaultDropdown.setValue(linesOfSettingsFile[4]);
                   backgroundColorDropdown.setValue(linesOfSettingsFile[5]);
                   linkNameColorDropdown.setValue(linesOfSettingsFile[6]);
+                  removeNonCompliantRowsByDefaultDropdown.setValue(linesOfSettingsFile[7]);
 
                 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -586,12 +613,17 @@ public class Settings{
             //[Other Settings]
             //==========================================================================================================================================
 
-              //Other Highlight Vertical Align
+              //Links Editable by Default
                 VBox linksEditableByDefaultVertAlign = new VBox(5, linksEditableByDefaultHeaderLabel, linksEditableByDefaultDropdown);
                   linksEditableByDefaultVertAlign.getStyleClass().add("buttonAlign");
 
+              //Remove Non Compliant Rows by Default
+                VBox removeNonCompliantRowsByDefaultVertAlign = new VBox(5, removeNonCompliantRowsByDefaultHeaderLabel, removeNonCompliantRowsByDefaultDropdown);
+                  removeNonCompliantRowsByDefaultVertAlign.getStyleClass().add("buttonAlign");
+
+
               //Horizontally align all of the Dropdown settings for [Other]
-                HBox otherDropdownAlign = new HBox(5, linksEditableByDefaultVertAlign);
+                HBox otherDropdownAlign = new HBox(15, linksEditableByDefaultVertAlign, removeNonCompliantRowsByDefaultVertAlign);
                   otherDropdownAlign.getStyleClass().add("buttonAlign");
 
               //Vertically Align the Display Settings
@@ -900,6 +932,9 @@ public class Settings{
       //[Get the Background Color]
         public String GetLinkNameColor(){ return linesOfSettingsFile[6]; }
 
+      //[Get the Remove Non-Compliant Rows Status]
+        public boolean GetNonCompliantRowRemovalStatus(){ return Boolean.parseBoolean(linesOfSettingsFile[7]); }
+
     //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
     //Set default LinesOfSettings File
@@ -928,7 +963,10 @@ public class Settings{
               "black",
 
             //[Link Name Color]
-              "blue"
+              "blue",
+
+            //[Remove Non-Compliant Rows]
+              "true"
 
           };
 
